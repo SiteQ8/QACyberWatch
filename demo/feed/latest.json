@@ -1,17 +1,17 @@
 {
-"generated_at": "2026-11-28T21:58:29.164666+00:00",
-"started_at": "2026-11-28T21:33:26.341103+00:00",
-"window_seconds": 1503,
+"generated_at": "2026-11-29T11:56:41.881352+00:00",
+"started_at": "2026-11-29T11:31:27.436927+00:00",
+"window_seconds": 1514,
 "keywords": 94,
 "logs": [
 {
 "name": "Google ParcelYard2026h2",
 "url": "https://storage.googleapis.com/parcelyard2026h2.prod.certificate.transparency.goog/",
 "kind": "static",
-"tree_size": 1680029868,
-"cursor": 1680027648,
-"entries": 20653,
-"skipped": 0,
+"tree_size": 1680943898,
+"cursor": 1680943616,
+"entries": 11883,
+"skipped": 9671,
 "errors": 0,
 "status": "live"
 },
@@ -19,10 +19,10 @@
 "name": "Google ParcelYard2027h1",
 "url": "https://storage.googleapis.com/parcelyard2027h1.prod.certificate.transparency.goog/",
 "kind": "static",
-"tree_size": 1092301830,
-"cursor": 1092301824,
-"entries": 15869,
-"skipped": 261099,
+"tree_size": 1102638194,
+"cursor": 1102635008,
+"entries": 9053,
+"skipped": 349820,
 "errors": 0,
 "status": "live"
 },
@@ -30,10 +30,10 @@
 "name": "Google PlumbersArms2026h2",
 "url": "https://storage.googleapis.com/plumbersarms2026h2.prod.certificate.transparency.goog/",
 "kind": "static",
-"tree_size": 1679438568,
-"cursor": 1679436288,
-"entries": 20684,
-"skipped": 0,
+"tree_size": 1680351879,
+"cursor": 1680351744,
+"entries": 12062,
+"skipped": 9555,
 "errors": 0,
 "status": "live"
 },
@@ -41,10 +41,10 @@
 "name": "Google PlumbersArms2027h1",
 "url": "https://storage.googleapis.com/plumbersarms2027h1.prod.certificate.transparency.goog/",
 "kind": "static",
-"tree_size": 1091557712,
-"cursor": 1091557632,
-"entries": 15987,
-"skipped": 262263,
+"tree_size": 1101944854,
+"cursor": 1101941504,
+"entries": 7776,
+"skipped": 352130,
 "errors": 0,
 "status": "live"
 },
@@ -52,8 +52,8 @@
 "name": "Cloudflare Nimbus2026",
 "url": "https://ct.cloudflare.com/logs/nimbus2026/",
 "kind": "rfc6962",
-"tree_size": 6841273649,
-"cursor": 6841273649,
+"tree_size": 6843391330,
+"cursor": 6843391330,
 "entries": 256,
 "skipped": 0,
 "errors": 0,
@@ -63,8 +63,8 @@
 "name": "Cloudflare Nimbus2027",
 "url": "https://ct.cloudflare.com/logs/nimbus2027/",
 "kind": "rfc6962",
-"tree_size": 1379302446,
-"cursor": 1379302446,
+"tree_size": 1390776098,
+"cursor": 1390776098,
 "entries": 256,
 "skipped": 0,
 "errors": 0,
@@ -74,10 +74,10 @@
 "name": "DigiCert Wyvern2026h2",
 "url": "https://wyvern.ct.digicert.com/2026h2/",
 "kind": "rfc6962",
-"tree_size": 2255567644,
-"cursor": 2255564544,
-"entries": 20326,
-"skipped": 9816,
+"tree_size": 2256839910,
+"cursor": 2256839168,
+"entries": 12016,
+"skipped": 14426,
 "errors": 0,
 "status": "live"
 },
@@ -85,10 +85,10 @@
 "name": "DigiCert Wyvern2027h1",
 "url": "https://wyvern.ct.digicert.com/2027h1/",
 "kind": "rfc6962",
-"tree_size": 820089448,
-"cursor": 820089344,
-"entries": 15025,
-"skipped": 271731,
+"tree_size": 830912389,
+"cursor": 830908928,
+"entries": 7803,
+"skipped": 341900,
 "errors": 0,
 "status": "live"
 },
@@ -96,10 +96,10 @@
 "name": "DigiCert Sphinx2026h2",
 "url": "https://sphinx.ct.digicert.com/2026h2/",
 "kind": "rfc6962",
-"tree_size": 2207076147,
-"cursor": 2207072000,
-"entries": 20698,
-"skipped": 0,
+"tree_size": 2207983188,
+"cursor": 2207982848,
+"entries": 12068,
+"skipped": 9824,
 "errors": 0,
 "status": "live"
 },
@@ -107,10 +107,10 @@
 "name": "DigiCert Sphinx2027h1",
 "url": "https://sphinx.ct.digicert.com/2027h1/",
 "kind": "rfc6962",
-"tree_size": 743694569,
-"cursor": 743694336,
-"entries": 15793,
-"skipped": 248619,
+"tree_size": 753702435,
+"cursor": 753699328,
+"entries": 7886,
+"skipped": 338907,
 "errors": 0,
 "status": "live"
 },
@@ -118,10 +118,10 @@
 "name": "Sectigo Elephant2026h2",
 "url": "https://elephant2026h2.ct.sectigo.com/",
 "kind": "rfc6962",
-"tree_size": 2117336547,
-"cursor": 2117332992,
-"entries": 14827,
-"skipped": 16195,
+"tree_size": 2118619608,
+"cursor": 2118617600,
+"entries": 8494,
+"skipped": 17428,
 "errors": 0,
 "status": "live"
 },
@@ -129,10 +129,10 @@
 "name": "Sectigo Elephant2027h1",
 "url": "https://elephant2027h1.ct.sectigo.com/",
 "kind": "rfc6962",
-"tree_size": 1149452709,
-"cursor": 1149452709,
-"entries": 3248,
-"skipped": 250347,
+"tree_size": 1158988267,
+"cursor": 1158988267,
+"entries": 3204,
+"skipped": 279062,
 "errors": 0,
 "status": "live"
 },
@@ -140,10 +140,10 @@
 "name": "Sectigo Tiger2026h2",
 "url": "https://tiger2026h2.ct.sectigo.com/",
 "kind": "rfc6962",
-"tree_size": 2519033442,
-"cursor": 2519033330,
-"entries": 13689,
-"skipped": 22515,
+"tree_size": 2520318511,
+"cursor": 2520315136,
+"entries": 8817,
+"skipped": 15127,
 "errors": 0,
 "status": "live"
 },
@@ -151,10 +151,10 @@
 "name": "Sectigo Tiger2027h1",
 "url": "https://tiger2027h1.ct.sectigo.com/",
 "kind": "rfc6962",
-"tree_size": 1178639641,
-"cursor": 1178639641,
-"entries": 3606,
-"skipped": 249954,
+"tree_size": 1188630635,
+"cursor": 1188630635,
+"entries": 3491,
+"skipped": 342003,
 "errors": 0,
 "status": "live"
 },
@@ -162,10 +162,10 @@
 "name": "Sectigo Monument2027h1",
 "url": "https://monument2027h1.mon.ct.sectigo.com/",
 "kind": "static",
-"tree_size": 372407514,
-"cursor": 372405248,
-"entries": 16180,
-"skipped": 181547,
+"tree_size": 380233545,
+"cursor": 380231680,
+"entries": 9783,
+"skipped": 128071,
 "errors": 0,
 "status": "live"
 },
@@ -173,10 +173,10 @@
 "name": "Sectigo Statue2027h1",
 "url": "https://statue2027h1.mon.ct.sectigo.com/",
 "kind": "static",
-"tree_size": 372510452,
-"cursor": 372507904,
-"entries": 17283,
-"skipped": 180542,
+"tree_size": 380336934,
+"cursor": 380335104,
+"entries": 10111,
+"skipped": 127215,
 "errors": 0,
 "status": "live"
 },
@@ -184,10 +184,10 @@
 "name": "Let's Encrypt Sycamore2026h2",
 "url": "https://mon.sycamore.ct.letsencrypt.org/2026h2/",
 "kind": "static",
-"tree_size": 1127344219,
-"cursor": 1127341568,
-"entries": 20482,
-"skipped": 0,
+"tree_size": 1128152611,
+"cursor": 1128152064,
+"entries": 12105,
+"skipped": 10072,
 "errors": 0,
 "status": "live"
 },
@@ -195,10 +195,10 @@
 "name": "Let's Encrypt Sycamore2027h1",
 "url": "https://mon.sycamore.ct.letsencrypt.org/2027h1/",
 "kind": "static",
-"tree_size": 1522260559,
-"cursor": 1522260480,
-"entries": 14668,
-"skipped": 284685,
+"tree_size": 1533415932,
+"cursor": 1533412864,
+"entries": 7667,
+"skipped": 357406,
 "errors": 0,
 "status": "live"
 },
@@ -206,10 +206,10 @@
 "name": "Let's Encrypt Willow2026h2",
 "url": "https://mon.willow.ct.letsencrypt.org/2026h2/",
 "kind": "static",
-"tree_size": 1073666005,
-"cursor": 1073663744,
-"entries": 20620,
-"skipped": 0,
+"tree_size": 1074467419,
+"cursor": 1074467328,
+"entries": 12431,
+"skipped": 10048,
 "errors": 0,
 "status": "live"
 },
@@ -217,10 +217,21 @@
 "name": "Let's Encrypt Willow2027h1",
 "url": "https://mon.willow.ct.letsencrypt.org/2027h1/",
 "kind": "static",
-"tree_size": 1466129997,
-"cursor": 1466129920,
-"entries": 15390,
-"skipped": 273071,
+"tree_size": 1476954895,
+"cursor": 1476951552,
+"entries": 8147,
+"skipped": 344596,
+"errors": 0,
+"status": "live"
+},
+{
+"name": "Let's Encrypt Willow2027h2",
+"url": "https://mon.willow.ct.letsencrypt.org/2027h2/",
+"kind": "static",
+"tree_size": 22299,
+"cursor": 22299,
+"entries": 257,
+"skipped": 0,
 "errors": 0,
 "status": "live"
 },
@@ -228,21 +239,21 @@
 "name": "TrustAsia log2026a",
 "url": "https://ct2026-a.trustasia.com/log2026a/",
 "kind": "rfc6962",
-"tree_size": 3072179215,
-"cursor": 3072178976,
-"entries": 5137,
-"skipped": 35277,
-"errors": 8,
+"tree_size": 3073361483,
+"cursor": 3073361248,
+"entries": 3681,
+"skipped": 33966,
+"errors": 0,
 "status": "live"
 },
 {
 "name": "TrustAsia log2026b",
 "url": "https://ct2026-b.trustasia.com/log2026b/",
 "kind": "rfc6962",
-"tree_size": 3093070260,
-"cursor": 3093074176,
-"entries": 8677,
-"skipped": 28892,
+"tree_size": 3094300507,
+"cursor": 3094298048,
+"entries": 4381,
+"skipped": 24063,
 "errors": 0,
 "status": "live"
 },
@@ -250,21 +261,21 @@
 "name": "TrustAsia HETU2027",
 "url": "https://hetu2027.trustasia.com/hetu2027/",
 "kind": "rfc6962",
-"tree_size": 860516829,
-"cursor": 860516672,
-"entries": 1985,
-"skipped": 228902,
-"errors": 3,
-"status": "live"
+"tree_size": 867324793,
+"cursor": 867324537,
+"entries": 99,
+"skipped": 150151,
+"errors": 16,
+"status": "error: HTTPSConnectionPool(host='hetu2027.trustasia.com', port=443): Read timed out. (read timeout=20)"
 },
 {
 "name": "TrustAsia Luoshu2027",
 "url": "https://luoshu2027.trustasia.com/luoshu2027/",
 "kind": "static",
-"tree_size": 861175464,
-"cursor": 861175296,
-"entries": 15370,
-"skipped": 200584,
+"tree_size": 868412786,
+"cursor": 868408832,
+"entries": 8077,
+"skipped": 228023,
 "errors": 0,
 "status": "live"
 },
@@ -272,54 +283,54 @@
 "name": "Geomys Tuscolo2026h2",
 "url": "https://tuscolo2026h2.skylight.geomys.org/",
 "kind": "static",
-"tree_size": 1086610231,
-"cursor": 1086605312,
-"entries": 1620,
-"skipped": 25331,
-"errors": 16,
+"tree_size": 1087834205,
+"cursor": 1087833271,
+"entries": 590,
+"skipped": 25790,
+"errors": 18,
 "status": "rate-limited"
 },
 {
 "name": "Geomys Tuscolo2027h1",
 "url": "https://tuscolo2027h1.skylight.geomys.org/",
 "kind": "static",
-"tree_size": 872328429,
-"cursor": 872328192,
-"entries": 2182,
-"skipped": 267463,
-"errors": 17,
-"status": "live"
+"tree_size": 881714123,
+"cursor": 881713867,
+"entries": 397,
+"skipped": 292700,
+"errors": 11,
+"status": "rate-limited"
 },
 {
 "name": "Geomys Trastevere2026h2",
 "url": "https://trastevere2026h2.skylight.geomys.org/",
 "kind": "static",
-"tree_size": 54769012,
-"cursor": 54766848,
-"entries": 12714,
-"skipped": 10397,
-"errors": 15,
+"tree_size": 55857627,
+"cursor": 55853568,
+"entries": 5689,
+"skipped": 9860,
+"errors": 14,
 "status": "live"
 },
 {
 "name": "Geomys Trastevere2027h1",
 "url": "https://trastevere2027h1.skylight.geomys.org/",
 "kind": "static",
-"tree_size": 131952118,
-"cursor": 131948544,
-"entries": 7541,
-"skipped": 109297,
-"errors": 16,
+"tree_size": 136234946,
+"cursor": 136234752,
+"entries": 7679,
+"skipped": 98195,
+"errors": 10,
 "status": "live"
 },
 {
 "name": "IPng Networks Halloumi2026h2a",
 "url": "https://halloumi2026h2a.mon.ct.ipng.ch/",
 "kind": "static",
-"tree_size": 1328965529,
-"cursor": 1328961024,
-"entries": 20172,
-"skipped": 9597,
+"tree_size": 1330124346,
+"cursor": 1330121472,
+"entries": 12061,
+"skipped": 21306,
 "errors": 0,
 "status": "live"
 },
@@ -327,10 +338,10 @@
 "name": "IPng Networks Halloumi2027h1",
 "url": "https://halloumi2027h1.mon.ct.ipng.ch/",
 "kind": "static",
-"tree_size": 726461780,
-"cursor": 726457088,
-"entries": 15632,
-"skipped": 249714,
+"tree_size": 736394184,
+"cursor": 736393984,
+"entries": 7389,
+"skipped": 361248,
 "errors": 0,
 "status": "live"
 },
@@ -338,10 +349,10 @@
 "name": "IPng Networks Gouda2026h2",
 "url": "https://gouda2026h2.mon.ct.ipng.ch/",
 "kind": "static",
-"tree_size": 1277043255,
-"cursor": 1277042432,
-"entries": 20100,
-"skipped": 9639,
+"tree_size": 1278084651,
+"cursor": 1278084608,
+"entries": 12093,
+"skipped": 20526,
 "errors": 0,
 "status": "live"
 },
@@ -349,10 +360,10 @@
 "name": "IPng Networks Gouda2027h1",
 "url": "https://gouda2027h1.mon.ct.ipng.ch/",
 "kind": "static",
-"tree_size": 586942248,
-"cursor": 586942208,
-"entries": 16342,
-"skipped": 195530,
+"tree_size": 594908100,
+"cursor": 594907904,
+"entries": 8332,
+"skipped": 282747,
 "errors": 0,
 "status": "live"
 },
@@ -360,10 +371,10 @@
 "name": "Microsec Eszigno2026h2",
 "url": "https://eszigno2026h2.mon.ct.e-szigno.hu/",
 "kind": "static",
-"tree_size": 78503748,
-"cursor": 78502400,
-"entries": 19848,
-"skipped": 14360,
+"tree_size": 79765578,
+"cursor": 79764992,
+"entries": 11870,
+"skipped": 14756,
 "errors": 0,
 "status": "live"
 },
@@ -371,10 +382,10 @@
 "name": "Microsec Eszigno2027h1",
 "url": "https://eszigno2027h1.mon.ct.e-szigno.hu/",
 "kind": "static",
-"tree_size": 329424458,
-"cursor": 329424384,
-"entries": 16819,
-"skipped": 176223,
+"tree_size": 335795703,
+"cursor": 335795456,
+"entries": 10128,
+"skipped": 134254,
 "errors": 0,
 "status": "live"
 },
@@ -382,10 +393,10 @@
 "name": "GoDaddy Aquamarine2026h2",
 "url": "https://ct-log-api.godaddy.com/aquamarine2026h2/",
 "kind": "static",
-"tree_size": 51797362,
-"cursor": 51795456,
-"entries": 18274,
-"skipped": 0,
+"tree_size": 52473797,
+"cursor": 52472320,
+"entries": 12281,
+"skipped": 4826,
 "errors": 0,
 "status": "live"
 },
@@ -393,10 +404,10 @@
 "name": "GoDaddy Aquamarine2027h1",
 "url": "https://ct-log-api.godaddy.com/aquamarine2027h1/",
 "kind": "static",
-"tree_size": 324640001,
-"cursor": 324640000,
-"entries": 17999,
-"skipped": 93379,
+"tree_size": 328367790,
+"cursor": 328363264,
+"entries": 10688,
+"skipped": 72595,
 "errors": 0,
 "status": "live"
 },
@@ -404,270 +415,20 @@
 "name": "HARICA Selene2027h1",
 "url": "https://selene.mon.ct.harica.eu/selene2027h1/",
 "kind": "static",
-"tree_size": 253610903,
-"cursor": 253607424,
-"entries": 16368,
-"skipped": 176492,
+"tree_size": 260674940,
+"cursor": 260670208,
+"entries": 8527,
+"skipped": 232795,
 "errors": 0,
 "status": "live"
 }
 ],
-"coverage": 10.4,
-"entries": 502320,
+"coverage": 5.4,
+"entries": 289528,
 "matches": [
 {
-"domain": "cartaplanbee.merchantscommercialbank.com",
-"ts": "2026-11-28T21:33:36.965206+00:00",
-"keywords": [
-"commercialbank"
-],
-"issuer": "ZeroSSL GmbH",
-"score": 25.0,
-"level": "low",
-"brands": [
-"CBQ"
-],
-"categories": [
-"brand_impersonation",
-"certificate_context"
-],
-"log": "Google PlumbersArms2027h1",
-"not_before": "2026-11-28T00:00:00+00:00",
-"wildcard": false
-},
-{
-"domain": "ofertas-renting.merchantscommercialbank.com",
-"ts": "2026-11-28T21:33:37.487237+00:00",
-"keywords": [
-"commercialbank"
-],
-"issuer": "ZeroSSL GmbH",
-"score": 25.0,
-"level": "low",
-"brands": [
-"CBQ"
-],
-"categories": [
-"brand_impersonation",
-"certificate_context"
-],
-"log": "Cloudflare Nimbus2027",
-"not_before": "2026-11-28T00:00:00+00:00",
-"wildcard": false
-},
-{
-"domain": "gulfauto.qa",
-"ts": "2026-11-28T21:33:40.376533+00:00",
-"keywords": [
-".qa"
-],
-"issuer": "SSL Corporation",
-"score": 0.0,
-"level": "clean",
-"brands": [],
-"categories": [],
-"log": "Sectigo Elephant2027h1",
-"not_before": "2026-11-28T21:22:28+00:00",
-"wildcard": false
-},
-{
-"domain": "upapi.qibhy.com",
-"ts": "2026-11-28T21:34:23.817144+00:00",
-"keywords": [
-"qib"
-],
-"issuer": "Let's Encrypt",
-"score": 0.0,
-"level": "clean",
-"brands": [],
-"categories": [],
-"log": "Sectigo Tiger2027h1",
-"not_before": "2026-11-28T20:35:21+00:00",
-"wildcard": false
-},
-{
-"domain": "usapi.qibhy.com",
-"ts": "2026-11-28T21:34:37.307639+00:00",
-"keywords": [
-"qib"
-],
-"issuer": "Let's Encrypt",
-"score": 0.0,
-"level": "clean",
-"brands": [],
-"categories": [],
-"log": "IPng Networks Halloumi2027h1",
-"not_before": "2026-11-28T20:35:58+00:00",
-"wildcard": false
-},
-{
-"domain": "oss.qidqatar.com",
-"ts": "2026-11-28T21:35:36.470489+00:00",
-"keywords": [
-"qatar"
-],
-"issuer": "ZeroSSL GmbH",
-"score": 0.0,
-"level": "clean",
-"brands": [],
-"categories": [],
-"log": "Google ParcelYard2027h1",
-"not_before": "2026-11-28T00:00:00+00:00",
-"wildcard": false
-},
-{
-"domain": "www.xqatari.com",
-"ts": "2026-11-28T21:36:00.517194+00:00",
-"keywords": [
-"qatar",
-"qatari"
-],
-"issuer": "GoDaddy.com",
-"score": 0.0,
-"level": "clean",
-"brands": [],
-"categories": [],
-"log": "DigiCert Wyvern2027h1",
-"not_before": "2026-11-28T20:42:00+00:00",
-"wildcard": false
-},
-{
-"domain": "lifeinqatar.net",
-"ts": "2026-11-28T21:37:03.212920+00:00",
-"keywords": [
-"qatar"
-],
-"issuer": "GoDaddy.com",
-"score": 0.0,
-"level": "clean",
-"brands": [],
-"categories": [],
-"log": "TrustAsia HETU2027",
-"not_before": "2026-11-28T21:33:47+00:00",
-"wildcard": false
-},
-{
-"domain": "umapi.qibhy.com",
-"ts": "2026-11-28T21:37:11.314509+00:00",
-"keywords": [
-"qib"
-],
-"issuer": "Let's Encrypt",
-"score": 0.0,
-"level": "clean",
-"brands": [],
-"categories": [],
-"log": "HARICA Selene2027h1",
-"not_before": "2026-11-28T20:35:06+00:00",
-"wildcard": false
-},
-{
-"domain": "dohapano.com.mcas.ms",
-"ts": "2026-11-28T21:37:16.243277+00:00",
-"keywords": [
-"doha"
-],
-"issuer": "Microsoft Corporation",
-"score": 71.0,
-"level": "high",
-"brands": [
-"Doha Bank"
-],
-"categories": [
-"brand_impersonation",
-"certificate_context",
-"structural_anomaly"
-],
-"log": "Sectigo Tiger2027h1",
-"not_before": "2026-11-28T21:26:53+00:00",
-"wildcard": true
-},
-{
-"domain": "dohapano.com.admin-mcas.ms",
-"ts": "2026-11-28T21:37:16.243372+00:00",
-"keywords": [
-"doha"
-],
-"issuer": "Microsoft Corporation",
-"score": 71.0,
-"level": "high",
-"brands": [
-"Doha Bank"
-],
-"categories": [
-"brand_impersonation",
-"certificate_context",
-"structural_anomaly"
-],
-"log": "Sectigo Tiger2027h1",
-"not_before": "2026-11-28T21:26:53+00:00",
-"wildcard": true
-},
-{
-"domain": "dohapano.com.mcas-df.ms",
-"ts": "2026-11-28T21:37:16.243437+00:00",
-"keywords": [
-"doha"
-],
-"issuer": "Microsoft Corporation",
-"score": 71.0,
-"level": "high",
-"brands": [
-"Doha Bank"
-],
-"categories": [
-"brand_impersonation",
-"certificate_context",
-"structural_anomaly"
-],
-"log": "Sectigo Tiger2027h1",
-"not_before": "2026-11-28T21:26:53+00:00",
-"wildcard": true
-},
-{
-"domain": "dohapano.com.admin-mcas-df.ms",
-"ts": "2026-11-28T21:37:16.243501+00:00",
-"keywords": [
-"doha"
-],
-"issuer": "Microsoft Corporation",
-"score": 71.0,
-"level": "high",
-"brands": [
-"Doha Bank"
-],
-"categories": [
-"brand_impersonation",
-"certificate_context",
-"structural_anomaly"
-],
-"log": "Sectigo Tiger2027h1",
-"not_before": "2026-11-28T21:26:53+00:00",
-"wildcard": true
-},
-{
-"domain": "esun0918.merchantscommercialbank.com",
-"ts": "2026-11-28T21:37:26.309328+00:00",
-"keywords": [
-"commercialbank"
-],
-"issuer": "ZeroSSL GmbH",
-"score": 25.0,
-"level": "low",
-"brands": [
-"CBQ"
-],
-"categories": [
-"brand_impersonation",
-"certificate_context"
-],
-"log": "IPng Networks Halloumi2027h1",
-"not_before": "2026-11-28T00:00:00+00:00",
-"wildcard": false
-},
-{
-"domain": "nazimspoetry.merchantscommercialbank.com",
-"ts": "2026-11-28T21:37:36.031932+00:00",
+"domain": "iplab.merchantscommercialbank.com",
+"ts": "2026-11-29T11:31:45.213311+00:00",
 "keywords": [
 "commercialbank"
 ],
@@ -682,48 +443,57 @@
 "certificate_context"
 ],
 "log": "Let's Encrypt Willow2027h1",
-"not_before": "2026-11-28T00:00:00+00:00",
+"not_before": "2026-11-29T00:00:00+00:00",
 "wildcard": false
 },
 {
-"domain": "joywaytrading.qa",
-"ts": "2026-11-28T21:37:42.223856+00:00",
+"domain": "qatartrainer.com",
+"ts": "2026-11-29T11:32:23.380931+00:00",
 "keywords": [
-".qa"
+"qatar"
 ],
-"issuer": "Let's Encrypt",
+"issuer": "Google Trust Services",
 "score": 0.0,
 "level": "clean",
 "brands": [],
 "categories": [],
-"log": "IPng Networks Halloumi2026h2a",
-"not_before": "2026-09-28T12:41:16+00:00",
+"log": "DigiCert Wyvern2026h2",
+"not_before": "2026-10-01T10:17:11+00:00",
 "wildcard": false
 },
 {
-"domain": "qibg.info",
-"ts": "2026-11-28T21:37:45.155434+00:00",
+"domain": "qibang123.com",
+"ts": "2026-11-29T11:33:01.576903+00:00",
 "keywords": [
 "qib"
 ],
-"issuer": "Let's Encrypt",
-"score": 48.0,
-"level": "medium",
-"brands": [
-"QIB"
-],
-"categories": [
-"brand_impersonation",
-"certificate_context",
-"suspicious_tld"
-],
-"log": "IPng Networks Gouda2027h1",
-"not_before": "2026-11-28T20:39:08+00:00",
+"issuer": "Google Trust Services",
+"score": 0.0,
+"level": "clean",
+"brands": [],
+"categories": [],
+"log": "Microsec Eszigno2027h1",
+"not_before": "2026-11-29T08:31:11+00:00",
 "wildcard": false
 },
 {
-"domain": "cfg-456qipailoudong.merchantscommercialbank.com",
-"ts": "2026-11-28T21:37:47.825776+00:00",
+"domain": "gvmoph.com",
+"ts": "2026-11-29T11:33:11.830704+00:00",
+"keywords": [
+"moph"
+],
+"issuer": "Google Trust Services",
+"score": 0.0,
+"level": "clean",
+"brands": [],
+"categories": [],
+"log": "TrustAsia Luoshu2027",
+"not_before": "2026-11-29T10:23:25+00:00",
+"wildcard": false
+},
+{
+"domain": "putting0229.merchantscommercialbank.com",
+"ts": "2026-11-29T11:33:53.128424+00:00",
 "keywords": [
 "commercialbank"
 ],
@@ -737,35 +507,65 @@
 "brand_impersonation",
 "certificate_context"
 ],
-"log": "HARICA Selene2027h1",
-"not_before": "2026-11-28T00:00:00+00:00",
+"log": "IPng Networks Halloumi2027h1",
+"not_before": "2026-11-29T00:00:00+00:00",
 "wildcard": false
 },
 {
-"domain": "cbq2.com",
-"ts": "2026-11-28T21:37:52.363570+00:00",
+"domain": "oya.qa",
+"ts": "2026-11-29T11:35:31.244405+00:00",
 "keywords": [
-"cbq"
+".qa"
+],
+"issuer": "Google Trust Services",
+"score": 0.0,
+"level": "clean",
+"brands": [],
+"categories": [],
+"log": "Sectigo Elephant2026h2",
+"not_before": "2026-10-01T08:40:40+00:00",
+"wildcard": false
+},
+{
+"domain": "kiosk.abdermaqatar.com",
+"ts": "2026-11-29T11:36:58.760228+00:00",
+"keywords": [
+"qatar"
+],
+"issuer": "Let's Encrypt",
+"score": 0.0,
+"level": "clean",
+"brands": [],
+"categories": [],
+"log": "TrustAsia Luoshu2027",
+"not_before": "2026-11-29T10:36:36+00:00",
+"wildcard": false
+},
+{
+"domain": "qcb2.com",
+"ts": "2026-11-29T11:37:14.210455+00:00",
+"keywords": [
+"qcb"
 ],
 "issuer": "ZeroSSL GmbH",
 "score": 25.0,
 "level": "low",
 "brands": [
-"CBQ"
+"QCB"
 ],
 "categories": [
 "brand_impersonation",
 "certificate_context"
 ],
 "log": "Sectigo Monument2027h1",
-"not_before": "2026-11-28T00:00:00+00:00",
+"not_before": "2026-11-29T00:00:00+00:00",
 "wildcard": false
 },
 {
-"domain": "qdboen.com",
-"ts": "2026-11-28T21:37:54.898021+00:00",
+"domain": "catering.com.qa",
+"ts": "2026-11-29T11:37:22.456701+00:00",
 "keywords": [
-"qdb"
+".qa"
 ],
 "issuer": "Let's Encrypt",
 "score": 0.0,
@@ -773,87 +573,96 @@
 "brands": [],
 "categories": [],
 "log": "TrustAsia Luoshu2027",
-"not_before": "2026-11-28T20:38:48+00:00",
+"not_before": "2026-11-29T10:38:22+00:00",
 "wildcard": false
 },
 {
-"domain": "stolbtsy.merchantscommercialbank.com",
-"ts": "2026-11-28T21:39:00.331125+00:00",
+"domain": "www.catering.com.qa",
+"ts": "2026-11-29T11:37:22.456874+00:00",
 "keywords": [
-"commercialbank"
+".qa"
 ],
-"issuer": "ZeroSSL GmbH",
-"score": 25.0,
-"level": "low",
-"brands": [
-"CBQ"
-],
-"categories": [
-"brand_impersonation",
-"certificate_context"
-],
-"log": "DigiCert Wyvern2027h1",
-"not_before": "2026-11-28T00:00:00+00:00",
+"issuer": "Let's Encrypt",
+"score": 0.0,
+"level": "clean",
+"brands": [],
+"categories": [],
+"log": "TrustAsia Luoshu2027",
+"not_before": "2026-11-29T10:38:22+00:00",
 "wildcard": false
 },
 {
-"domain": "salemelectric.merchantscommercialbank.com",
-"ts": "2026-11-28T21:40:46.779819+00:00",
-"keywords": [
-"commercialbank"
-],
-"issuer": "ZeroSSL GmbH",
-"score": 25.0,
-"level": "low",
-"brands": [
-"CBQ"
-],
-"categories": [
-"brand_impersonation",
-"certificate_context"
-],
-"log": "IPng Networks Gouda2027h1",
-"not_before": "2026-11-28T00:00:00+00:00",
-"wildcard": false
-},
-{
-"domain": "dev.stateofqatar.ws",
-"ts": "2026-11-28T21:41:06.853984+00:00",
+"domain": "qatarwebsite.com",
+"ts": "2026-11-29T11:40:00.672090+00:00",
 "keywords": [
 "qatar"
 ],
+"issuer": "Let's Encrypt",
+"score": 0.0,
+"level": "clean",
+"brands": [],
+"categories": [],
+"log": "IPng Networks Halloumi2027h1",
+"not_before": "2026-11-29T10:41:24+00:00",
+"wildcard": false
+},
+{
+"domain": "kanashiki.merchantscommercialbank.com",
+"ts": "2026-11-29T11:40:07.621281+00:00",
+"keywords": [
+"commercialbank"
+],
 "issuer": "ZeroSSL GmbH",
+"score": 25.0,
+"level": "low",
+"brands": [
+"CBQ"
+],
+"categories": [
+"brand_impersonation",
+"certificate_context"
+],
+"log": "Google PlumbersArms2027h1",
+"not_before": "2026-11-29T00:00:00+00:00",
+"wildcard": false
+},
+{
+"domain": "mcity-kvest.ru",
+"ts": "2026-11-29T11:42:11.453586+00:00",
+"keywords": [
+"mcit"
+],
+"issuer": "Let's Encrypt",
 "score": 10.0,
 "level": "clean",
 "brands": [],
 "categories": [
 "suspicious_tld"
 ],
-"log": "Google ParcelYard2027h1",
-"not_before": "2026-11-28T00:00:00+00:00",
+"log": "IPng Networks Gouda2027h1",
+"not_before": "2026-11-29T10:41:39+00:00",
 "wildcard": false
 },
 {
-"domain": "xgcreqki.upmzthcr.qnboswmu.kiel-canal.orgomupdate.neo-593a3cb8.sslww.226efbc8.nip.io",
-"ts": "2026-11-28T21:41:13.445132+00:00",
+"domain": "www.mcity-kvest.ru",
+"ts": "2026-11-29T11:42:11.453684+00:00",
 "keywords": [
-"qnb"
+"mcit"
 ],
 "issuer": "Let's Encrypt",
-"score": 26.0,
-"level": "low",
+"score": 10.0,
+"level": "clean",
 "brands": [],
 "categories": [
-"keyword_abuse",
-"structural_anomaly"
+"suspicious_tld"
 ],
-"log": "TrustAsia Luoshu2027",
-"not_before": "2026-11-28T20:41:08+00:00",
+"log": "IPng Networks Gouda2027h1",
+"not_before": "2026-11-29T10:41:39+00:00",
 "wildcard": false
 },
 {
-"domain": "www.grandtechqatar.com",
-"ts": "2026-11-28T21:42:16.160614+00:00",
+"domain": "www.everriseqatar.com",
+"ts": "2026-11-29T11:42:18.166983+00:00",
 "keywords": [
 "qatar"
 ],
@@ -862,53 +671,62 @@
 "level": "clean",
 "brands": [],
 "categories": [],
-"log": "Let's Encrypt Willow2026h2",
-"not_before": "2026-10-31T19:56:45+00:00",
+"log": "Google PlumbersArms2027h1",
+"not_before": "2026-11-29T10:01:21+00:00",
 "wildcard": false
 },
 {
-"domain": "elitefalcon.qa",
-"ts": "2026-11-28T21:42:41.870925+00:00",
+"domain": "lsgydxrh.mcufeatr.medeoznp.qcjiqoua.ekuuzfgp.qpostaging.ugwcscan550ec3dd6269e940e4c89a08f591a9ab.v220221183800208764.goodsrv.de",
+"ts": "2026-11-29T11:43:09.140448+00:00",
 "keywords": [
-".qa"
-],
-"issuer": "Google Trust Services",
-"score": 0.0,
-"level": "clean",
-"brands": [],
-"categories": [],
-"log": "Google ParcelYard2027h1",
-"not_before": "2026-11-28T20:42:23+00:00",
-"wildcard": false
-},
-{
-"domain": "www.gdryxgvb.ridcfavm.ovfgquim.sfoitlkj.upfnjcbq.ruwytigs.cuenta.qborn.ir",
-"ts": "2026-11-28T21:43:16.444202+00:00",
-"keywords": [
-"cbq"
+"qpost"
 ],
 "issuer": "Let's Encrypt",
-"score": 18.0,
-"level": "clean",
-"brands": [],
+"score": 38.0,
+"level": "low",
+"brands": [
+"Qatar Post"
+],
 "categories": [
+"brand_impersonation",
+"certificate_context",
 "structural_anomaly"
 ],
-"log": "DigiCert Wyvern2027h1",
-"not_before": "2026-11-28T20:44:22+00:00",
+"log": "HARICA Selene2027h1",
+"not_before": "2026-11-29T10:44:32+00:00",
 "wildcard": false
 },
 {
-"domain": "colostate.studentemployment.merchantscommercialbank.com",
-"ts": "2026-11-28T21:43:17.867507+00:00",
+"domain": "cpcalendars.citigroupcommercialbank.com",
+"ts": "2026-11-29T11:44:01.012669+00:00",
 "keywords": [
 "commercialbank"
 ],
-"issuer": "ZeroSSL GmbH",
-"score": 37.0,
+"issuer": "Let's Encrypt",
+"score": 25.0,
 "level": "low",
 "brands": [
 "CBQ"
+],
+"categories": [
+"brand_impersonation",
+"certificate_context"
+],
+"log": "Let's Encrypt Sycamore2027h1",
+"not_before": "2026-11-29T10:45:20+00:00",
+"wildcard": false
+},
+{
+"domain": "gksgbjt-qcb93255.us-west-2.aws.privatelink.snowflake.com",
+"ts": "2026-11-29T11:46:37.166335+00:00",
+"keywords": [
+"qcb"
+],
+"issuer": "Let's Encrypt",
+"score": 47.0,
+"level": "medium",
+"brands": [
+"QCB"
 ],
 "categories": [
 "brand_impersonation",
@@ -916,239 +734,192 @@
 "structural_anomaly"
 ],
 "log": "Sectigo Statue2027h1",
-"not_before": "2026-11-28T00:00:00+00:00",
+"not_before": "2026-11-29T10:47:36+00:00",
+"wildcard": true
+},
+{
+"domain": "gksgbjt-qcb93255.us-west-2.aws.snowflake.com",
+"ts": "2026-11-29T11:46:37.166458+00:00",
+"keywords": [
+"qcb"
+],
+"issuer": "Let's Encrypt",
+"score": 41.0,
+"level": "medium",
+"brands": [
+"QCB"
+],
+"categories": [
+"brand_impersonation",
+"certificate_context",
+"structural_anomaly"
+],
+"log": "Sectigo Statue2027h1",
+"not_before": "2026-11-29T10:47:36+00:00",
+"wildcard": true
+},
+{
+"domain": "famthpc-qib42510.us-west-2.aws.privatelink.snowflake.app",
+"ts": "2026-11-29T11:50:17.778320+00:00",
+"keywords": [
+"qib"
+],
+"issuer": "Let's Encrypt",
+"score": 65.0,
+"level": "high",
+"brands": [
+"QIB"
+],
+"categories": [
+"brand_impersonation",
+"certificate_context",
+"structural_anomaly",
+"suspicious_tld"
+],
+"log": "HARICA Selene2027h1",
+"not_before": "2026-11-29T10:51:24+00:00",
+"wildcard": true
+},
+{
+"domain": "famthpc-qib42510.us-west-2.aws.snowflake.app",
+"ts": "2026-11-29T11:50:17.778444+00:00",
+"keywords": [
+"qib"
+],
+"issuer": "Let's Encrypt",
+"score": 59.0,
+"level": "medium",
+"brands": [
+"QIB"
+],
+"categories": [
+"brand_impersonation",
+"certificate_context",
+"structural_anomaly",
+"suspicious_tld"
+],
+"log": "HARICA Selene2027h1",
+"not_before": "2026-11-29T10:51:24+00:00",
+"wildcard": true
+},
+{
+"domain": "forgehypeqatar.workers.dev",
+"ts": "2026-11-29T11:50:27.700385+00:00",
+"keywords": [
+"qatar"
+],
+"issuer": "Google Trust Services",
+"score": 15.0,
+"level": "clean",
+"brands": [],
+"categories": [
+"hosting_abuse"
+],
+"log": "Geomys Trastevere2027h1",
+"not_before": "2026-11-29T10:49:01+00:00",
 "wildcard": false
 },
 {
-"domain": "uzy1wqdb.lol",
-"ts": "2026-11-28T21:43:53.496715+00:00",
+"domain": "events-456qipailoudong.merchantscommercialbank.com",
+"ts": "2026-11-29T11:50:52.450663+00:00",
 "keywords": [
-"qdb"
+"commercialbank"
+],
+"issuer": "ZeroSSL GmbH",
+"score": 25.0,
+"level": "low",
+"brands": [
+"CBQ"
+],
+"categories": [
+"brand_impersonation",
+"certificate_context"
+],
+"log": "IPng Networks Gouda2027h1",
+"not_before": "2026-11-29T00:00:00+00:00",
+"wildcard": false
+},
+{
+"domain": "doit.qa",
+"ts": "2026-11-29T11:50:55.168126+00:00",
+"keywords": [
+".qa"
+],
+"issuer": "Let's Encrypt",
+"score": 0.0,
+"level": "clean",
+"brands": [],
+"categories": [],
+"log": "HARICA Selene2027h1",
+"not_before": "2026-11-29T10:51:58+00:00",
+"wildcard": false
+},
+{
+"domain": "blog.doit.qa",
+"ts": "2026-11-29T11:50:55.168231+00:00",
+"keywords": [
+".qa"
+],
+"issuer": "Let's Encrypt",
+"score": 0.0,
+"level": "clean",
+"brands": [],
+"categories": [],
+"log": "HARICA Selene2027h1",
+"not_before": "2026-11-29T10:51:58+00:00",
+"wildcard": false
+},
+{
+"domain": "forgejo.doit.qa",
+"ts": "2026-11-29T11:50:55.168294+00:00",
+"keywords": [
+".qa"
+],
+"issuer": "Let's Encrypt",
+"score": 0.0,
+"level": "clean",
+"brands": [],
+"categories": [],
+"log": "HARICA Selene2027h1",
+"not_before": "2026-11-29T10:51:58+00:00",
+"wildcard": false
+},
+{
+"domain": "www.doit.qa",
+"ts": "2026-11-29T11:50:55.168350+00:00",
+"keywords": [
+".qa"
+],
+"issuer": "Let's Encrypt",
+"score": 0.0,
+"level": "clean",
+"brands": [],
+"categories": [],
+"log": "HARICA Selene2027h1",
+"not_before": "2026-11-29T10:51:58+00:00",
+"wildcard": false
+},
+{
+"domain": "moda.rewardcredits.qiibee.com",
+"ts": "2026-11-29T11:51:11.833257+00:00",
+"keywords": [
+"qiib"
 ],
 "issuer": "Let's Encrypt",
 "score": 20.0,
 "level": "low",
 "brands": [],
 "categories": [
-"suspicious_tld"
-],
-"log": "Geomys Trastevere2027h1",
-"not_before": "2026-11-28T20:41:44+00:00",
-"wildcard": false
-},
-{
-"domain": "new.animeoqatar.com",
-"ts": "2026-11-28T21:44:38.588126+00:00",
-"keywords": [
-"qatar"
-],
-"issuer": "Let's Encrypt",
-"score": 0.0,
-"level": "clean",
-"brands": [],
-"categories": [],
-"log": "Let's Encrypt Sycamore2027h1",
-"not_before": "2026-11-28T20:46:03+00:00",
-"wildcard": false
-},
-{
-"domain": "elasticsearch-booking-engine.services.edo.qa",
-"ts": "2026-11-28T21:45:59.910101+00:00",
-"keywords": [
-".qa"
-],
-"issuer": "Let's Encrypt",
-"score": 12.0,
-"level": "clean",
-"brands": [],
-"categories": [
+"keyword_abuse",
 "structural_anomaly"
 ],
-"log": "Let's Encrypt Willow2027h1",
-"not_before": "2026-11-28T20:47:08+00:00",
+"log": "IPng Networks Gouda2027h1",
+"not_before": "2026-11-29T10:52:33+00:00",
 "wildcard": false
 },
 {
-"domain": "cerebro-booking-engine.services.edo.qa",
-"ts": "2026-11-28T21:46:27.203084+00:00",
-"keywords": [
-".qa"
-],
-"issuer": "Let's Encrypt",
-"score": 12.0,
-"level": "clean",
-"brands": [],
-"categories": [
-"structural_anomaly"
-],
-"log": "Google ParcelYard2027h1",
-"not_before": "2026-11-28T20:47:54+00:00",
-"wildcard": false
-},
-{
-"domain": "dohaspices.com",
-"ts": "2026-11-28T21:47:36.036307+00:00",
-"keywords": [
-"doha"
-],
-"issuer": "Google Trust Services",
-"score": 0.0,
-"level": "clean",
-"brands": [],
-"categories": [],
-"log": "IPng Networks Gouda2026h2",
-"not_before": "2026-09-30T16:38:28+00:00",
-"wildcard": false
-},
-{
-"domain": "sndoha.com",
-"ts": "2026-11-28T21:48:35.000002+00:00",
-"keywords": [
-"doha"
-],
-"issuer": "Let's Encrypt",
-"score": 0.0,
-"level": "clean",
-"brands": [],
-"categories": [],
-"log": "Let's Encrypt Sycamore2027h1",
-"not_before": "2026-11-28T20:49:48+00:00",
-"wildcard": false
-},
-{
-"domain": "cbqdkgj.cn",
-"ts": "2026-11-28T21:49:30.634008+00:00",
-"keywords": [
-"cbq"
-],
-"issuer": "Let's Encrypt",
-"score": 10.0,
-"level": "clean",
-"brands": [],
-"categories": [
-"suspicious_tld"
-],
-"log": "IPng Networks Halloumi2027h1",
-"not_before": "2026-11-28T20:50:34+00:00",
-"wildcard": false
-},
-{
-"domain": "www.cbqdkgj.cn",
-"ts": "2026-11-28T21:49:30.635000+00:00",
-"keywords": [
-"cbq"
-],
-"issuer": "Let's Encrypt",
-"score": 10.0,
-"level": "clean",
-"brands": [],
-"categories": [
-"suspicious_tld"
-],
-"log": "IPng Networks Halloumi2027h1",
-"not_before": "2026-11-28T20:50:34+00:00",
-"wildcard": false
-},
-{
-"domain": "snoonumart.xyz",
-"ts": "2026-11-28T21:49:45.997365+00:00",
-"keywords": [
-"snoonu"
-],
-"issuer": "Google Trust Services",
-"score": 33.0,
-"level": "low",
-"brands": [
-"Snoonu"
-],
-"categories": [
-"brand_impersonation",
-"certificate_context",
-"suspicious_tld"
-],
-"log": "TrustAsia HETU2027",
-"not_before": "2026-11-28T19:09:47+00:00",
-"wildcard": false
-},
-{
-"domain": "smilecosh.merchantscommercialbank.com",
-"ts": "2026-11-28T21:49:54.764069+00:00",
-"keywords": [
-"commercialbank"
-],
-"issuer": "ZeroSSL GmbH",
-"score": 25.0,
-"level": "low",
-"brands": [
-"CBQ"
-],
-"categories": [
-"brand_impersonation",
-"certificate_context"
-],
-"log": "Google ParcelYard2027h1",
-"not_before": "2026-11-28T00:00:00+00:00",
-"wildcard": false
-},
-{
-"domain": "tlo-cbq.pages.dev",
-"ts": "2026-11-28T21:50:43.902515+00:00",
-"keywords": [
-"cbq"
-],
-"issuer": "Google Trust Services",
-"score": 45.0,
-"level": "medium",
-"brands": [
-"CBQ"
-],
-"categories": [
-"brand_impersonation",
-"certificate_context",
-"hosting_abuse"
-],
-"log": "Google PlumbersArms2027h1",
-"not_before": "2026-11-28T20:50:40+00:00",
-"wildcard": false
-},
-{
-"domain": "apostolsantiago.merchantscommercialbank.com",
-"ts": "2026-11-28T21:51:45.743202+00:00",
-"keywords": [
-"commercialbank"
-],
-"issuer": "ZeroSSL GmbH",
-"score": 25.0,
-"level": "low",
-"brands": [
-"CBQ"
-],
-"categories": [
-"brand_impersonation",
-"certificate_context"
-],
-"log": "Geomys Trastevere2027h1",
-"not_before": "2026-11-28T00:00:00+00:00",
-"wildcard": false
-},
-{
-"domain": "uniq.qa",
-"ts": "2026-11-28T21:52:18.463344+00:00",
-"keywords": [
-".qa"
-],
-"issuer": "Google Trust Services",
-"score": 0.0,
-"level": "clean",
-"brands": [],
-"categories": [],
-"log": "TrustAsia Luoshu2027",
-"not_before": "2026-11-28T19:53:10+00:00",
-"wildcard": false
-},
-{
-"domain": "ghs-trusd-ca.merchantscommercialbank.com",
-"ts": "2026-11-28T21:52:52.809022+00:00",
+"domain": "jinchengbaijialemaimailudan.merchantscommercialbank.com",
+"ts": "2026-11-29T11:51:21.117202+00:00",
 "keywords": [
 "commercialbank"
 ],
@@ -1163,46 +934,148 @@
 "certificate_context"
 ],
 "log": "Sectigo Monument2027h1",
-"not_before": "2026-11-28T00:00:00+00:00",
+"not_before": "2026-11-29T00:00:00+00:00",
 "wildcard": false
 },
 {
-"domain": "cerebro-hotel-content-services.services.edo.qa",
-"ts": "2026-11-28T21:53:22.297824+00:00",
+"domain": "notexistsvdlpqjai.avftqcir.qpostaging.ugwcscan550ec3dd6269e940e4c89a08f591a9ab.v220221183800208764.goodsrv.de",
+"ts": "2026-11-29T11:52:31.879720+00:00",
 "keywords": [
-".qa"
+"qpost"
 ],
 "issuer": "Let's Encrypt",
-"score": 12.0,
+"score": 38.0,
+"level": "low",
+"brands": [
+"Qatar Post"
+],
+"categories": [
+"brand_impersonation",
+"certificate_context",
+"structural_anomaly"
+],
+"log": "TrustAsia Luoshu2027",
+"not_before": "2026-11-29T10:50:23+00:00",
+"wildcard": false
+},
+{
+"domain": "intelligence.finanziamoci.it",
+"ts": "2026-11-29T11:53:16.409377+00:00",
+"keywords": [
+"moci"
+],
+"issuer": "Let's Encrypt",
+"score": 0.0,
+"level": "clean",
+"brands": [],
+"categories": [],
+"log": "Microsec Eszigno2027h1",
+"not_before": "2026-11-29T10:52:17+00:00",
+"wildcard": false
+},
+{
+"domain": "baijialequnb28bonifa.merchantscommercialbank.com",
+"ts": "2026-11-29T11:53:30.428579+00:00",
+"keywords": [
+"commercialbank"
+],
+"issuer": "ZeroSSL GmbH",
+"score": 25.0,
+"level": "low",
+"brands": [
+"CBQ"
+],
+"categories": [
+"brand_impersonation",
+"certificate_context"
+],
+"log": "IPng Networks Halloumi2027h1",
+"not_before": "2026-11-29T00:00:00+00:00",
+"wildcard": false
+},
+{
+"domain": "qatarpiercing.com",
+"ts": "2026-11-29T11:55:10.652775+00:00",
+"keywords": [
+"qatar"
+],
+"issuer": "Google Trust Services",
+"score": 0.0,
+"level": "clean",
+"brands": [],
+"categories": [],
+"log": "IPng Networks Halloumi2026h2a",
+"not_before": "2026-10-01T09:32:54+00:00",
+"wildcard": false
+},
+{
+"domain": "qibla-finder.cbesuperapp.com",
+"ts": "2026-11-29T11:55:11.875283+00:00",
+"keywords": [
+"qib"
+],
+"issuer": "Let's Encrypt",
+"score": 0.0,
+"level": "clean",
+"brands": [],
+"categories": [],
+"log": "IPng Networks Halloumi2027h1",
+"not_before": "2026-11-29T10:50:28+00:00",
+"wildcard": false
+},
+{
+"domain": "doha-college-7014.chatgpt-team.site",
+"ts": "2026-11-29T11:55:13.890745+00:00",
+"keywords": [
+"doha"
+],
+"issuer": "Google Trust Services",
+"score": 10.0,
 "level": "clean",
 "brands": [],
 "categories": [
-"structural_anomaly"
+"suspicious_tld"
 ],
 "log": "IPng Networks Gouda2027h1",
-"not_before": "2026-11-28T20:54:35+00:00",
-"wildcard": false
+"not_before": "2026-11-29T10:54:48+00:00",
+"wildcard": true
 },
 {
-"domain": "elasticsearch-hotel-content-services.services.edo.qa",
-"ts": "2026-11-28T21:53:26.885842+00:00",
+"domain": "mahjong-268.trustmedicalqatar.com",
+"ts": "2026-11-29T11:55:23.528605+00:00",
 "keywords": [
-".qa"
+"qatar"
 ],
-"issuer": "Let's Encrypt",
-"score": 12.0,
+"issuer": "Google Trust Services",
+"score": 0.0,
 "level": "clean",
 "brands": [],
+"categories": [],
+"log": "Let's Encrypt Willow2027h1",
+"not_before": "2026-11-29T10:55:02+00:00",
+"wildcard": false
+},
+{
+"domain": "fosse-septique-microstation-974.fr",
+"ts": "2026-11-29T11:55:41.005391+00:00",
+"keywords": [
+"974"
+],
+"issuer": "Google Trust Services",
+"score": 30.0,
+"level": "low",
+"brands": [],
 "categories": [
+"high_entropy",
 "structural_anomaly"
 ],
-"log": "Google PlumbersArms2027h1",
-"not_before": "2026-11-28T20:54:37+00:00",
+"log": "Sectigo Tiger2026h2",
+"not_before": "2026-10-01T07:26:49+00:00",
 "wildcard": false
 },
 {
-"domain": "allinonelaborlawposters.merchantscommercialbank.com",
-"ts": "2026-11-28T21:53:45.267298+00:00",
+"domain": "ajiraksa.merchantscommercialbank.com",
+"ts": "2026-11-29T11:56:40.389862+00:00",
 "keywords": [
 "commercialbank"
 ],
@@ -1216,32 +1089,12 @@
 "brand_impersonation",
 "certificate_context"
 ],
-"log": "Microsec Eszigno2027h1",
-"not_before": "2026-11-28T00:00:00+00:00",
-"wildcard": false
-},
-{
-"domain": "huangguanpankou.merchantscommercialbank.com",
-"ts": "2026-11-28T21:55:25.907494+00:00",
-"keywords": [
-"commercialbank"
-],
-"issuer": "ZeroSSL GmbH",
-"score": 25.0,
-"level": "low",
-"brands": [
-"CBQ"
-],
-"categories": [
-"brand_impersonation",
-"certificate_context"
-],
-"log": "Geomys Trastevere2027h1",
-"not_before": "2026-11-28T00:00:00+00:00",
+"log": "GoDaddy Aquamarine2027h1",
+"not_before": "2026-11-29T00:00:00+00:00",
 "wildcard": false
 }
 ],
-"alert_candidates": 17,
+"alert_candidates": 9,
 "engine": "python",
 "kind": "observations",
 "notice": "Observations of public Certificate Transparency data: a hostname in a publicly logged certificate matched a watch keyword. Scores are automated heuristics, not accusations; verify independently before acting. See DISCLAIMER.md."
