@@ -762,7 +762,7 @@
   // ------------------------------------------------------------------ //
   let BULK = [];
   function updateBulkCount() { const n = $("bulkInput").value.split("\n").map((l) => l.trim()).filter(Boolean).length; setText("bulkCount", n + " domain" + (n === 1 ? "" : "s")); }
-  function loadBulkSample() { $("bulkInput").value = ["qnb-secure-login.xyz", "qib-verify.top", "vodafone-rewards.club", "sadadpay.info", "moi-qa-fines.online", "nbк.com", "google.com", "login.qnb.com", "kibana.io", "ncsa-qatarid.com"].join("\n"); updateBulkCount(); }
+  function loadBulkSample() { $("bulkInput").value = ["qnb-secure-login.xyz", "qib-verify.top", "vodafone-rewards.club", "sadadpay.info", "moi-qa-fines.online", "qnь.com", "google.com", "login.qnb.com", "kibana.io", "ncsa-qatarid.com"].join("\n"); updateBulkCount(); }
   function clearBulk() { $("bulkInput").value = ""; updateBulkCount(); }
   async function runBulkScan() {
     const lines = Array.from(new Set($("bulkInput").value.split("\n").map((l) => l.trim().toLowerCase()).filter(Boolean)));

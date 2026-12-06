@@ -9,7 +9,7 @@ brand-impersonation alerts.
 Matching rules, in order of confidence:
 
 * the brand's registrable label used under another suffix (``qnb.xyz``),
-* IDN homographs and leetspeak of the label (``nbк.com``, ``qnb0nline.com``),
+* IDN homographs and leetspeak of the label (``qnь.com``, ``qnb0nline.com``),
 * combo-squats (``qnb-login.com``, ``sadadpay.info``),
 * typos scaled to the label length (``qnbb.com``, ``alrayaan.com``),
 * brand label inside a subdomain (``qnb.com.verify-login.tk``),

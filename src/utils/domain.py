@@ -889,7 +889,7 @@ def confusable_skeleton(text: str) -> str:
     """
     Collapse look-alike characters to the ASCII letters they imitate.
 
-    ``"nbк"`` (Cyrillic ka) becomes ``"qnb"``; ``"pаypal"`` becomes
+    ``"qnь"`` (Cyrillic soft sign) becomes ``"qnb"``; ``"pаypal"`` becomes
     ``"paypal"``. Characters with no mapping are stripped of diacritics
     where possible and otherwise kept.
     """
