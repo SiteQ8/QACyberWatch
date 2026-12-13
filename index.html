@@ -31,7 +31,7 @@
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--maroon)}
 body{margin:0;background:var(--maroon);color:var(--paper);font-family:var(--font-en-text);font-size:var(--t-body);line-height:1.5;font-variant-numeric:lining-nums;text-rendering:optimizeLegibility}
-html[dir=rtl] body{font-family:var(--font-ar-text);line-height:1.85}
+html[dir=rtl] body{font-family:var(--font-ar-text);line-height:1.75}
 ::selection{background:var(--ink);color:var(--paper)}
 .sheet ::selection{background:var(--maroon);color:var(--paper)}
 input,button{caret-color:var(--maroon);font:inherit}
@@ -52,6 +52,7 @@ html[dir=rtl] [data-lang=en]{display:none}
 .frame{width:100%;max-width:var(--frame);margin-inline:auto;padding-inline:var(--gutter)}
 .num{font-family:var(--font-en-display);font-variant-numeric:tabular-nums lining-nums}
 .ltr{direction:ltr;unicode-bidi:isolate}
+.bdi{unicode-bidi:isolate}
 
 /* buttons and links */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;padding:.78em 1.4em;font-family:var(--font-en-display);font-weight:600;font-size:var(--t-body);line-height:1.2;text-decoration:none;background:var(--paper);color:var(--maroon);border:0;border-radius:0;cursor:pointer;white-space:nowrap;transition:transform var(--t-press) var(--ease-out),background-color var(--t-hover) ease,color var(--t-hover) ease}
@@ -416,7 +417,7 @@ footer .meta .year{text-align:end}
         <span data-lang="en"><span class="line"><span data-line style="--i:0">Seen before</span></span><span class="line"><span data-line style="--i:1">the first phish</span></span></span>
         <span data-lang="ar"><span class="line"><span data-line style="--i:0">يُرصد قبل</span></span><span class="line"><span data-line style="--i:1">أول رسالة تصيّد</span></span></span>
       </h1>
-      <p class="support" data-load style="--d:420ms"><span data-lang="en">Every certificate issued for a Qatari name, read from the public logs as it is written and scored for impersonation.</span><span data-lang="ar">كل شهادة تصدر لاسم قطري تُقرأ من السجلات العامة لحظة كتابتها وتُقيَّم لاحتمال انتحال الهوية.</span></p>
+      <p class="support" data-load style="--d:420ms"><span data-lang="en">Every certificate issued for a Qatari name, read from the public logs as it is written and scored for impersonation.</span><span data-lang="ar">كل شهادة تصدر لاسم قطري تُقرأ من السجلات العامة فور تسجيلها وتُقيَّم لاحتمال انتحال الهوية.</span></p>
 
       <form class="lookup" id="lookup" action="demo/#page=scanner" method="get" data-load style="--d:480ms">
         <label for="q"><span data-lang="en">Look up a name in the register</span><span data-lang="ar">ابحث عن اسم في السجل</span></label>
@@ -428,7 +429,7 @@ footer .meta .year{text-align:end}
       </form>
 
       <div class="register" id="latest" data-ui>
-        <h2><span data-lang="en">Latest entries from the relay</span><span data-lang="ar">آخر القيود من المرحّل</span></h2>
+        <h2><span data-lang="en">Latest entries from the relay</span><span data-lang="ar">آخر السجلات من المرحّل</span></h2>
         <p class="issue"><span data-lang="en">Issue <span class="num" data-issue>15</span>, <span data-date-en>Friday 6 November 2026</span>, read from <span class="num" data-logs>41</span> public logs</span><span data-lang="ar">العدد <span class="num" data-issue>15</span>، <span data-date-ar>الجمعة 6 نوفمبر 2026</span>، مقروء من <span class="num" data-logs>41</span> سجلاً عاماً</span></p>
         <div class="legend" aria-hidden="true"><span><span data-lang="en">Doha</span><span data-lang="ar">الدوحة</span></span><span><span data-lang="en">Name</span><span data-lang="ar">الاسم</span></span><span><span data-lang="en">Keyword</span><span data-lang="ar">الكلمة</span></span><span><span data-lang="en">Log</span><span data-lang="ar">السجل</span></span><span><span data-lang="en">Issuer</span><span data-lang="ar">المُصدر</span></span><span style="text-align:end"><span data-lang="en">Verdict</span><span data-lang="ar">الحكم</span></span></div>
         <ul id="rows">
@@ -454,8 +455,8 @@ footer .meta .year{text-align:end}
   <div class="frame">
     <div class="figure">
       <div>
-        <div class="big" data-reveal><span data-matches>2,880</span><sup><span data-lang="en">names</span><span data-lang="ar">اسماً</span></sup></div>
-        <p class="caption" data-reveal style="--d:120ms"><span data-lang="en">Hostnames the relay matched between <span data-window-en>23 October and 6 November 2026</span> among certificates issued for names that carry a Qatar keyword or end in .qa, read from <span class="num" data-logs>41</span> public logs. <span class="num" data-medium>406</span> of them scored medium or above.</span><span data-lang="ar">أسماء مضيفين طابقها المرحّل بين <span data-window-ar>23 أكتوبر و6 نوفمبر 2026</span> من بين الشهادات الصادرة لأسماء تحمل كلمة قطرية أو تنتهي بـ ‎.qa‎ ومقروءة من <span class="num" data-logs>41</span> سجلاً عاماً، ومنها <span class="num" data-medium>406</span> اسماً بدرجة متوسطة فأعلى.</span></p>
+        <div class="big" data-reveal><span data-matches>2,880</span><sup><span data-lang="en">names</span><span data-lang="ar">اسمًا</span></sup></div>
+        <p class="caption" data-reveal style="--d:120ms"><span data-lang="en">Hostnames the relay matched between <span data-window-en>23 October and 6 November 2026</span> among certificates issued for names that carry a Qatar keyword or end in .qa, read from <span class="num" data-logs>41</span> public logs. <span class="num" data-medium>406</span> of them scored medium or above.</span><span data-lang="ar">أسماء مضيفين طابقها المرحّل بين <span data-window-ar>23 أكتوبر و6 نوفمبر 2026</span> من بين الشهادات الصادرة لأسماء تحمل كلمة قطرية أو تنتهي بـ ‎.qa‎ ومقروءة من <span class="num" data-logs>41</span> سجلاً عاماً، ومنها <span class="num" data-medium>406</span> اسمًا بدرجة متوسطة فأعلى.</span></p>
         <div class="series" id="series" aria-hidden="true"></div>
       </div>
       <p class="source" data-reveal style="--d:200ms"><span data-lang="en">From the relay archive, refreshed after every run</span><span data-lang="ar">من أرشيف المرحّل ويتجدد بعد كل تشغيل</span></p>
@@ -779,7 +780,7 @@ footer .meta .year{text-align:end}
 <div class="plate">
   <figure>
     <img src="assets/islamicartmuseumdohaskyline.jpg" width="1000" height="675" loading="lazy" decoding="async" alt="The Museum of Islamic Art in Doha at dusk, with the towers of West Bay across the water">
-    <figcaption><span data-lang="en">Doha: the Museum of Islamic Art, with West Bay across the water. Photograph by Mohamod Fasil, CC BY 2.0, via Wikimedia Commons.</span><span data-lang="ar">الدوحة: متحف الفن الإسلامي والخليج الغربي عبر الماء، تصوير Mohamod Fasil برخصة CC BY 2.0 عبر ويكيميديا كومنز.</span></figcaption>
+    <figcaption><span data-lang="en">Doha: the Museum of Islamic Art, with West Bay across the water. Photograph by Mohamod Fasil, CC BY 2.0, via Wikimedia Commons.</span><span data-lang="ar">الدوحة: متحف الفن الإسلامي والخليج الغربي عبر الماء، تصوير &#x2068;Mohamod Fasil&#x2069; برخصة &#x2068;CC BY 2.0&#x2069; عبر ويكيميديا كومنز.</span></figcaption>
   </figure>
 </div>
 
@@ -788,7 +789,7 @@ footer .meta .year{text-align:end}
     <div class="lay">
       <h2 id="h-verdict" data-reveal><span data-lang="en">One verdict, explained</span><span data-lang="ar">حكم واحد مشروح</span></h2>
       <div class="note left" data-for="p-reg" data-reveal style="--d:80ms"><b><span data-lang="en">Registrable domain</span><span data-lang="ar">النطاق القابل للتسجيل</span></b><p><span data-lang="en">The engine knows the Qatari suffixes, so sadad.qa and sadad-pay-qa.top are never confused.</span><span data-lang="ar">يعرف المحرك النهايات القطرية فلا يخلط بين sadad.qa وsadad-pay-qa.top.</span></p></div>
-      <div class="note left" data-for="p-brand" data-reveal style="--d:160ms"><b><span data-lang="en">Brand match</span><span data-lang="ar">مطابقة العلامة</span></b><p><span data-lang="en">Sadad is a critical-priority payment brand, so its name in a label weighs more.</span><span data-lang="ar">سداد علامة دفع ذات أولوية حرجة فيزن اسمها في التسمية أكثر.</span></p></div>
+      <div class="note left" data-for="p-brand" data-reveal style="--d:160ms"><b><span data-lang="en">Brand match</span><span data-lang="ar">مطابقة العلامة</span></b><p><span data-lang="en">Sadad is a critical-priority payment brand, so its name in a label weighs more.</span><span data-lang="ar">سداد علامة دفع ذات أولوية حرجة فيحمل اسمها وزنًا أكبر في التقييم.</span></p></div>
       <div class="note left" data-for="p-ind" data-reveal style="--d:240ms"><b><span data-lang="en">Lure words and context</span><span data-lang="ar">كلمات الإغراء والسياق</span></b><p><span data-lang="en">Pay and qa next to the brand are the combination scam pages use.</span><span data-lang="ar">كلمتا pay وqa بجوار العلامة هما التركيبة التي تستخدمها صفحات الاحتيال.</span></p></div>
       <div class="note right" data-for="p-tld" data-reveal style="--d:80ms"><b><span data-lang="en">Risky ending</span><span data-lang="ar">نهاية خطرة</span></b><p><span data-lang="en">A brand name on an abuse-prone ending such as .top adds its own weight.</span><span data-lang="ar">اسم علامة على نهاية معرّضة للإساءة مثل ‎.top‎ يضيف وزناً خاصاً به.</span></p></div>
       <div class="note right" data-for="p-diff" data-reveal style="--d:160ms"><b><span data-lang="en">Look-alike diff</span><span data-lang="ar">مقارنة التشابه</span></b><p><span data-lang="en">The official name beside the candidate, with the added parts marked.</span><span data-lang="ar">الاسم الرسمي بجوار الاسم المرشح مع تعليم الأجزاء المضافة.</span></p></div>
@@ -829,10 +830,10 @@ footer .meta .year{text-align:end}
   <div class="bg" aria-hidden="true"><img class="city" src="assets/doha-dhow-harbour-skyline-view-at-night.jpg" width="1920" height="1177" loading="lazy" decoding="async" alt=""><div class="scrim"></div></div>
   <div class="frame">
     <div class="lay">
-      <h2 id="h-brands" data-reveal><span data-lang="en">Thirty-four names under watch</span><span data-lang="ar">أربعة وثلاثون اسماً تحت المراقبة</span></h2>
+      <h2 id="h-brands" data-reveal><span data-lang="en">Thirty-four names under watch</span><span data-lang="ar">أربعة وثلاثون اسمًا تحت المراقبة</span></h2>
       <div class="sheet top bottom">
         <p class="shh"><span data-lang="en">The watch list</span><span data-lang="ar">قائمة المراقبة</span></p>
-        <p class="note"><span data-lang="en">Each name with its official domain and its Arabic name, as the engine knows them.</span><span data-lang="ar">كل اسم مع نطاقه الرسمي واسمه العربي كما يعرفها المحرك.</span></p>
+        <p class="note"><span data-lang="en">Each name with its official domain and its Arabic name, as the engine knows them.</span><span data-lang="ar">كل اسم مع نطاقه الرسمي واسمه العربي كما يعرفهما المحرك.</span></p>
         <ul>
         <li class="group">
           <h3><span data-lang="en">Banking</span><span data-lang="ar">المصارف</span></h3>
@@ -844,7 +845,7 @@ footer .meta .year{text-align:end}
             <li><span class="n">Masraf Al Rayan</span><span class="d" dir="ltr">alrayan.com</span><span class="a" lang="ar">مصرف الريان</span></li>
             <li><span class="n">Dukhan Bank</span><span class="d" dir="ltr">dukhanbank.com</span><span class="a" lang="ar">بنك دخان</span></li>
             <li><span class="n">Ahlibank Qatar</span><span class="d" dir="ltr">ahlibank.com.qa</span><span class="a" lang="ar">البنك الأهلي</span></li>
-            <li><span class="n">Qatar International Islamic Bank</span><span class="d" dir="ltr">qiib.com.qa</span><span class="a" lang="ar">الدولي الإسلامي</span></li>
+            <li><span class="n">Qatar International Islamic Bank</span><span class="d" dir="ltr">qiib.com.qa</span><span class="a" lang="ar">البنك الدولي الإسلامي</span></li>
             <li><span class="n">Qatar Development Bank</span><span class="d" dir="ltr">qdb.qa</span><span class="a" lang="ar">بنك قطر للتنمية</span></li>
             <li><span class="n">Qatar Central Bank</span><span class="d" dir="ltr">qcb.gov.qa</span><span class="a" lang="ar">مصرف قطر المركزي</span></li>
           </ul>
@@ -926,7 +927,7 @@ footer .meta .year{text-align:end}
         </ul>
         <p class="close"><span data-lang="en">Brand names identify what the tool protects and remain their owners'.<br>Add your own under brands in config.yaml.</span><span data-lang="ar">أسماء العلامات تعرّف ما تحميه الأداة وتبقى ملكاً لأصحابها.<br>أضف أسماءك تحت brands في config.yaml.</span></p>
       </div>
-      <p class="credit" data-reveal style="--d:200ms"><span data-lang="en">West Bay at night from the dhow harbour. Photograph by Zairon, CC BY 4.0, via Wikimedia Commons.</span><span data-lang="ar">الخليج الغربي ليلاً من مرسى المراكب، تصوير Zairon برخصة CC BY 4.0 عبر ويكيميديا كومنز.</span></p>
+      <p class="credit" data-reveal style="--d:200ms"><span data-lang="en">West Bay at night from the dhow harbour. Photograph by Zairon, CC BY 4.0, via Wikimedia Commons.</span><span data-lang="ar">الخليج الغربي ليلاً من مرسى المراكب، تصوير &#x2068;Zairon&#x2069; برخصة &#x2068;CC BY 4.0&#x2069; عبر ويكيميديا كومنز.</span></p>
     </div>
   </div>
 </section>
@@ -935,7 +936,7 @@ footer .meta .year{text-align:end}
   <div class="frame">
     <div class="sheet top bottom">
       <h2 id="h-about" data-reveal><span data-lang="en">Built for Qatar's institutions</span><span data-lang="ar">مبنيّ لمؤسسات قطر</span></h2>
-      <p class="story"><span data-lang="en"><b>QACyberWatch</b> is independent and open. It is not an official product of any Qatari authority, and it says so. What it offers Qatar's institutions is evidence: a national-scale feed of candidate impersonation infrastructure that <mark>NCSA</mark>, <mark>Q-CERT</mark> and sector CERTs can audit and extend; monitoring of a public attack surface and structured records that support the security monitoring, incident management and third-party risk activities of the <mark>NIA standard</mark>; and the early detection of phishing infrastructure against banks and payment services, including Himyan and NAPS, that <mark>Qatar Central Bank</mark> expects of licensed institutions. Everything is <mark>MIT licensed</mark>, <mark>455 tests</mark> run on every change, and the Python and JavaScript engines are checked for identical verdicts. Findings are candidates for review that belong with the brand owner and with NCSA before anyone publishes them. <a href="https://github.com/SiteQ8/QACyberWatch/blob/main/docs/qatar-alignment.md"><mark class="deep">Read how it maps to Qatar's frameworks.</mark></a></span><span data-lang="ar"><b>QACyberWatch</b> أداة مستقلة ومفتوحة المصدر وليست منتجاً رسمياً لأي جهة قطرية وتقول ذلك بوضوح، وما تقدمه لمؤسسات قطر هو الدليل، أي بث على نطاق وطني لبنية انتحال محتملة تستطيع <mark>الوكالة الوطنية للأمن السيبراني</mark> و<mark>Q-CERT</mark> وفرق الاستجابة القطاعية مراجعته وتوسيعه، ومراقبة لسطح هجوم عام وسجلات منظمة تدعم أنشطة المراقبة الأمنية وإدارة الحوادث ومخاطر الأطراف الثالثة في <mark>معيار NIA</mark>، وكشفاً مبكراً لبنية التصيد ضد البنوك وخدمات الدفع ومنها حميان وNAPS كما يتوقع <mark>مصرف قطر المركزي</mark> من المؤسسات المرخّصة. كل شيء <mark>برخصة MIT</mark> ويعمل <mark>455 اختباراً</mark> عند كل تغيير ويُفحص محركا Python وJavaScript للتأكد من تطابق أحكامهما، والنتائج مرشّحة للمراجعة ومكانها عند صاحب العلامة وعند الوكالة الوطنية للأمن السيبراني قبل أن ينشرها أحد. <a href="https://github.com/SiteQ8/QACyberWatch/blob/main/docs/qatar-alignment.md"><mark class="deep">اقرأ كيف تتوافق الأداة مع أطر قطر.</mark></a></span></p>
+      <p class="story"><span data-lang="en"><b>QACyberWatch</b> is independent and open. It is not an official product of any Qatari authority, and it says so. What it offers Qatar's institutions is evidence: a national-scale feed of candidate impersonation infrastructure that <mark>NCSA</mark>, <mark>Q-CERT</mark> and sector CERTs can audit and extend; monitoring of a public attack surface and structured records that support the security monitoring, incident management and third-party risk activities of the <mark>NIA standard</mark>; and the early detection of phishing infrastructure against banks and payment services, including Himyan and NAPS, that <mark>Qatar Central Bank</mark> expects of licensed institutions. Everything is <mark>MIT licensed</mark>, <mark>455 tests</mark> run on every change, and the Python and JavaScript engines are checked for identical verdicts. Findings are candidates for review that belong with the brand owner and with NCSA before anyone publishes them. <a href="https://github.com/SiteQ8/QACyberWatch/blob/main/docs/qatar-alignment.md"><mark class="deep">Read how it maps to Qatar's frameworks.</mark></a></span><span data-lang="ar"><b>QACyberWatch</b> أداة مستقلة ومفتوحة المصدر وليست منتجاً رسمياً لأي جهة قطرية وتقول ذلك بوضوح، وما تقدمه لمؤسسات قطر هو الدليل، أي بث على نطاق وطني لبنية انتحال محتملة تستطيع <mark>الوكالة الوطنية للأمن السيبراني</mark> و<mark>Q-CERT</mark> وفرق الاستجابة القطاعية مراجعته وتوسيعه، ومراقبة لسطح هجوم عام وسجلات منظمة تدعم أنشطة المراقبة الأمنية وإدارة الحوادث ومخاطر الأطراف الثالثة في <mark>معيار NIA</mark>، وكشفاً مبكراً لبنية التصيد ضد البنوك وخدمات الدفع ومنها حميان وNAPS كما يتوقع <mark>مصرف قطر المركزي</mark> من المؤسسات المرخّصة. الأداة بالكامل <mark>برخصة MIT</mark> ويعمل <mark>455 اختباراً</mark> عند كل تغيير ويُفحص محركا Python وJavaScript للتأكد من تطابق أحكامهما، والنتائج مرشّحة للمراجعة ومكانها عند صاحب العلامة وعند الوكالة الوطنية للأمن السيبراني قبل أن ينشرها أحد. <a href="https://github.com/SiteQ8/QACyberWatch/blob/main/docs/qatar-alignment.md"><mark class="deep">اقرأ كيف تتوافق الأداة مع أطر قطر.</mark></a></span></p>
     </div>
   </div>
 </section>
@@ -963,7 +964,7 @@ footer .meta .year{text-align:end}
     </div>
     <div class="meta">
       <div class="links"><a href="https://github.com/SiteQ8/QACyberWatch/blob/main/CHANGELOG.md"><span data-lang="en">Changelog</span><span data-lang="ar">سجل التغييرات</span></a><a href="https://github.com/SiteQ8/QACyberWatch/blob/main/SECURITY.md"><span data-lang="en">Security policy</span><span data-lang="ar">سياسة الأمان</span></a><a href="demo/feed/latest.json"><span data-lang="en">Relay feed</span><span data-lang="ar">بث المرحّل</span></a></div>
-      <div><span data-lang="en">Photographs by Mohamod Fasil (CC BY 2.0) and Zairon (CC BY 4.0), via Wikimedia Commons</span><span data-lang="ar">الصور لـ Mohamod Fasil (CC BY 2.0) وZairon (CC BY 4.0) عبر ويكيميديا كومنز</span></div>
+      <div><span data-lang="en">Photographs by Mohamod Fasil (CC BY 2.0) and Zairon (CC BY 4.0), via Wikimedia Commons</span><span data-lang="ar">الصور لـ&#x2068;Mohamod Fasil&#x2069; (CC BY 2.0) و&#x2068;Zairon&#x2069; (CC BY 4.0) عبر ويكيميديا كومنز</span></div>
       <div class="year">2026</div>
     </div>
   </div>
