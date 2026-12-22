@@ -1,105 +1,171 @@
+<!-- logo -->
 <p align="center">
-  <h1 align="center">🛡️ QACyberWatch</h1>
-  <p align="center"><strong>Phishing detection and brand protection for the State of Qatar</strong></p>
-  <p align="center">Open-source Certificate Transparency monitoring, look-alike domain hunting and brand impersonation alerts for Qatari banks, payment services, telecoms and government services. Built as a contribution to Qatar's national cybersecurity maturity.</p>
-  <p align="center">
-    <a href="#features"><img src="https://img.shields.io/badge/version-1.0.0-8a1538?style=flat-square" alt="Version"></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License"></a>
-    <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.10%2B-blue?style=flat-square" alt="Python"></a>
-    <a href="https://github.com/SiteQ8/QACyberWatch/actions"><img src="https://img.shields.io/badge/tests-450%2B-brightgreen?style=flat-square" alt="Tests"></a>
-    <a href="SECURITY.md"><img src="https://img.shields.io/badge/security-policy-red?style=flat-square" alt="Security"></a>
-  </p>
-  <p align="center"><a href="https://qacyberwatch.3li.info/">Website</a> · <a href="https://qacyberwatch.3li.info/demo/">Live console</a> · <a href="docs/qatar-alignment.md">Qatar alignment</a> · <a href="docs/brands.md">Protected brands</a> · <a href="CHANGELOG.md">Changelog</a></p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="about/logo-dark.svg">
+    <img src="about/logo.svg" height="84" alt="QACyberWatch">
+  </picture>
 </p>
+<!-- /logo -->
 
----
+# QACyberWatch
 
-## Why QACyberWatch
+Look-alike domains aimed at Qatar, seen early. QACyberWatch reads the public Certificate Transparency logs, compares the new names with Qatar's banks, payment services, telecoms and government services, and shows the ones that imitate them with the reason for every point. It opens in the browser with nothing to install, or runs as a Python service on your own server.
 
-Every certificate that browsers trust is written to public Certificate Transparency (CT) logs the moment it is issued. A phishing site that imitates a Qatari bank, the national payment switch, a ministry portal or a telecom operator therefore becomes visible in public data before the first message reaches a victim. QACyberWatch reads those logs directly, scores every hostname against Qatari brand profiles and local keywords, and turns look-alikes into triaged alerts that analysts can act on.
+[Website](https://qacyberwatch.3li.info/) and [console](https://qacyberwatch.3li.info/demo/)
 
-The project supports Qatar's national cybersecurity maturity in three ways:
+[![CI](https://github.com/SiteQ8/QACyberWatch/actions/workflows/ci.yml/badge.svg)](https://github.com/SiteQ8/QACyberWatch/actions/workflows/ci.yml)
+![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-8a1538)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-8a1538)](LICENSE)
 
-- **Early warning for the sectors NCSA, QCB and the ministries care about most**: banking, payments, telecom, government e-services, health, energy, aviation and charity.
-- **Evidence that organisations can use**: STIX 2.1 bundles, CSV, reports, syslog and chat notifications feed existing SOC tooling and incident processes.
-- **Full transparency**: everything is open source, runs without a paid feed, and can be audited and extended by Qatari institutions, researchers and students.
+![The dashboard of the console with sample data](docs/screenshots/02-dashboard.png)
 
-See [docs/qatar-alignment.md](docs/qatar-alignment.md) for how the tool relates to the National Cyber Security Agency's work, the National Information Assurance standard and Qatar Central Bank's expectations.
+The example names in the console, the website, the screenshots and this README, such as `qnb-secure-login.xyz`, are made up to show how the tool works. None of them is a report about a real site.
 
-## Features
+## How it works
 
-- **Direct CT log tailing.** Reads both RFC 6962 logs and Static CT API (tiled) logs with a built-in X.509 parser. No third-party aggregator, so nothing goes dark when a free feed does.
-- **Correct shard selection.** Reads every shard that newly issued certificates can land in, not only the shard whose window contains today.
-- **Qatar brand engine.** 34 brand profiles with official domains, aliases, Arabic names and priorities, plus 94 Qatar watch keywords in Latin and Arabic script and a watch on every certificate issued under the .qa ccTLD.
-- **IDN and Arabic awareness.** Detects Cyrillic and Greek homoglyphs, mixed scripts and Arabic lures such as a brand's Arabic name combined with تحديث or تفعيل, with a character inspector and a look-alike diff.
-- **Registrable-domain parsing.** Knows the Qatari second-level suffixes (com.qa, net.qa, org.qa, gov.qa, edu.qa, mil.qa, name.qa, sch.qa), 80 other regional suffixes, 165 global suffixes and 77 free hosting platforms, so `login.qnb.com.qa` and `qnb.com.qa.verify-login.example` are never confused.
-- **Honest scoring.** A hosting platform counts once, a leading www is neutral, and every finding is a candidate for review, not an accusation.
-- **Typosquat Hunter and Watchtower.** Generates typos, homoglyphs, leet, combos and TLD swaps for every protected brand, resolves them over DNS-over-HTTPS and sweeps on a schedule.
-- **Alert lifecycle.** Open, investigating, resolved or false positive, with notes, assignee, timeline, bulk triage, allowlisting and consolidation per domain.
-- **Enrichment.** DNS-over-HTTPS, RDAP registration age, crt.sh certificate history and URLhaus reputation, fetched from the browser or the backend.
-- **Outputs.** STIX 2.1, CSV, per-alert and weekly HTML reports, IOC copy, JSON workspace backup, Prometheus metrics, syslog and CEF.
-- **Two runtimes, one engine.** The detection engine exists in Python and JavaScript and is tested for identical verdicts on a shared corpus.
+Browsers only trust a certificate that has been written in a public log, so a site that imitates a bank or a ministry usually shows up there before the first message reaches anyone.
 
-## Quick start
+1. **Read.** The tool follows every log that can still receive new certificates, both RFC 6962 logs and Static CT API logs, with its own certificate parser. It depends on no paid feed.
+2. **Score.** It works out the domain that was registered, turns look-alike letters back into the ones they imitate, and compares the name with 34 Qatari profiles and 94 watch words in Latin and Arabic letters. Every certificate issued under `.qa` is looked at too.
+3. **Review.** Alerts for one domain are kept together with its DNS records and the age of its registration. You investigate, resolve or dismiss each one, and hand it over as STIX 2.1, CSV or a report.
 
-### Browser console, nothing to install
+Scores run from 0 to 100: critical from 80, high from 60, medium from 40, low from 20, and clean below that. The distance the engine allows depends on the length of the name, so QNB, CBQ, QIB and QCB are not taken for one another.
 
-Open [qacyberwatch.3li.info/demo](https://qacyberwatch.3li.info/demo/). The console tails CT logs from your own browser, scores every hostname locally and keeps its data in your browser. It also loads the relay feed described below, so matches arrive even where a browser cannot read a log directly.
+## The console
 
-### Self-hosted backend
+Open <https://qacyberwatch.3li.info/demo/>. It reads the logs from your browser, scores the names on your device and keeps its data there.
+
+| Page | What you do there |
+|---|---|
+| Live feed | Watch new certificates for Qatari names as they are logged, with the state and coverage of each log |
+| Domain scanner, bulk scanner | Score one name or a list, with every indicator and a comparison letter by letter |
+| Typosquat hunter | Build the likely imitations of a name and see which of them are in use |
+| Domain intel, CT log explorer, DNS, RDAP | Look one domain up in public sources |
+| Alerts, sightings | Work through what was found, and let the Watchtower sweep check your names on a schedule |
+| Analytics, settings | See the week, set watch words, names and detection rules, and back up the workspace |
+
+![A scan of a made-up name, with what it was scored for](docs/screenshots/04-scanner.png)
+
+## The register
+
+A scheduled job on GitHub Actions runs the tailer several times a day for about 25 minutes and publishes the names that matched to `demo/feed/latest.json`, with 14 days of history in `demo/feed/archive/` and the totals in `demo/feed/summary.json`. The website and the console read these files. An entry is an observation of public data and a candidate for review, and most entries score low.
+
+## Run it on a server
+
+Python 3.10 or later.
 
 ```bash
 git clone https://github.com/SiteQ8/QACyberWatch.git
-cd QACyberWatch && pip install -r requirements.txt
+cd QACyberWatch
+python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
 
-python main.py scan qnb-secure-login.xyz      # score one domain
-python main.py monitor                        # tail CT logs directly
-python main.py watch-squats                   # proactive typosquat watcher
-python main.py api                            # REST API on http://localhost:5000
-docker compose up -d                          # everything at once
+cp config.yaml config.local.yaml      # git-ignored: keys and webhooks go here
+export QCW_ADMIN_PASSWORD='a-strong-password'
+export QCW_API_SECRET='a-long-random-secret'
 ```
 
-The API ships signed bearer tokens, roles, rate limiting and OpenAPI documentation at `/api/v1/docs`. Configuration lives in `config.yaml`, with `config.local.yaml` and `QCW_*` environment variables for overrides.
+| Command | What it does |
+|---|---|
+| `python main.py scan qnb-secure-login.xyz` | Scores one name. Add `--intel` for the threat feeds, `--enrich` for DNS and RDAP, `--json` for JSON |
+| `python main.py bulk domains.txt --csv out.csv` | Scores a list |
+| `python main.py monitor` | Follows the certificate logs |
+| `python main.py permutations qnb.com --tlds com qa com.qa --resolve` | Builds the imitations of a name and looks them up |
+| `python main.py watch-squats` | Does the same for every protected name on a schedule |
+| `python main.py api` | REST API and console on <http://localhost:5000>, with its documentation at `/api/v1/docs` |
+| `python main.py report --days 7 --out report.md` | Activity report |
+| `python main.py export-stix --out indicators.json` | STIX 2.1 bundle |
+| `python main.py config --check` | Lists unsafe or missing settings |
+| `python main.py test-notify` | Sends a test to every channel |
 
-### Relay feed
+`docker compose up -d` starts the API, the monitor and the watcher together.
 
-`.github/workflows/ct-relay.yml` runs the project's own tailer on a schedule and publishes Qatar keyword matches to `demo/feed/latest.json` with a 14-day archive. Each published observation carries a notice that it is an automated heuristic from public data.
+Settings are read from `config.local.yaml`, then `config.yaml`, and `QCW_*` environment variables come before both. Alerts can go to email, Slack, Microsoft Teams, Telegram, a signed webhook and Syslog in CEF. OpenPhish and URLhaus work without a key, and VirusTotal, URLScan, PhishTank and Google Safe Browsing need one. There are no default logins: the admin and analyst accounts stay off until their passwords are set.
 
-## How detection works
+## Protected names
 
-1. **Discover.** Certificates arrive from the CT logs the tailer reads directly; look-alikes come from the Typosquat Hunter and the Watchtower sweep; anything else can be pasted into the scanner or the bulk scanner.
-2. **Detect.** The engine parses the registrable domain, folds confusables and leetspeak, normalises Arabic, checks the 34 brand profiles and 94 keywords, scores lures, risky TLDs, entropy, structure and hosting platforms, then applies custom rules.
-3. **Triage.** Alerts are enriched with DNS and registration age, consolidated per domain and worked in a drawer with evidence, diff, notes and timeline. Export STIX or a report when handing off.
+The 34 profiles cover banks, payments and finance, telecoms, government, health, energy, aviation, charity, commerce and education. [docs/brands.md](docs/brands.md) lists each one with its official domains and Arabic names. Add your own under `brands:` in `config.yaml`:
 
-Scores run from 0 to 100: 80 and above is critical, 60 to 79 high, 40 to 59 medium, 20 to 39 low and anything below 20 clean. Short keywords must sit at the edge of a label so that random strings do not match. The brand monitor scales the typo distance it tolerates to the length of the brand name, so three-letter brands such as QNB, CBQ, QIB and QCB do not swallow each other.
-
-## Protected brands
-
-Thirty-four Qatari organisations across banking, payments, telecom, government, health, energy, aviation, postal services, charity, commerce and education. The full list, with the keywords and Arabic names used for each, is in [docs/brands.md](docs/brands.md). Add your own under `brands:` in `config.yaml`.
-
-Brand names are used for identification only and remain the property of their owners. The project is independent and is not affiliated with any of the organisations it protects.
-
-## Repository layout
-
-```
-demo/            browser console (engine.js, app.js, discovery.js, feed/)
-src/core/        detection engine, brand monitor, CT tailer, STIX export, reports
-src/api/         Flask REST API with OpenAPI
-src/notifications/  Slack, Teams, Telegram, e-mail, webhook, syslog and CEF
-src/utils/       domain parsing, X.509 reader, Arabic and confusable folding
-scripts/         relay snapshot, engine data export, screenshots
-tests/           450+ offline tests including Python and JavaScript parity
-docs/            Qatar alignment, protected brands, screenshots
+```yaml
+brands:
+  - name: My Bank
+    domains: [mybank.com.qa]
+    keywords: [mybank, my bank qatar]
+    arabic_keywords: [بنكي]
+    priority: critical
 ```
 
-## Responsible use
+The names say what the tool protects. They belong to their owners, who have no part in this project.
 
-QACyberWatch produces automated heuristic findings from public data. A flagged domain is a candidate for review, not an accusation, and legitimate services will appear among the results. Verify independently before blocking, reporting or attributing. Findings that look like a live campaign are best shared with the brand owner and with NCSA before they are published. Read the full [disclaimer and terms of use](DISCLAIMER.md).
+[docs/qatar-alignment.md](docs/qatar-alignment.md) explains who can use the tool and how it relates to the National Information Assurance standard and to what Qatar Central Bank expects of the institutions it licenses.
 
-## ملخص بالعربية
+## Development
 
-QACyberWatch أداة مفتوحة المصدر لرصد التصيد وحماية العلامات التجارية في دولة قطر، فهي تقرأ سجلات شفافية الشهادات مباشرة وتفحص كل اسم نطاق جديد مقابل أسماء البنوك القطرية وخدمات الدفع وشركات الاتصالات والجهات الحكومية بحروفها اللاتينية والعربية، ثم تحوّل النطاقات المشابهة إلى تنبيهات جاهزة للمراجعة مع أدلة وتصدير بصيغة STIX. تعمل الأداة من المتصفح دون تثبيت أو تُشغَّل كخدمة ذاتية الاستضافة مع واجهة برمجية وتنبيهات فورية، وكل ما ترصده هو مؤشر يحتاج إلى تحقق بشري وليس اتهاماً لأي جهة. تُقدَّم هذه الأداة مساهمةً في نضج الأمن السيبراني الوطني لدولة قطر.
+```bash
+pytest tests/ -v                      # the tests need no network
+flake8 src/ tests/ main.py
+black --check src/ tests/ main.py
+python scripts/export_engine_data.py  # after changing the tables of the engine
+```
 
-## License
+The engine exists in Python (`src/core`) and in JavaScript (`demo/engine.js`), and `tests/test_js_engine.py` compares the two on the same names. QACyberWatch is built on the engine of [KWTCyberWatch](https://github.com/SiteQ8/KWTCyberWatch).
 
-MIT. Built and maintained by Ali AlEnezi (SiteQ8).
+## Limits
+
+The findings are automatic estimates from public data. A flagged name is a candidate for review, not an accusation, and honest sites do appear among the results. The tool does not visit the sites and does not confirm that a page is phishing. Verify before you block, report or name anyone, and take what looks like a live campaign to the owner of the name and to the National Cyber Security Agency before you publish it. The full terms are in [DISCLAIMER.md](DISCLAIMER.md).
+
+<div dir="rtl">
+
+## بالعربية
+
+ترصد QACyberWatch النطاقات التي تقلد الجهات القطرية في وقت مبكر، فهي تقرأ سجلات شفافية الشهادات مباشرة، وتقارن الأسماء الجديدة بأسماء المصارف وخدمات الدفع وشركات الاتصالات والجهات الحكومية بالحروف اللاتينية والعربية، ثم تعرض ما يقلدها مع سبب كل نقطة في درجته.
+
+تعمل الأداة من المتصفح بلا تثبيت، أو على خادمك مع واجهة برمجة وتنبيهات تصل بالبريد وغيره، ونتائجها تقدير آلي يحتاج إلى تحقق وليس اتهاما لأحد، والأسماء المقلدة في الأمثلة مختلقة.
+
+</div>
+
+<!-- about -->
+## The author and the book
+
+<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+
+QACyberWatch is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The register is refreshed several times a day, so each revision of the chapter on monitoring takes its latest figures from it, with their date. It adds:
+
+- Where watching for look-alike domains fits in Qatar’s information assurance standard (chapter 4, Laws, Regulations, and Standards)
+- Worked examples of a name imitated with one foreign letter or an Arabic word (chapter 7, Cryptography and Trust Infrastructure)
+- A daily count of what watching a whole country finds, and how little of it needs action (chapter 19, Security Operations, Threat Intelligence and Incident Response)
+
+The [About page](https://qacyberwatch.3li.info/about/en/) shows where each of these lands in the book.
+
+<br clear="both">
+
+<div dir="rtl">
+
+## عن الأداة والكتاب
+
+<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+
+تعرض QACyberWatch لفرق الأمن في قطر ما يظهر في سجلات الشهادات العامة من نطاقات تقلد المصارف والخدمات الحكومية.
+
+أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+
+تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+
+تتجدد حصيلة السجل عدة مرات في اليوم، فكلما روجع فصل المراقبة أخذ منها آخر الأرقام مع تاريخها.
+
+- أمثلة على تقليد الاسم بحرف من أبجدية أخرى أو بكلمة عربية (الفصل 2، التهديدات والمهاجمون)
+- موضع مراقبة النطاقات المقلدة من معيار تأمين المعلومات الوطنية في قطر (الفصل 4، الحوكمة والسياسات والأطر والامتثال)
+- حصيلة يومية تبين كم اسما ترصده مراقبة بلد كامل وكم منها يستحق المتابعة (الفصل 14، مراقبة الأمن والعمليات الأمنية)
+
+في [صفحة عن الأداة](https://qacyberwatch.3li.info/about/) موضع كل إضافة من فصول الكتاب.
+
+<br clear="both">
+
+</div>
+<!-- /about -->
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).

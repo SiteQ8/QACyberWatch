@@ -45,7 +45,7 @@ async def main(base_url: str) -> None:
         await page.goto(base_url)
         await page.wait_for_timeout(800)
         await page.screenshot(path=str(OUT / "01-login.png"))
-        print("✓ Landing page")
+        print("Landing page")
 
         await page.fill("#analystName", "Ali")
         await page.click("#enterBtn")
@@ -67,7 +67,7 @@ async def main(base_url: str) -> None:
         await page.click('[data-page="dashboard"]')
         await page.wait_for_timeout(800)
         await page.screenshot(path=str(OUT / "02-dashboard.png"))
-        print("✓ Dashboard")
+        print("Dashboard")
 
         for page_id, filename, wait_ms in PAGES:
             await page.click(f'[data-page="{page_id}"]')
@@ -78,7 +78,7 @@ async def main(base_url: str) -> None:
             elif wait_ms:
                 await page.wait_for_timeout(wait_ms)
             await page.screenshot(path=str(OUT / filename))
-            print(f"✓ {page_id}")
+            print(f"{page_id}")
 
         await browser.close()
         print(f"\nAll screenshots captured in {OUT}")

@@ -232,9 +232,9 @@
       await this.discover();
       if (gen !== this.generation) return;
       this.render();
-      if (!this.logs.length) { feed.setState("offline", "no CT log reachable — check network / try Replay"); return; }
+      if (!this.logs.length) { feed.setState("offline", "no CT log can be reached"); return; }
       feed.retry = 0;
-      feed.setState("live", `${this.logs.length} CT logs · ${feed.keywords.length} keywords`);
+      feed.setState("live", `${this.logs.length} logs, ${feed.keywords.length} watch words`);
       feed.startRate();
       this.logs.forEach((log) => this.tail(log, gen));
       this.renderTimer = setInterval(() => this.render(), 1000);
@@ -323,13 +323,13 @@
           const rate = l._t ? Math.round(((l.entries - l.lastCount) * 1000) / Math.max(1, now - l._t)) : 0;
           l.lastCount = l.entries; l._t = now;
           const cls = l.status === "live" ? "low" : l.status === "unreachable" ? "clean" : l.status === "rate-limited" ? "medium" : "high";
-          return `<tr><td style="font-size:.75rem"><strong>${esc(l.name)}</strong> <span class="badge ${l.kind === "static" ? "info" : "clean"}" style="font-size:.55rem">${l.kind === "static" ? "static ct" : "rfc 6962"}</span><div style="font-family:var(--font-mono);font-size:.62rem;color:var(--text-muted)">${esc(l.url)}</div></td><td><span class="badge ${cls}">${esc(l.status)}</span>${l.error && l.status !== "live" ? `<div style="font-size:.62rem;color:var(--text-muted)">${esc(l.error)}</div>` : ""}</td><td style="font-family:var(--font-mono);font-size:.72rem">${l.tree_size ? l.tree_size.toLocaleString() : "—"}</td><td style="font-family:var(--font-mono);font-size:.72rem">${l.entries.toLocaleString()}</td><td style="font-family:var(--font-mono);font-size:.72rem">${l.active ? rate + "/s" : "—"}</td><td style="font-family:var(--font-mono);font-size:.72rem;color:var(--text-muted)">${l.skipped ? l.skipped.toLocaleString() : "0"}</td></tr>`;
-        }).join("") : '<tr><td colspan="6" style="color:var(--text-muted);font-size:.75rem;padding:14px">Not started</td></tr>';
+          return `<tr><td><strong>${esc(l.name)}</strong> <span class="card-sub">${l.kind === "static" ? "Static CT API" : "RFC 6962"}</span><div class="host card-sub">${esc(l.url)}</div></td><td><span class="badge ${cls}">${esc(l.status)}</span>${l.error && l.status !== "live" ? `<div class="card-sub">${esc(l.error)}</div>` : ""}</td><td class="num">${l.tree_size ? l.tree_size.toLocaleString() : ""}</td><td class="num">${l.entries.toLocaleString()}</td><td class="num">${l.active ? rate + "/s" : ""}</td><td class="num">${l.skipped ? l.skipped.toLocaleString() : "0"}</td></tr>`;
+        }).join("") : '<tr><td colspan="6" class="hint">Not started</td></tr>';
       }
-      setText("ctCoverage", this.logs.length ? this.coverage() + "%" : "—");
-      setText("ctLogsLive", `${this.logs.length} / ${this.candidates.length}`);
+      setText("ctCoverage", this.logs.length ? this.coverage() + "%" : "none");
+      setText("ctLogsLive", `${this.logs.length} of ${this.candidates.length}`);
       setText("ctEntries", this.stats.entries.toLocaleString());
-      setText("ctErrors", `${this.stats.errors} errors · ${this.stats.parseErrors} unparsable`);
+      setText("ctErrors", `${this.stats.errors} errors, ${this.stats.parseErrors} unreadable`);
     },
   };
 
@@ -363,7 +363,7 @@
         }
         this.rows = (data.matches || []).length;
         if (newest !== watermark) A.saveSetting("relayWatermark", newest);
-        if (added && this.feed.state !== "live") this.feed.setState("live", `relay feed · ${added} new match(es)`);
+        if (added && this.feed.state !== "live") this.feed.setState("live", `relay feed, ${added} new`);
       } catch (e) { this.state = e.status === 404 ? "not published yet" : "unreachable"; this.error = e.message; }
       this.render();
     },
@@ -371,8 +371,7 @@
       const el = $("relayStatus");
       if (!el) return;
       const age = this.generatedAt ? Math.round((Date.now() - Date.parse(this.generatedAt)) / 60000) : null;
-      el.textContent = this.state === "live" ? `Relay feed: ${this.rows} matches · snapshot ${age === null ? "" : age + " min old"}` : this.state === "unavailable" ? "Relay feed: available on the hosted site" : `Relay feed: ${this.state}`;
-      el.style.color = this.state === "live" ? "var(--green)" : "var(--text-muted)";
+      el.textContent = this.state === "live" ? `relay feed ${this.rows} matches${age === null ? "" : `, ${age} minutes old`}` : this.state === "unavailable" ? "relay feed on the hosted site only" : `relay feed ${this.state}`;
     },
   };
   const origStart = CT.start.bind(CT), origStop = CT.stop.bind(CT);
@@ -440,7 +439,7 @@
       this.last = Date.now(); this.lastFound = found; this.lastChecked = checked;
       this.sweeping = false;
       A.saveSetting("lastWatchtower", new Date(this.last).toISOString());
-      if (found) toast(`Watchtower: ${found} live look-alike(s) found (${newAlerts} new alerts)`, "crit"); else if (checked) toast(`Watchtower sweep: ${checked} look-alikes checked, none resolving`, "ok");
+      if (found) toast(`Watchtower found ${found} ${found === 1 ? "look-alike" : "look-alikes"} in use, with ${newAlerts} new alerts`, "crit"); else if (checked) toast(`Watchtower checked ${checked} look-alikes and none resolves`, "ok");
       A.refreshCounts();
       if ($("page-sightings") && $("page-sightings").classList.contains("active")) A.renderSightings();
       this.render();
@@ -451,10 +450,10 @@
       if (!el) return;
       const mins = (ms) => Math.max(0, Math.round(ms / 60000));
       let text;
-      if (this.sweeping) text = `Sweeping… ${progress || ""}`;
-      else if (!S.watchtowerEnabled) text = "Watchtower is off — enable it to sweep protected brands automatically";
-      else if (this.next) { const left = this.next - Date.now(); text = `Next sweep ${left < 60000 ? "in under a minute" : "in " + mins(left) + " min"}` + (this.last ? ` · last: ${this.lastChecked} checked, ${this.lastFound} live` : ""); }
-      else text = "Watchtower idle";
+      if (this.sweeping) text = `Sweeping now. ${progress || ""}`;
+      else if (!S.watchtowerEnabled) text = "Off. Turn it on to check the look-alikes of your brands on a schedule";
+      else if (this.next) { const left = this.next - Date.now(); text = `Next sweep ${left < 60000 ? "in under a minute" : "in " + mins(left) + " minutes"}` + (this.last ? `. The last one checked ${this.lastChecked} names and ${this.lastFound} resolve` : ""); }
+      else text = "Waiting";
       el.textContent = text;
       const t = $("wtToggle"); if (t) t.checked = !!S.watchtowerEnabled;
       const t2 = $("setWatchtower"); if (t2) t2.checked = !!S.watchtowerEnabled;

@@ -187,15 +187,15 @@ class EmailNotifier:
             msg["To"] = ", ".join(self.recipients)
 
             html = f"""
-            <html><body style="font-family:Arial,sans-serif;background:#1a1a2e;color:#eee;padding:20px;">
-            <div style="max-width:600px;margin:0 auto;background:#16213e;border-radius:8px;padding:24px;border-left:4px solid {'#ff4444' if alert.severity == 'critical' else '#ff8800' if alert.severity == 'high' else '#ffcc00'};">
-            <h2 style="color:#00d4ff;margin-top:0;">🚨 QACyberWatch Alert</h2>
-            <p><strong>Severity:</strong> <span style="color:{'#ff4444' if alert.severity == 'critical' else '#ff8800'};">{alert.severity.upper()}</span></p>
-            <p><strong>Domain:</strong> <code style="background:#0f3460;padding:2px 6px;border-radius:3px;">{alert.domain}</code></p>
+            <html><body style="margin:0;padding:24px;background:#f2f1ee;color:#15110f;font:16px/1.6 Arial,sans-serif;">
+            <div style="max-width:600px;margin:0 auto;padding:28px;background:#ffffff;border:1px solid #d6d1ca;border-top:6px solid #8a1538;">
+            <h2 style="margin:0 0 16px;font-size:20px;">{alert.title}</h2>
+            <p><strong>Severity:</strong> <span style="color:{'#b3261e' if alert.severity == 'critical' else '#8a4a00'};">{alert.severity}</span></p>
+            <p><strong>Domain:</strong> <code style="padding:2px 6px;background:#f2f1ee;border-radius:3px;">{alert.domain}</code></p>
             <p><strong>Type:</strong> {alert.alert_type}</p>
             <p><strong>Details:</strong> {alert.message}</p>
-            <hr style="border-color:#0f3460;">
-            <p style="font-size:12px;color:#888;">QACyberWatch Phishing Detection Suite | {alert.timestamp}</p>
+            <hr style="border:0;border-top:1px solid #d6d1ca;">
+            <p style="font-size:13px;color:#4b413c;">QACyberWatch, {alert.timestamp}. An automatic estimate from public data: verify it before you act.</p>
             </div></body></html>
             """
 
@@ -227,9 +227,6 @@ class SlackNotifier:
         try:
             import requests
 
-            severity_emoji = {"critical": "🔴", "high": "🟠", "medium": "🟡", "low": "🔵"}
-            emoji = severity_emoji.get(alert.severity, "⚪")
-
             payload = {
                 "channel": self.channel,
                 "username": "QACyberWatch",
@@ -237,7 +234,7 @@ class SlackNotifier:
                 "blocks": [
                     {
                         "type": "header",
-                        "text": {"type": "plain_text", "text": f"{emoji} {alert.title}"},
+                        "text": {"type": "plain_text", "text": alert.title},
                     },
                     {
                         "type": "section",
@@ -275,12 +272,8 @@ class TelegramNotifier:
         try:
             import requests
 
-            severity_emoji = {"critical": "🔴", "high": "🟠", "medium": "🟡", "low": "🔵"}
-            emoji = severity_emoji.get(alert.severity, "⚪")
-
             text = (
-                f"{emoji} *QACyberWatch Alert*\n\n"
-                f"*{alert.title}*\n"
+                f"*{alert.title}*\n\n"
                 f"Severity: `{alert.severity.upper()}`\n"
                 f"Domain: `{alert.domain}`\n"
                 f"Type: {alert.alert_type}\n\n"
@@ -374,7 +367,7 @@ class TeamsNotifier:
             "summary": alert.title,
             "sections": [
                 {
-                    "activityTitle": f"🛡️ QACyberWatch: {alert.title}",
+                    "activityTitle": f"QACyberWatch: {alert.title}",
                     "activitySubtitle": alert.timestamp,
                     "facts": [
                         {"name": "Severity", "value": str(alert.severity).upper()},

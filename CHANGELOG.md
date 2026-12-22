@@ -4,6 +4,10 @@ All notable changes to QACyberWatch are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+- The website is laid out again around the register, with a check that runs the engine in the page, in Arabic and English. There is an About page, a notice on the first visit and a tour, and the tool has a new mark.
+- The console takes the paper and maroon of the website, in a light and a dark theme, and its words are plainer.
+
 ### Security
 - **Placeholder credentials are no longer honoured.** The API used to start with the admin login `admin` / `admin`, the analyst login `analyst` / `analyst` and the token signing key `change-me-in-production`, and only logged a warning, so a deployment left on its defaults accepted a public password and tokens anyone could forge. Now an account whose password is empty or a published placeholder cannot sign in, and a missing or placeholder signing key is replaced by a random key that lasts for one process. `config.yaml` and `docker-compose.yml` ship with no credentials. Set `QCW_ADMIN_PASSWORD`, `QCW_ANALYST_PASSWORD` and `QCW_API_SECRET` to enable the logins and keep tokens across restarts.
 - The relay workflow passes its manual `seconds` input through an environment variable instead of expanding it inside the shell command.

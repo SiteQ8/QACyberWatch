@@ -2,11 +2,7 @@
 
 ## Supported Versions
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 2.1.x   | :white_check_mark: |
-| 2.0.x   | :x:                |
-| 1.0.x   | :x:                |
+The latest version is the one that receives fixes.
 
 ## Reporting a Vulnerability
 

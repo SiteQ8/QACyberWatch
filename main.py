@@ -51,8 +51,6 @@ BANNER = rf"""
     By Ali AlEnezi (@SiteQ8) | Site@hotmail.com
 """
 
-LEVEL_ICONS = {"critical": "🔴", "high": "🟠", "medium": "🟡", "low": "🔵", "clean": "🟢"}
-
 
 def _print_json(data: Any) -> None:
     print(json.dumps(data, indent=2, ensure_ascii=False, default=str))
@@ -98,8 +96,8 @@ def cmd_monitor(config: Settings, args: argparse.Namespace) -> int:
                 state.notifier.dispatch(brand_alert_notification(alert))
         if verdict.risk_level in ("critical", "high"):
             logger.warning(
-                "🚨 %s RISK: %s | Score: %.0f | %s",
-                verdict.risk_level.upper(),
+                "%s risk: %s, score %.0f. %s",
+                verdict.risk_level,
                 event.domain,
                 verdict.risk_score,
                 verdict.explanation,
@@ -164,7 +162,6 @@ def cmd_api(config: Settings, args: argparse.Namespace) -> int:
 
 def _print_scan(result: Dict[str, Any]) -> None:
     phishing = result["phishing"]
-    icon = LEVEL_ICONS.get(phishing["risk_level"], "")
     print(f"\n{'=' * 64}")
     print(f"  Scanning: {result['domain']}")
     print(f"{'=' * 64}\n")
@@ -177,9 +174,9 @@ def _print_scan(result: Dict[str, Any]) -> None:
         print(f"  Unicode:     {parsed['unicode_hostname']}")
     print()
     print("  Phishing Detection:")
-    print(f"    Risk Score:  {phishing['risk_score']:.1f}/100 {icon}")
-    print(f"    Risk Level:  {phishing['risk_level'].upper()}")
-    print(f"    Is Phishing: {'YES' if phishing['is_phishing'] else 'No'}")
+    print(f"    Risk Score:  {phishing['risk_score']:.0f} of 100")
+    print(f"    Risk Level:  {phishing['risk_level']}")
+    print(f"    Phishing:    {'likely' if phishing['is_phishing'] else 'not likely'}")
     print(f"    Categories:  {', '.join(phishing['categories']) or 'None'}")
     if phishing.get("matched_brands"):
         print(f"    Brands:      {', '.join(phishing['matched_brands'])}")
@@ -189,7 +186,7 @@ def _print_scan(result: Dict[str, Any]) -> None:
     if phishing["indicators"]:
         print(f"  Indicators ({len(phishing['indicators'])}):")
         for ind in phishing["indicators"]:
-            print(f"    • {ind['type']}: {ind['detail']} (+{ind['weight']:g})")
+            print(f"    {ind['weight']:+4g}  {ind['type']}: {ind['detail']}")
         print()
     if result["domain_squatting"]:
         print("  Domain Squatting Analysis:")
@@ -336,9 +333,8 @@ def cmd_bulk(config: Settings, args: argparse.Namespace) -> int:
             if "error" in r:
                 print(f"{r['domain']:45} {'':>6}  {'invalid':9}")
                 continue
-            icon = LEVEL_ICONS.get(r["risk_level"], "")
             print(
-                f"{r['domain']:45} {r['risk_score']:6.1f}  {icon} {r['risk_level']:7} {', '.join(r['matched_brands'])}"
+                f"{r['domain']:45} {r['risk_score']:6.0f}  {r['risk_level']:9} {', '.join(r['matched_brands'])}"
             )
         phishing = sum(1 for r in rows if r.get("is_phishing"))
         print("-" * 80)
