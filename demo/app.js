@@ -22,7 +22,22 @@
   const scoreColor = (v) => (v >= 80 ? "var(--red)" : v >= 60 ? "var(--orange)" : v >= 40 ? "var(--yellow)" : v > 0 ? "var(--text-dim)" : "var(--green)");
   const levelOf = (v) => QCW.scoreToLevel(v);
   const SEV_RANK = { critical: 4, high: 3, medium: 2, low: 1 };
-  const plain = (s) => String(s || "").replace(/_/g, " ");
+  const plain = (s) => String(s || "").replace(/_/g, " ").replace(/\b(?:tld|idn|dns|ct)\b/g, (w) => w.toUpperCase()).replace(/\barabic\b/g, "Arabic");
+  const many = (n, one, more) => `${Number(n).toLocaleString("en-US")} ${n === 1 ? one : more}`;
+  const daysAgo = (n) => (n === 0 ? "today" : many(n, "day", "days") + " ago");
+  // where a finding came from, in the words of the pages
+  const FROM = { scan: "scan", bulk: "bulk scan", replay: "sample", ctlogs: "feed", certstream: "feed", watchtower: "Watchtower" };
+  const from = (s) => FROM[s] || s || "browser";
+  // the evidence of an alert as rows of a table: [what, value]
+  const KEY = { ips: "addresses", age_days: "age in days", nameservers: "name servers", hosts: "names seen", rule_id: "number of the rule" };
+  const valueOf = (k, v) => {
+    if (v === null || v === undefined || v === "") return "not known";
+    if (typeof v === "boolean") return v ? "yes" : "no";
+    const word = (x) => (/^technique/.test(k) ? plain(x) : String(x));
+    if (Array.isArray(v)) return v.length ? v.map(word).join(", ") : "none found";
+    return k === "source" || k === "ct_log" ? from(v) : typeof v === "object" ? JSON.stringify(v) : word(v);
+  };
+  const evidenceRows = (ev) => Object.entries(ev || {}).filter(([k]) => !["suspicious_domain", "brand"].includes(k) && !(k === "technique" && ev.techniques)).map(([k, v]) => [KEY[k] || plain(k), valueOf(k, v)]);
   const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
   const emit = (name, detail) => { try { window.dispatchEvent(new CustomEvent("kcw:" + name, { detail })); } catch (e) { /* ignore */ } };
 
@@ -411,7 +426,7 @@
     setText("statAlerts", open.length);
     setText("statAlertsSub", `${crit} critical, ${alerts.length} in all`);
     setText("statDomains", scans);
-    setText("statDomainsSub", `${sightings.length} look-alikes in use, ${S.allowlist.length} allowed`);
+    setText("statDomainsSub", `${many(sightings.length, "look-alike", "look-alikes")} in use, ${S.allowlist.length} allowed`);
     setText("sightingCount", sightings.filter((s) => s.status === "new").length);
     setText("feedCount", certs);
     setText("matchedToday", certs);
@@ -424,7 +439,7 @@
     const phishing = scans.filter((s) => s.score >= 50).length + certs.filter((c) => c.score >= 50).length;
     setText("statPhishing", phishing);
     setText("statCerts", feed.stats.total.toLocaleString());
-    setText("statCertsSub", `feed ${feed.state}, ${certs.length} matches kept`);
+    setText("statCertsSub", `feed ${feed.state}, ${many(certs.length, "match", "matches")} kept`);
     setText("statBrands", engine.brands.length);
     const rows = [
       ...scans.map((s) => ({ domain: s.domain, signal: plain((s.categories || [])[0] || "scan"), score: s.score, level: s.level, ts: s.ts })),
@@ -627,7 +642,7 @@
     feed.replaying = true;
     const btn = $("replayBtn"); btn.disabled = true;
     const prevState = feed.state;
-    feed.setState("replay", "made up entries, not live data");
+    feed.setState("replay", "made-up entries, not live data");
     for (const sans of REPLAY_SAMPLE) {
       await feed.handle({ message_type: "certificate_update", data: { source: { name: "replay" }, leaf_cert: { all_domains: sans, issuer: { O: "Let's Encrypt" } } } }, true);
       await new Promise((r) => setTimeout(r, 350));
@@ -684,19 +699,19 @@
         const [dnsRes, ctRes, rdapRes] = await Promise.allSettled([dohAll(result.domain), fetchCrtSh(result.domain), fetchRDAP(result.domain)]);
         if (dnsRes.status === "fulfilled") live.dns = dnsRes.value; else live.errors.push("DNS: " + dnsRes.reason.message);
         if (ctRes.status === "fulfilled") live.certs = ctRes.value; else live.errors.push("crt.sh: " + ctRes.reason.message);
-        if (rdapRes.status === "fulfilled") live.rdap = parseRDAP(rdapRes.value); else live.errors.push("RDAP: " + (rdapRes.reason.status === 404 ? "not registered / no RDAP" : rdapRes.reason.message));
+        if (rdapRes.status === "fulfilled") live.rdap = parseRDAP(rdapRes.value); else live.errors.push("RDAP: " + (rdapRes.reason.status === 404 ? "no record, so it is not registered or its registry offers no RDAP" : rdapRes.reason.message));
         const p = result.phishing;
         if (live.rdap && live.rdap.age_days !== null && !result.allowlisted) {
-          if (live.rdap.age_days < 30) { p.risk_score = Math.min(100, p.risk_score + 15); p.indicators.push({ type: "newly_registered", detail: `Registered ${live.rdap.age_days} days ago`, weight: 15 }); }
-          else if (live.rdap.age_days < 180) { p.risk_score = Math.min(100, p.risk_score + 5); p.indicators.push({ type: "recent_registration", detail: `Registered ${live.rdap.age_days} days ago`, weight: 5 }); }
-          else p.indicators.push({ type: "established_domain", detail: `Registered ${Math.floor(live.rdap.age_days / 365)} year(s) ago`, weight: 0 });
+          if (live.rdap.age_days < 30) { p.risk_score = Math.min(100, p.risk_score + 15); p.indicators.push({ type: "newly_registered", detail: `Registered ${daysAgo(live.rdap.age_days)}`, weight: 15 }); }
+          else if (live.rdap.age_days < 180) { p.risk_score = Math.min(100, p.risk_score + 5); p.indicators.push({ type: "recent_registration", detail: `Registered ${daysAgo(live.rdap.age_days)}`, weight: 5 }); }
+          else p.indicators.push({ type: "established_domain", detail: `Registered ${live.rdap.age_days < 365 ? daysAgo(live.rdap.age_days) : many(Math.floor(live.rdap.age_days / 365), "year", "years") + " ago"}`, weight: 0 });
           p.risk_level = levelOf(p.risk_score); p.is_phishing = p.risk_score >= 50;
         }
         if (live.dns) {
           const a = live.dns.A.length + live.dns.AAAA.length;
           p.indicators.push(a ? { type: "dns_live", detail: "Resolves to " + live.dns.A.concat(live.dns.AAAA).map((r) => r.data).join(", "), weight: 0 } : { type: "no_dns", detail: "Does not resolve (no A/AAAA record)", weight: 0 });
         }
-        if (live.certs) p.indicators.push({ type: "ct_history", detail: `${live.certs.length} certificate(s) logged in CT`, weight: 0 });
+        if (live.certs) p.indicators.push({ type: "ct_history", detail: `${many(live.certs.length, "certificate", "certificates")} in the CT logs`, weight: 0 });
         renderScanResult(result, { live });
       }
       const p = result.phishing;
@@ -727,7 +742,7 @@
         ${p.matched_brands.map((b) => `<span class="badge high">imitates ${esc(b)}</span>`).join("")}
         ${p.categories.map((c) => `<span class="badge">${esc(plain(c))}</span>`).join("")}
       </div>`;
-    if (p.indicators.length) html += section("What it was scored for", `<ul class="indicator-list">${p.indicators.slice().sort((a, b) => b.weight - a.weight).map((i) => `<li class="${i.weight >= 15 ? "high-weight" : i.weight >= 10 ? "med-weight" : "low-weight"}"><strong>${esc(plain(i.type))}</strong><span class="ind-detail">${esc(i.detail)}</span><span class="ind-w">+${i.weight}</span></li>`).join("")}</ul>`);
+    if (p.indicators.length) html += section("What it was scored for", `<ul class="indicator-list">${p.indicators.slice().sort((a, b) => b.weight - a.weight).map((i) => `<li class="${i.weight >= 15 ? "high-weight" : i.weight >= 10 ? "med-weight" : "low-weight"}"><strong>${esc(plain(i.type))}</strong><span class="ind-detail">${esc(i.detail)}</span><span class="ind-w">${i.weight ? "+" + i.weight : "0"}</span></li>`).join("")}</ul>`);
     if (result.brand_alerts.length) html += section("Brand alerts", result.brand_alerts.map((a) => `<div class="rel"><span class="badge ${esc(a.severity)}">${esc(a.severity)}</span><strong>${esc(a.brand_name)}</strong><span class="card-sub">${esc(a.description)}</span></div>`).join(""));
     if (result.domain_squatting.length) html += section("Likeness to protected names", result.domain_squatting.map((s) => `<div class="rel"><span class="badge ${esc(s.risk_level)}">${esc(s.risk_level)}</span><span class="host">${esc(s.target)}</span><span class="card-sub">${esc(s.attack_types.map(plain).join(", "))}</span><span class="card-sub" style="margin-left:auto">${Math.round(s.similarity * 100)}% alike, ${Math.round(s.confidence * 100)}% sure</span></div>`).join(""));
     const live = opts.live;
@@ -749,7 +764,7 @@
   }
   function rdapList(rd) {
     const none = "not given", day = (s) => esc((s || "").slice(0, 10) || none);
-    return `<dl class="kv-grid"><dt>Registrar</dt><dd class="wrap">${esc(rd.registrar || none)}</dd><dt>Created</dt><dd>${day(rd.created)}${rd.age_days !== null ? ` <span style="color:${rd.age_days < 30 ? "var(--red)" : "var(--text-dim)"}">(${rd.age_days} days ago)</span>` : ""}</dd><dt>Expires</dt><dd>${day(rd.expires)}</dd><dt>Last changed</dt><dd>${day(rd.changed)}</dd><dt>Name servers</dt><dd>${rd.nameservers.map(esc).join("<br>") || none}</dd><dt>Abuse contact</dt><dd class="wrap">${esc(rd.abuse || none)}</dd><dt>Status</dt><dd class="wrap">${esc(rd.status.join(", ") || none)}</dd></dl>`;
+    return `<dl class="kv-grid"><dt>Registrar</dt><dd class="wrap">${esc(rd.registrar || none)}</dd><dt>Created</dt><dd>${day(rd.created)}${rd.age_days !== null ? ` <span style="color:${rd.age_days < 30 ? "var(--red)" : "var(--text-dim)"}">(${daysAgo(rd.age_days)})</span>` : ""}</dd><dt>Expires</dt><dd>${day(rd.expires)}</dd><dt>Last changed</dt><dd>${day(rd.changed)}</dd><dt>Name servers</dt><dd>${rd.nameservers.map(esc).join("<br>") || none}</dd><dt>Abuse contact</dt><dd class="wrap">${esc(rd.abuse || none)}</dd><dt>Status</dt><dd class="wrap">${esc(rd.status.join(", ") || none)}</dd></dl>`;
   }
   function certCard(c) {
     const names = String(c.name_value || "").split("\n").filter((n) => n && n !== c.common_name).slice(0, 4).join(", ");
@@ -766,7 +781,7 @@
   // Bulk
   // ------------------------------------------------------------------ //
   let BULK = [];
-  function updateBulkCount() { const n = $("bulkInput").value.split("\n").map((l) => l.trim()).filter(Boolean).length; setText("bulkCount", n + " domain" + (n === 1 ? "" : "s")); }
+  function updateBulkCount() { const n = $("bulkInput").value.split("\n").map((l) => l.trim()).filter(Boolean).length; setText("bulkCount", many(n, "name", "names")); }
   function loadBulkSample() { $("bulkInput").value = ["qnb-secure-login.xyz", "qib-verify.top", "vodafone-rewards.club", "sadadpay.info", "moi-qa-fines.online", "qnь.com", "google.com", "login.qnb.com", "kibana.io", "ncsa-qatarid.com"].join("\n"); updateBulkCount(); }
   function clearBulk() { $("bulkInput").value = ""; updateBulkCount(); }
   async function runBulkScan() {
@@ -791,10 +806,10 @@
     }
     progress.innerHTML = `<div class="scan-step done"><span>Done</span><span class="step-meta">${done} scanned</span></div>`;
     setTimeout(() => (progress.style.display = "none"), 2500);
-    setText("bulkResultCount", `${BULK.length} scanned, ${BULK.filter((r) => r.score >= 60).length} high risk, ${BULK.filter((r) => r.dns === true).length} resolve`);
+    setText("bulkResultCount", `${BULK.length} scanned, ${BULK.filter((r) => r.score >= 60).length} high risk, ${BULK.filter((r) => r.dns === true).length} in DNS`);
     $("bulkExport").disabled = false; btn.disabled = false; btn.textContent = "Scan all";
     await refreshCounts();
-    toast(`Scanned ${done} domains`, "ok");
+    toast(`${many(done, "name", "names")} scanned`, "ok");
   }
   function exportBulkCSV() { downloadCSV(BULK.map((b) => ({ domain: b.domain, score: b.score, level: b.level, brands: b.brands.join("|"), categories: b.categories.join("|"), alerts: b.alerts, dns: b.dns === true ? "live" : b.dns === false ? "nxdomain" : "unknown", ips: b.ips.join("|") })), "qacyberwatch_bulk.csv"); }
   Object.assign(window, { updateBulkCount, loadBulkSample, clearBulk, runBulkScan, exportBulkCSV });
@@ -818,8 +833,8 @@
     setText("sqsGen", SQUATS.length); setText("sqsReg", 0); setText("sqsAvail", 0); setText("sqsUnk", 0);
     renderSquatList();
     if (!$("squatResolve").checked) {
-      SQUATS.forEach((p) => (p.status = "unknown"));
-      progress.innerHTML = `<div class="scan-step done"><span>${SQUATS.length} names generated, without looking them up in DNS</span></div>`;
+      SQUATS.forEach((p) => (p.status = "unknown")); setText("sqsUnk", SQUATS.length);
+      progress.innerHTML = `<div class="scan-step done"><span>${many(SQUATS.length, "name", "names")} generated, without looking them up in DNS</span></div>`;
       renderSquatList(); btn.disabled = false; btn.textContent = "Generate and resolve"; return;
     }
     let reg = 0, avail = 0, unk = 0, newSightings = 0;
@@ -838,11 +853,11 @@
       renderSquatList();
     }
     await saveSetting("lastSquatRun", new Date().toISOString());
-    progress.innerHTML = `<div class="scan-step done"><span>Done: ${reg} resolve (${newSightings} new sightings), ${avail} do not, ${unk} not known</span></div>`;
+    progress.innerHTML = `<div class="scan-step done"><span>Done. In DNS: ${reg}, new among them: ${newSightings}, with no record: ${avail}, not known: ${unk}</span></div>`;
     setTimeout(() => (progress.style.display = "none"), 6000);
     btn.disabled = false; btn.textContent = "Generate and resolve";
     await refreshCounts();
-    if (reg) toast(`${reg} look-alikes of ${brand} resolve`, "crit"); else toast("No look-alike resolves", "ok");
+    if (reg) toast(`${many(reg, "look-alike", "look-alikes")} of ${brand} in use`, "crit"); else toast("No look-alike is in use", "ok");
   }
   function filterSquat(f) { SQUAT_FILTER = f; renderSquatList(); }
   function renderSquatList() {
@@ -866,7 +881,7 @@
     const badge = (s) => (s === "new" ? "critical" : s === "monitoring" ? "high" : s === "takedown_requested" ? "medium" : s === "benign" ? "clean" : "low");
     const act = (d, st, label) => `<button class="act-btn" onclick="sightingAction('${esc(d)}','${st}')">${label}</button>`;
     const word = { new: "new", monitoring: "being watched", takedown_requested: "takedown requested", resolved: "resolved", benign: "harmless" };
-    tb.innerHTML = rows.map((r) => `<tr><td class="host" style="cursor:pointer" onclick="quickScan('${esc(r.domain)}')">${esc(r.domain)}</td><td>${esc(r.brand)}</td><td>${esc(plain(r.technique))}</td><td class="host">${esc((r.ips || []).join(", "))}</td><td class="when">${fmtTime(r.first_seen)}</td><td class="num">${r.seen_count || 1}</td><td><span class="badge ${badge(r.status)}">${esc(word[r.status] || plain(r.status))}</span></td><td style="white-space:nowrap">${r.status !== "monitoring" ? act(r.domain, "monitoring", "Watch") : ""}${r.status !== "takedown_requested" ? act(r.domain, "takedown_requested", "Takedown") : ""}${r.status !== "resolved" ? act(r.domain, "resolved", "Resolved") : ""}${r.status !== "benign" ? act(r.domain, "benign", "Harmless") : ""}<button class="act-btn danger" onclick="sightingDelete('${esc(r.domain)}')">Delete</button></td></tr>`).join("");
+    tb.innerHTML = rows.map((r) => `<tr><td class="host" style="cursor:pointer" onclick="quickScan('${esc(r.domain)}')">${esc(r.domain)}</td><td>${esc(r.brand)}</td><td>${esc(plain(r.technique))}</td><td class="host">${esc((r.ips || []).join(", "))}</td><td class="when">${fmtTime(r.first_seen)}</td><td class="num">${r.seen_count || 1}</td><td><span class="badge ${badge(r.status)}">${esc(word[r.status] || plain(r.status))}</span></td><td><div class="acts">${r.status !== "monitoring" ? act(r.domain, "monitoring", "Watch") : ""}${r.status !== "takedown_requested" ? act(r.domain, "takedown_requested", "Takedown") : ""}${r.status !== "resolved" ? act(r.domain, "resolved", "Resolved") : ""}${r.status !== "benign" ? act(r.domain, "benign", "Harmless") : ""}<button class="act-btn danger" onclick="sightingDelete('${esc(r.domain)}')">Delete</button></div></td></tr>`).join("");
   }
   async function sightingAction(domain, status) { const row = await dbGet("sightings", domain); if (!row) return; row.status = status; row.triaged_by = S.analyst; await dbPut("sightings", row); toast(`${domain} is now marked ${plain(status)}`, "ok"); renderSightings(); refreshCounts(); }
   async function sightingDelete(domain) { await dbDel("sightings", domain); renderSightings(); refreshCounts(); }
@@ -874,7 +889,7 @@
     const rows = await dbAll("sightings");
     let live = 0;
     for (const r of rows) { const res = await resolveQuick(r.domain); if (res.resolves === true) { live++; r.ips = res.ips; r.last_seen = new Date().toISOString(); r.seen_count = (r.seen_count || 1) + 1; } else if (res.resolves === false) { r.last_checked_nx = new Date().toISOString(); } await dbPut("sightings", r); }
-    toast(`${rows.length} checked again, ${live} still resolve`, "ok");
+    toast(`${many(rows.length, "name", "names")} checked again, ${live} still in use`, "ok");
     renderSightings();
   }
   async function exportSightingsCSV() { downloadCSV((await dbAll("sightings")).map((r) => ({ domain: r.domain, brand: r.brand, technique: r.technique, ips: (r.ips || []).join("|"), status: r.status, first_seen: r.first_seen, last_seen: r.last_seen, seen_count: r.seen_count })), "qacyberwatch_sightings.csv"); }
@@ -905,19 +920,19 @@
       <td><span class="badge ${esc(a.severity)}">${esc(a.severity)}</span></td>
       <td ${open}><strong>${esc(a.brand_short || a.brand_name)}</strong></td>
       <td class="host" ${open}>${esc(a.domain)}${extra ? `<div class="card-sub">${esc(extra)}</div>` : ""}</td>
-      <td>${esc(plain(a.alert_type))}${a.source ? `<div class="card-sub">${esc(a.source)}</div>` : ""}</td>
-      <td class="when" style="white-space:nowrap">${ago(a.detected_at)}</td>
+      <td>${esc(plain(a.alert_type))}${a.source ? `<div class="card-sub">${esc(from(a.source))}</div>` : ""}</td>
+      <td class="when">${ago(a.detected_at)}</td>
       <td><span class="badge ${badge(a.status)}">${esc(plain(a.status))}</span>${a.assignee ? `<div class="card-sub">${esc(a.assignee)}</div>` : ""}</td>
-      <td style="white-space:nowrap">
+      <td><div class="acts">
         ${a.status === "open" ? `<button class="act-btn" onclick="alertAction('${id}','investigating')">Investigate</button>` : ""}
-        ${a.status === "open" || a.status === "investigating" ? `<button class="act-btn" onclick="alertAction('${id}','resolved')">Resolve</button><button class="act-btn danger" onclick="alertAction('${id}','false_positive',true)" title="Mark as a false positive and put it on the allowlist">False alarm</button>` : `<button class="act-btn" onclick="alertAction('${id}','open')">Reopen</button>`}
-      </td></tr>`;
+        ${a.status === "open" || a.status === "investigating" ? `<button class="act-btn" onclick="alertAction('${id}','resolved')">Resolve</button><button class="act-btn danger" onclick="alertAction('${id}','false_positive',true)" title="Mark as a false positive and put it on the allowlist">False positive</button>` : `<button class="act-btn" onclick="alertAction('${id}','open')">Reopen</button>`}
+      </div></td></tr>`;
     }).join("");
   }
   async function alertAction(id, status, allowlist, quiet) {
     const a = await dbGet("alerts", id);
     if (!a) return;
-    if (allowlist && !quiet && !confirm(`Mark as false positive and allowlist ${a.domain} (and its subdomains)?`)) return;
+    if (allowlist && !quiet && !confirm(`Mark ${a.domain} as a false positive, and allow it with everything under it?`)) return;
     a.status = status; a.assignee = a.assignee || S.analyst; a.updated_at = new Date().toISOString();
     a.history = (a.history || []).concat([{ at: a.updated_at, by: S.analyst, status }]);
     await dbPut("alerts", a);
@@ -994,7 +1009,7 @@
     let score = local.risk_score;
     const notes = [];
     if (row.urlhaus.listed) { score = Math.max(score, 70); notes.push("listed on URLhaus"); }
-    if (rd && rd.age_days !== null && rd.age_days < 30) { score = Math.min(100, score + 15); notes.push(`registered ${rd.age_days} days ago`); }
+    if (rd && rd.age_days !== null && rd.age_days < 30) { score = Math.min(100, score + 15); notes.push(`registered ${daysAgo(rd.age_days)}`); }
     if (row.resolves === false) notes.push("does not resolve");
     row.verdict = { score, level: levelOf(score), notes, local_level: local.risk_level, brands: local.matched_brands };
     await dbPut("intel", row);
@@ -1014,11 +1029,11 @@
         <dl class="kv-grid" style="margin-top:14px">
           <dt>Resolves</dt><dd>${r.resolves === true ? "yes, " + esc(r.ips.join(", ")) : r.resolves === false ? "no" : "not known"}</dd>
           <dt>Certificates</dt><dd>${r.ct_count === null ? "lookup failed" : r.ct_count + (r.ct_first ? ", first logged " + esc(String(r.ct_first).slice(0, 10)) : "")}</dd>
-          <dt>Registered</dt><dd>${r.registered === true ? "yes" : r.registered === false ? "no RDAP record" : "not known"}${rd && rd.created ? ", " + esc(rd.created.slice(0, 10)) + (rd.age_days !== null ? ` (${rd.age_days} days ago)` : "") : ""}</dd>
+          <dt>Registered</dt><dd>${r.registered === true ? "yes" : r.registered === false ? "no RDAP record" : "not known"}${rd && rd.created ? ", " + esc(rd.created.slice(0, 10)) + (rd.age_days !== null ? ` (${daysAgo(rd.age_days)})` : "") : ""}</dd>
           <dt>Registrar</dt><dd class="wrap">${esc((rd && rd.registrar) || "not given")}</dd>
           <dt>Abuse contact</dt><dd class="wrap">${esc((rd && rd.abuse) || "not given")}</dd>
           <dt>Name servers</dt><dd>${rd && rd.nameservers.length ? rd.nameservers.map(esc).join(", ") : "not given"}</dd>
-          <dt>URLhaus</dt><dd>${r.urlhaus.error ? "no answer (" + esc(r.urlhaus.error) + ")" : r.urlhaus.listed ? `<span style="color:var(--red)">listed with ${r.urlhaus.url_count} addresses</span>` : "not listed"}</dd>
+          <dt>URLhaus</dt><dd>${r.urlhaus.error ? "no answer (" + esc(r.urlhaus.error) + ")" : r.urlhaus.listed ? `<span style="color:var(--red)">listed with ${many(r.urlhaus.url_count, "address", "addresses")}</span>` : "not listed"}</dd>
         </dl>
         ${r.errors.length ? `<div class="warn">Some lookups failed: ${esc(r.errors.join(", "))}</div>` : ""}
         <div class="tools" style="margin-top:14px"><button class="btn-sm" onclick="quickScan('${esc(domain)}')">Full scan</button><button class="btn-sm" onclick="$('ctInput').value='${esc(domain)}';showPage('ctlog');runCTLookup()">Certificate history</button></div></div>`;
@@ -1030,7 +1045,7 @@
     const rows = (await dbAll("intel")).sort((a, b) => (b.ts > a.ts ? 1 : -1)).slice(0, 50);
     const tb = $("tiTable");
     if (!rows.length) return;
-    tb.innerHTML = rows.map((r) => `<tr class="history-row" onclick="quickIntel('${esc(r.domain)}')"><td class="host">${esc(r.domain)}</td><td>${r.resolves === true ? '<span class="sev-crit">yes</span>' : r.resolves === false ? "no" : "not known"}</td><td class="num">${r.ct_count === null ? "" : r.ct_count}</td><td>${r.registered === true ? "yes" : r.registered === false ? "no" : "not known"}</td><td>${r.rdap && r.rdap.age_days !== null ? r.rdap.age_days + " days" : ""}</td><td>${r.urlhaus.error ? "no answer" : r.urlhaus.listed ? '<span class="sev-crit">listed</span>' : "not listed"}</td><td class="num" style="color:${scoreColor(r.verdict.score)}">${Math.round(r.verdict.score)}</td><td class="when">${ago(r.ts)}</td></tr>`).join("");
+    tb.innerHTML = rows.map((r) => `<tr class="history-row" onclick="quickIntel('${esc(r.domain)}')"><td class="host">${esc(r.domain)}</td><td>${r.resolves === true ? '<span class="sev-crit">yes</span>' : r.resolves === false ? "no" : "not known"}</td><td class="num">${r.ct_count === null ? "" : r.ct_count}</td><td>${r.registered === true ? "yes" : r.registered === false ? "no" : "not known"}</td><td>${r.rdap && r.rdap.age_days !== null ? many(r.rdap.age_days, "day", "days") : ""}</td><td>${r.urlhaus.error ? "no answer" : r.urlhaus.listed ? '<span class="sev-crit">listed</span>' : "not listed"}</td><td class="num" style="color:${scoreColor(r.verdict.score)}">${Math.round(r.verdict.score)}</td><td class="when">${ago(r.ts)}</td></tr>`).join("");
   }
   async function intelOpenAlerts() {
     const open = (await dbAll("alerts")).filter((a) => a.status === "open").map((a) => a.domain);
@@ -1056,7 +1071,7 @@
       const issuers = {};
       certs.forEach((c) => { issuers[c.issuer_name] = (issuers[c.issuer_name] || 0) + 1; });
       const names = new Set(); certs.forEach((c) => String(c.name_value || "").split("\n").forEach((n) => names.add(n.trim())));
-      panel.innerHTML = `<div class="card"><div class="card-header"><span class="card-title">${certs.length} certificates for ${names.size} names</span><button class="btn-sm" onclick="downloadCSV(window.__ct||[],'crtsh_${esc(q.replace(/[^a-z0-9.]/gi, "_"))}.csv')">Export CSV</button></div>
+      panel.innerHTML = `<div class="card"><div class="card-header"><span class="card-title">${many(certs.length, "certificate", "certificates")} for ${many(names.size, "name", "names")}</span><button class="btn-sm" onclick="downloadCSV(window.__ct||[],'crtsh_${esc(q.replace(/[^a-z0-9.]/gi, "_"))}.csv')">Export CSV</button></div>
         <p class="hint">${Object.entries(issuers).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => esc(k) + " (" + v + ")").join("<br>")}</p>
         ${certs.slice(0, 60).sort((a, b) => (b.entry_timestamp > a.entry_timestamp ? 1 : -1)).map(certCard).join("") || '<div class="empty-state"><div class="title">No certificate was logged</div></div>'}
         ${certs.length > 60 ? `<p class="hint" style="margin-top:10px">The first 60 of ${certs.length}. Export the list to see them all.</p>` : ""}</div>`;
@@ -1123,7 +1138,7 @@
     const per = (rows, key) => days.map((d) => rows.filter((r) => String(r[key]).slice(0, 10) === d).length);
     const sc = per(scans, "ts"), al = per(alerts, "detected_at");
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    renderColumns("weeklyChart", days.map((d, i) => ({ label: Number(d.slice(8)) + " " + MONTHS[Number(d.slice(5, 7)) - 1], val: sc[i] + al[i], title: `${d}, ${sc[i]} scans and ${al[i]} alerts` })));
+    renderColumns("weeklyChart", days.map((d, i) => ({ label: Number(d.slice(8)) + " " + MONTHS[Number(d.slice(5, 7)) - 1], val: sc[i] + al[i], title: `${d}, ${many(sc[i], "scan", "scans")} and ${many(al[i], "alert", "alerts")}` })));
     const byBrand = {};
     alerts.forEach((a) => { const k = a.brand_short || a.brand_name; byBrand[k] = (byBrand[k] || 0) + 1; });
     renderList("brandChart", Object.entries(byBrand).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, v]) => ({ label: k, val: v })));
@@ -1267,6 +1282,6 @@
     db: { all: dbAll, put: dbPut, add: dbAdd, get: dbGet, del: dbDel, clear: dbClear, count: dbCount },
     investigate, buildStixBundle, saveSetting, refreshCounts, renderAlerts, renderDashboard, renderSightings, renderHistory, renderAnalytics,
     persistBrandAlerts, addAllowlistDomain, upsertSighting, resolveQuick, fetchCrtSh, fetchRDAP, parseRDAP, fetchURLhaus, dohAll,
-    esc, ago, fmtTime, scoreColor, levelOf, setText, downloadBlob, emit, compileRules,
+    esc, ago, fmtTime, scoreColor, levelOf, setText, downloadBlob, emit, compileRules, plain, many, from, evidenceRows,
   };
 })();

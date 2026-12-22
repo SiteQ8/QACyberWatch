@@ -3,6 +3,8 @@
 @font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('demo/fonts/alexandria-arabic-600.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
 @font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('demo/fonts/alexandria-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
 @font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('demo/fonts/alexandria-latin-600.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+/* Arabic letters among monospaced ones, in domain names */
+@font-face { font-family: 'Arabic in mono'; font-weight: 400; font-display: swap; src: url('demo/fonts/alexandria-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
 :root {
   color-scheme: light;
   --maroon: #8a1538;
@@ -22,7 +24,7 @@
   --amber: #8a4a00;
   --green: #17663f;
   --sans: 'Alexandria', system-ui, sans-serif;
-  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --mono: 'Arabic in mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
   --margin: clamp(18px, 4vw, 40px);
   --saw: 22px;
 }
@@ -42,6 +44,7 @@ p { text-wrap: pretty; }
 a { color: var(--maroon); text-decoration-thickness: 1px; text-underline-offset: .3em; }
 code, pre, .host { font-family: var(--mono); }
 .host { direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
+.nb { white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--maroon); outline-offset: 3px; }
 .top :focus-visible, .field :focus-visible, .foot :focus-visible { outline-color: var(--on-maroon); }
 ::selection { background: var(--maroon); color: var(--on-maroon); }

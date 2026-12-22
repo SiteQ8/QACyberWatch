@@ -18,7 +18,7 @@
   "use strict";
   const A = window.QCW_APP;
   if (!A) return;
-  const { esc, ago, fmtTime, scoreColor, setText, db } = A;
+  const { esc, ago, fmtTime, scoreColor, setText, db, plain, many, from, evidenceRows } = A;
   const S = A.settings;
   const $ = (id) => document.getElementById(id);
   const on = (name, fn) => window.addEventListener("kcw:" + name, (e) => fn(e.detail || {}));
@@ -235,14 +235,13 @@
     const uni = parsed.unicode_label || parsed.label;
     const brandLabel = protectedDomain ? QCW.parseDomain(protectedDomain).label : "";
     const badge = (s) => (s === "open" ? "high" : s === "investigating" ? "info" : s === "false_positive" ? "clean" : "low");
-    const ev = Object.assign({}, a.evidence || {});
-    const evRows = Object.entries(ev).filter(([k]) => !["suspicious_domain", "brand"].includes(k)).map(([k, v]) => `<dt>${esc(k.replace(/_/g, " "))}</dt><dd class="wrap">${esc(Array.isArray(v) ? v.join(", ") : typeof v === "object" ? JSON.stringify(v) : v)}</dd>`).join("");
-    setText("drawerKicker", `Alert ${a.alert_id}, ${(a.alert_type || "").replace(/_/g, " ")}`);
+    const evRows = evidenceRows(a.evidence).map(([k, v]) => `<dt>${esc(k)}</dt><dd class="wrap">${esc(v)}</dd>`).join("");
+    setText("drawerKicker", `Alert ${a.alert_id}, ${plain(a.alert_type)}`);
     setText("drawerTitle", a.domain);
     $("drawerBody").innerHTML = `
       <div class="drawer-sec" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <span class="badge ${esc(a.severity)}">${esc(a.severity)}</span><span class="badge ${badge(a.status)}">${esc(a.status.replace("_", " "))}</span>
-        <span class="card-sub">found ${esc(fmtTime(a.detected_at))} (${ago(a.detected_at)}), source: ${esc(a.source || "browser")}</span>
+        <span class="card-sub">found ${esc(fmtTime(a.detected_at))} (${ago(a.detected_at)}), from: ${esc(from(a.source))}</span>
       </div>
       <div class="drawer-sec"><h4>${esc(a.brand_name)}</h4><p class="hint">${esc(a.description)}${protectedDomain ? `. The official domain is <code>${esc(protectedDomain)}</code>` : ""}</p></div>
       ${brandLabel && uni && brandLabel !== uni ? `<div class="drawer-sec"><h4>Letter by letter</h4>${renderDiff(uni, brandLabel)}</div>` : ""}
@@ -251,11 +250,11 @@
         <div class="drawer-actions">
           ${a.status !== "investigating" && a.status !== "resolved" ? `<button class="act-btn" onclick="drawerAction('investigating')">Investigate</button>` : ""}
           ${a.status !== "resolved" ? `<button class="act-btn" onclick="drawerAction('resolved')">Resolve</button>` : ""}
-          ${a.status !== "false_positive" ? `<button class="act-btn danger" onclick="drawerAction('false_positive',true)">False alarm, and allow it</button>` : ""}
+          ${a.status !== "false_positive" ? `<button class="act-btn danger" onclick="drawerAction('false_positive',true)">False positive, and allow it</button>` : ""}
           ${a.status !== "open" ? `<button class="act-btn" onclick="drawerAction('open')">Reopen</button>` : ""}
         </div>
-        <label class="tools hint" style="margin-top:12px">Handled by <input class="api-select" id="drawerAssignee" value="${esc(a.assignee || "")}" placeholder="${esc(S.analyst || "analyst")}" style="flex:1" onchange="saveAlertField('assignee',this.value)"></label>
-        <textarea class="note-box" id="drawerNotes" aria-label="Notes" placeholder="Your notes, kept with the alert in this browser" onchange="saveAlertField('notes',this.value)">${esc(a.notes || "")}</textarea>
+        <label class="tools hint" style="margin-top:12px">Handled by <input class="api-select" id="drawerAssignee" dir="auto" value="${esc(a.assignee || "")}" placeholder="${esc(S.analyst || "analyst")}" style="flex:1" onchange="saveAlertField('assignee',this.value)"></label>
+        <textarea class="note-box" id="drawerNotes" dir="auto" aria-label="Notes" placeholder="Your notes, kept with the alert in this browser" onchange="saveAlertField('notes',this.value)">${esc(a.notes || "")}</textarea>
       </div>
       <div class="drawer-sec"><h4>Look further</h4><div class="drawer-actions">
         <button class="act-btn" onclick="closeDrawer();quickScan('${esc(a.domain)}')">Scan</button>
@@ -268,7 +267,7 @@
       </div></div>
       <div class="drawer-sec"><h4>Evidence</h4><dl class="kv-grid">${evRows}</dl></div>
       ${related.scans.length ? `<div class="drawer-sec"><h4>Scans of the same domain</h4>${related.scans.map((s) => `<div class="rel"><span class="host" style="flex:1">${esc(s.domain)}</span><b style="color:${scoreColor(s.score)}">${Math.round(s.score)}</b><span class="card-sub">${ago(s.ts)}</span></div>`).join("")}</div>` : ""}
-      ${related.certs.length ? `<div class="drawer-sec"><h4>Certificates seen in the feed</h4>${related.certs.map((c) => `<div class="cert-card"><div class="cert-cn">${esc(c.domain)}</div><div class="cert-meta">${esc(fmtTime(c.ts))}, scored ${Math.round(c.score)}, for ${esc((c.keywords || []).join(", "))}</div><div class="cert-issuer">${esc(c.issuer || "issuer not given")}${c.synthetic ? ", a made up entry of the sample" : ""}</div></div>`).join("")}</div>` : ""}
+      ${related.certs.length ? `<div class="drawer-sec"><h4>Certificates seen in the feed</h4>${related.certs.map((c) => `<div class="cert-card"><div class="cert-cn">${esc(c.domain)}</div><div class="cert-meta">${esc(fmtTime(c.ts))}, scored ${Math.round(c.score)}, for ${esc((c.keywords || []).join(", "))}</div><div class="cert-issuer">${esc(c.issuer || "issuer not given")}${c.synthetic ? ", a made-up entry of the sample" : ""}</div></div>`).join("")}</div>` : ""}
       ${related.sightings.length ? `<div class="drawer-sec"><h4>Sightings</h4>${related.sightings.map((s) => `<div class="rel"><span class="host" style="flex:1">${esc(s.domain)}</span><span class="card-sub">${esc(s.status.replace(/_/g, " "))}, seen ${s.seen_count} ${s.seen_count === 1 ? "time" : "times"}</span></div>`).join("")}</div>` : ""}
       <div class="drawer-sec"><h4>History</h4><ul class="timeline"><li><b>found</b> ${esc(fmtTime(a.detected_at))}</li>${(a.history || []).map((h) => `<li><b>${esc(h.status.replace("_", " "))}</b> by ${esc(h.by || "analyst")}, ${esc(fmtTime(h.at))}</li>`).join("")}</ul></div>`;
     paintIcons($("drawer"));
@@ -334,17 +333,17 @@
   // ------------------------------------------------------------------ //
   const REPORT_CSS = "body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:900px;margin:32px auto;padding:0 20px;color:#111;line-height:1.5}h1{font-size:1.5rem;margin-bottom:0}h2{font-size:1.05rem;border-bottom:2px solid #eee;padding-bottom:4px;margin-top:28px}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f4f6fa}code{background:#f2f4f8;padding:1px 4px;border-radius:3px}.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:.8rem;font-weight:600;background:#eee}.critical{background:#ffe1e6;color:#b3122f}.high{background:#ffedd5;color:#9a3d00}.medium{background:#fff6cc;color:#7a5a00}.low{background:#e0f7ea;color:#0b6b3a}.muted{color:#666;font-size:.8rem}pre{background:#f7f8fb;padding:10px;border-radius:6px;overflow:auto;font-size:.75rem}";
   const reportHead = (title) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${REPORT_CSS}</style></head><body>`;
-  const DISCLAIMER = "Findings are automated heuristics from public data (Certificate Transparency, DNS, RDAP) and are candidates for review, not accusations. Verify independently before blocking, reporting or attributing. Provided as is, without warranty; see DISCLAIMER.md in the project repository.";
+  const DISCLAIMER = "The findings are automatic estimates from public data: certificate logs, DNS and RDAP. A flagged name is a candidate for review, not an accusation, so verify before you block, report or name anyone. The report comes as it is, without warranty, under the terms in DISCLAIMER.md in the repository.";
   const reportFoot = () => `<p class="muted" style="margin-top:40px">QACyberWatch ${esc(QCW.version)}, ${esc(fmtTime(new Date().toISOString()))} UTC${S.analyst ? `, for ${esc(S.analyst)}` : ""}. TLP:AMBER</p><p class="muted" style="border-top:1px solid #eee;padding-top:10px">${esc(DISCLAIMER)}</p></body></html>`;
   function alertReportHTML(a) {
     const parsed = QCW.parseDomain(a.domain);
     const ev = a.evidence || {};
-    return reportHead(`Alert ${a.alert_id}, ${a.domain}`) + `<h1>${esc(a.domain)}</h1><p class="muted"><span class="tag ${esc(a.severity)}">${esc(a.severity)}</span> Alert ${esc(a.alert_id)}, ${esc((a.alert_type || "").replace(/_/g, " "))}, ${esc(a.status.replace("_", " "))}</p>
-      <h2>Summary</h2><p>${esc(a.description)}</p><table><tr><th>Targeted brand</th><td>${esc(a.brand_name)}</td></tr><tr><th>Protected domains</th><td>${esc((ev.protected_domains || []).join(", "))}</td></tr><tr><th>Suspicious domain</th><td><code>${esc(a.domain)}</code>${parsed.is_idn ? ` (${esc(parsed.unicode_hostname)})` : ""}</td></tr><tr><th>Registrable domain</th><td>${esc(parsed.registrable)}</td></tr><tr><th>Detected</th><td>${esc(fmtTime(a.detected_at))} via ${esc(a.source || "browser")}</td></tr><tr><th>Assignee</th><td>${esc(a.assignee || "nobody yet")}</td></tr></table>
+    return reportHead(`Alert ${a.alert_id}, ${a.domain}`) + `<h1>${esc(a.domain)}</h1><p class="muted"><span class="tag ${esc(a.severity)}">${esc(a.severity)}</span> Alert ${esc(a.alert_id)}, ${esc(plain(a.alert_type))}, ${esc(plain(a.status))}</p>
+      <h2>Summary</h2><p>${esc(a.description)}</p><table><tr><th>Brand it imitates</th><td>${esc(a.brand_name)}</td></tr><tr><th>Protected domains</th><td>${esc((ev.protected_domains || []).join(", "))}</td></tr><tr><th>Name</th><td><code>${esc(a.domain)}</code>${parsed.is_idn ? ` (${esc(parsed.unicode_hostname)})` : ""}</td></tr><tr><th>Registered as</th><td>${esc(parsed.registrable)}</td></tr><tr><th>Found</th><td>${esc(fmtTime(a.detected_at))}, from: ${esc(from(a.source))}</td></tr><tr><th>Handled by</th><td>${esc(a.assignee || "nobody yet")}</td></tr></table>
       ${a.notes ? `<h2>Analyst notes</h2><p>${esc(a.notes).replace(/\n/g, "<br>")}</p>` : ""}
-      <h2>Evidence</h2><table>${Object.entries(ev).map(([k, v]) => `<tr><th>${esc(k.replace(/_/g, " "))}</th><td>${esc(Array.isArray(v) ? v.join(", ") : typeof v === "object" ? JSON.stringify(v) : v)}</td></tr>`).join("")}</table>
-      <h2>Timeline</h2><table><tr><th>When</th><th>Event</th><th>By</th></tr><tr><td>${esc(fmtTime(a.detected_at))}</td><td>detected</td><td>${esc(a.source || "")}</td></tr>${(a.history || []).map((h) => `<tr><td>${esc(fmtTime(h.at))}</td><td>${esc(h.status.replace("_", " "))}</td><td>${esc(h.by || "")}</td></tr>`).join("")}</table>
-      <h2>Suggested next steps (after manual verification)</h2><ul><li>Confirm the finding independently: content, registrant and hosting via RDAP / hosting abuse contacts.</li><li>Submit the domain to Google Safe Browsing, Microsoft SmartScreen and the registrar abuse desk.</li><li>Notify ${esc(a.brand_name)} security / fraud team; block on mail and web gateways.</li><li>Monitor Certificate Transparency for further look-alikes.</li></ul>` + reportFoot();
+      <h2>Evidence</h2><table>${evidenceRows(ev).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>
+      <h2>Timeline</h2><table><tr><th>When</th><th>Event</th><th>By</th></tr><tr><td>${esc(fmtTime(a.detected_at))}</td><td>found</td><td>${esc(from(a.source))}</td></tr>${(a.history || []).map((h) => `<tr><td>${esc(fmtTime(h.at))}</td><td>${esc(h.status.replace("_", " "))}</td><td>${esc(h.by || "")}</td></tr>`).join("")}</table>
+      <h2>What to do next, once you have verified it</h2><ul><li>Check the page itself, who registered the domain and who hosts it.</li><li>Report the domain to Google Safe Browsing, to Microsoft SmartScreen and to the abuse desks of the registrar and the host.</li><li>Tell the security or fraud team of ${esc(a.brand_name)}, and block the domain on the mail and web gateways.</li><li>Keep watching the certificate logs for more look-alikes.</li></ul>` + reportFoot();
   }
   async function exportSummaryReport() {
     const [scans, alerts, certs, sightings] = await Promise.all([db.all("scans"), db.all("alerts"), db.all("certs"), db.all("sightings")]);
@@ -352,13 +351,13 @@
     const rs = scans.filter((s) => new Date(s.ts) >= since), ra = alerts.filter((a) => new Date(a.detected_at) >= since), rc = certs.filter((c) => new Date(c.ts) >= since);
     const byBrand = {}; ra.forEach((a) => { byBrand[a.brand_name] = (byBrand[a.brand_name] || 0) + 1; });
     const bySev = {}; ra.forEach((a) => { bySev[a.severity] = (bySev[a.severity] || 0) + 1; });
-    const top = [...rs.map((s) => ({ d: s.domain, score: s.score, src: "scan" })), ...rc.map((c) => ({ d: c.domain, score: c.score, src: "certstream" }))].sort((a, b) => b.score - a.score).slice(0, 15);
-    const html = reportHead("QACyberWatch weekly summary") + `<h1>Weekly threat summary</h1><p class="muted">${esc(new Date(since).toISOString().slice(0, 10))} to ${esc(new Date().toISOString().slice(0, 10))}, from the ${scans.length} scans, ${alerts.length} alerts and ${certs.length} feed matches kept in the browser</p>
-      <h2>Key figures</h2><table><tr><th>Scans</th><td>${rs.length}</td><th>Alerts raised</th><td>${ra.length}</td></tr><tr><th>Feed matches</th><td>${rc.length}</td><th>Live typosquat sightings</th><td>${sightings.length}</td></tr><tr><th>Open alerts</th><td>${alerts.filter((a) => a.status === "open" || a.status === "investigating").length}</td><th>False positives</th><td>${alerts.filter((a) => a.status === "false_positive").length}</td></tr></table>
+    const top = [...rs.map((s) => ({ d: s.domain, score: s.score, src: "scan" })), ...rc.map((c) => ({ d: c.domain, score: c.score, src: c.synthetic ? "sample" : "feed" }))].sort((a, b) => b.score - a.score).slice(0, 15);
+    const html = reportHead("QACyberWatch weekly report") + `<h1>The week in QACyberWatch</h1><p class="muted">${esc(new Date(since).toISOString().slice(0, 10))} to ${esc(new Date().toISOString().slice(0, 10))}, from the ${many(scans.length, "scan", "scans")}, ${many(alerts.length, "alert", "alerts")} and ${many(certs.length, "feed match", "feed matches")} kept in the browser</p>
+      <h2>Key figures</h2><table><tr><th>Scans</th><td>${rs.length}</td><th>Alerts raised</th><td>${ra.length}</td></tr><tr><th>Feed matches</th><td>${rc.length}</td><th>Sightings</th><td>${sightings.length}</td></tr><tr><th>Open alerts</th><td>${alerts.filter((a) => a.status === "open" || a.status === "investigating").length}</td><th>False positives</th><td>${alerts.filter((a) => a.status === "false_positive").length}</td></tr></table>
       <h2>Alerts by severity</h2><table><tr>${["critical", "high", "medium", "low"].map((s) => `<th>${s}</th>`).join("")}</tr><tr>${["critical", "high", "medium", "low"].map((s) => `<td>${bySev[s] || 0}</td>`).join("")}</tr></table>
-      <h2>Most targeted brands</h2><table><tr><th>Brand</th><th>Alerts</th></tr>${Object.entries(byBrand).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("") || "<tr><td colspan=2>none</td></tr>"}</table>
-      <h2>Highest-risk domains</h2><table><tr><th>Domain</th><th>Score</th><th>Source</th></tr>${top.map((t) => `<tr><td><code>${esc(t.d)}</code></td><td>${Math.round(t.score)}</td><td>${esc(t.src)}</td></tr>`).join("") || "<tr><td colspan=3>none</td></tr>"}</table>
-      <h2>Open alerts</h2><table><tr><th>ID</th><th>Severity</th><th>Brand</th><th>Domain</th><th>Type</th><th>Detected</th><th>Assignee</th></tr>${alerts.filter((a) => a.status === "open" || a.status === "investigating").slice(0, 100).map((a) => `<tr><td>${esc(a.alert_id)}</td><td><span class="tag ${esc(a.severity)}">${esc(a.severity)}</span></td><td>${esc(a.brand_short || a.brand_name)}</td><td><code>${esc(a.domain)}</code></td><td>${esc((a.alert_type || "").replace(/_/g, " "))}</td><td>${esc(fmtTime(a.detected_at))}</td><td>${esc(a.assignee || "")}</td></tr>`).join("") || "<tr><td colspan=7>none</td></tr>"}</table>` + reportFoot();
+      <h2>Most imitated brands</h2><table><tr><th>Brand</th><th>Alerts</th></tr>${Object.entries(byBrand).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("") || "<tr><td colspan=2>none</td></tr>"}</table>
+      <h2>Riskiest names</h2><table><tr><th>Domain</th><th>Score</th><th>Source</th></tr>${top.map((t) => `<tr><td><code>${esc(t.d)}</code></td><td>${Math.round(t.score)}</td><td>${esc(t.src)}</td></tr>`).join("") || "<tr><td colspan=3>none</td></tr>"}</table>
+      <h2>Open alerts</h2><table><tr><th>Number</th><th>Severity</th><th>Brand</th><th>Domain</th><th>Type</th><th>Found</th><th>Handled by</th></tr>${alerts.filter((a) => a.status === "open" || a.status === "investigating").slice(0, 100).map((a) => `<tr><td style="white-space:nowrap">${esc(a.alert_id)}</td><td><span class="tag ${esc(a.severity)}">${esc(a.severity)}</span></td><td>${esc(a.brand_short || a.brand_name)}</td><td><code>${esc(a.domain)}</code></td><td>${esc(plain(a.alert_type))}</td><td>${esc(fmtTime(a.detected_at))}</td><td>${esc(a.assignee || "")}</td></tr>`).join("") || "<tr><td colspan=7>none</td></tr>"}</table>` + reportFoot();
     A.downloadBlob(new Blob([html], { type: "text/html" }), `qacyberwatch_weekly_${new Date().toISOString().slice(0, 10)}.html`);
     toast("Weekly report downloaded", "ok");
   }
@@ -428,7 +427,7 @@
     }
     const fresh = await db.get("alerts", a.alert_id);
     if (!fresh) return;
-    fresh.evidence = Object.assign({}, fresh.evidence, { ips: info.ips, resolves: info.resolves, registrar: info.registrar, registered: info.created, age_days: info.age_days, nameservers: info.nameservers, newly_registered: info.age_days !== null && info.age_days < 30 });
+    fresh.evidence = Object.assign({}, fresh.evidence, { ips: info.ips, resolves: info.resolves, registrar: info.registrar, registered: info.created, age_days: info.age_days, nameservers: info.nameservers, newly_registered: info.age_days === null ? null : info.age_days < 30 });
     await db.put("alerts", fresh);
     A.emit("alert-updated", { alert: fresh });
     if ($("page-alerts").classList.contains("active")) A.renderAlerts();
@@ -488,7 +487,7 @@
     const counts = {};
     for (const s of stores) counts[s] = await db.count(s);
     const el = $("storageCounts");
-    if (el) el.innerHTML = [["scans", "scans"], ["alerts", "alerts"], ["certs", "feed matches"], ["sightings", "sightings"], ["intel", "investigations"]].map(([s, w]) => `<span>${counts[s].toLocaleString()} ${w}</span>`).join("");
+    if (el) el.innerHTML = [["scans", "scan", "scans"], ["alerts", "alert", "alerts"], ["certs", "feed match", "feed matches"], ["sightings", "sighting", "sightings"], ["intel", "investigation", "investigations"]].map(([s, one, more]) => `<span>${many(counts[s], one, more)}</span>`).join("");
     const rd = $("retentionDays"); if (rd) rd.value = S.retentionDays || 90;
     if (navigator.storage && navigator.storage.estimate) {
       try {
@@ -501,7 +500,7 @@
   }
   async function purgeOldData() {
     const days = S.retentionDays || 90;
-    if (!confirm(`Delete scans and feed matches older than ${days} days?`)) return;
+    if (!confirm(`Delete scans and feed matches older than ${many(days, "day", "days")}?`)) return;
     const cutoff = new Date(Date.now() - days * 86400000).toISOString();
     let removed = 0;
     for (const store of ["scans", "certs"]) {

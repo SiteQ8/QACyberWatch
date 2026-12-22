@@ -172,7 +172,7 @@ def run_scan(
                 "is_phishing": False,
                 "risk_level": "clean",
                 "risk_score": 0.0,
-                "recommendation": "Domain is allowlisted.",
+                "recommendation": "The domain is on the allowlist.",
             }
         )
 

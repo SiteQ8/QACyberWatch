@@ -836,7 +836,7 @@
       if (this.falsePositives.has(parsed.hostname) || matchesAny(parsed.hostname, this.falsePositives))
         return this._clean(domain, parsed, [ind("false_positive_override", "Marked as false positive", 0)], "Marked as false positive.");
       const allow = matchesAny(parsed.hostname, this.allowlist);
-      if (allow) return this._clean(domain, parsed, [ind("allowlisted", "Allowlisted via " + allow, 0)], "Domain is allowlisted.");
+      if (allow) return this._clean(domain, parsed, [ind("allowlisted", "Allowlisted via " + allow, 0)], "The domain is on the allowlist.");
       const brandHit = matchesAny(parsed.hostname, this.protectedDomains);
       if (brandHit) return this._clean(domain, parsed, [ind("protected_brand_domain", "Official domain of " + brandHit, 0)], "Legitimate protected-brand infrastructure.");
 
@@ -1036,15 +1036,15 @@
       return prefix + ": " + top.join("; ") + ".";
     }
     static recommendation(level, brands) {
-      const note = brands && brands.length ? ` Notify ${brands[0]} security team.` : "";
+      const note = brands && brands.length ? ` Tell the security team of ${brands[0]} too.` : "";
       const recs = {
-        critical: "IMMEDIATE ACTION: Block domain, issue takedown request, notify SOC team." + note,
-        high: "HIGH PRIORITY: Add to blocklist, investigate registration details, monitor for active phishing." + note,
-        medium: "MONITOR: Add to watchlist, verify with threat intelligence feeds.",
-        low: "LOW RISK: Log for reference, no immediate action required.",
-        clean: "No threats detected. Domain appears legitimate.",
+        critical: "Verify it now, then block the domain, ask for a takedown and tell the security operations team." + note,
+        high: "Verify it, then put it on the blocklist, look into its registration and watch for a page going live." + note,
+        medium: "Keep it on the watchlist and check it against the threat feeds.",
+        low: "Note it. Nothing needs to be done now.",
+        clean: "Nothing in the name points to phishing.",
       };
-      return recs[level] || "Review manually.";
+      return recs[level] || "Review it by hand.";
     }
   }
 
@@ -1070,7 +1070,7 @@
         const squats = analyzer.analyze(hostname);
         const brandAlerts = monitor.checkDomain(hostname, source || "scan", record !== false);
         const allowlisted = !!matchesAny(hostname, allow);
-        if (allowlisted) Object.assign(phishing, { is_phishing: false, risk_level: "clean", risk_score: 0, recommendation: "Domain is allowlisted." });
+        if (allowlisted) Object.assign(phishing, { is_phishing: false, risk_level: "clean", risk_score: 0, recommendation: "The domain is on the allowlist." });
         return { domain: hostname, input: domain, phishing, domain_squatting: squats, brand_alerts: brandAlerts, allowlisted, analyzed_at: new Date().toISOString() };
       },
     };
