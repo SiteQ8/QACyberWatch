@@ -286,10 +286,7 @@
   }
   async function saveAlertField(field, value) {
     if (!DRAWER_ID) return;
-    const a = await db.get("alerts", DRAWER_ID);
-    if (!a) return;
-    a[field] = value.trim(); a.updated_at = new Date().toISOString();
-    await db.put("alerts", a);
+    if (!(await db.change("alerts", DRAWER_ID, (a) => { a[field] = value.trim(); a.updated_at = new Date().toISOString(); }))) return;
     toast(field === "notes" ? "Notes saved" : "Name saved", "ok");
     A.renderAlerts();
   }
@@ -422,13 +419,11 @@
       info = { ips: [], registrar: null, age_days: null, created: null, checked_at: new Date().toISOString() };
       const [dns, rdap] = await Promise.allSettled([A.resolveQuick(a.domain), A.fetchRDAP(reg)]);
       if (dns.status === "fulfilled") { info.ips = dns.value.ips || []; info.resolves = dns.value.resolves; }
-      if (rdap.status === "fulfilled") { const rd = A.parseRDAP(rdap.value); info.registrar = rd.registrar; info.age_days = rd.age_days; info.created = rd.created; info.nameservers = rd.nameservers; }
+      if (rdap.status === "fulfilled") { const rd = A.parseRDAP(rdap.value); info.registrar = rd.registrar; info.abuse = rd.abuse; info.age_days = rd.age_days; info.created = rd.created; info.nameservers = rd.nameservers; }
       ENRICH.cache.set(reg, info);
     }
-    const fresh = await db.get("alerts", a.alert_id);
+    const fresh = await db.change("alerts", a.alert_id, (d) => { d.evidence = Object.assign({}, d.evidence, { ips: info.ips, resolves: info.resolves, registrar: info.registrar, abuse_contact: info.abuse, registered: info.created, age_days: info.age_days, nameservers: info.nameservers, newly_registered: info.age_days === null ? null : info.age_days < 30 }); });
     if (!fresh) return;
-    fresh.evidence = Object.assign({}, fresh.evidence, { ips: info.ips, resolves: info.resolves, registrar: info.registrar, registered: info.created, age_days: info.age_days, nameservers: info.nameservers, newly_registered: info.age_days === null ? null : info.age_days < 30 });
-    await db.put("alerts", fresh);
     A.emit("alert-updated", { alert: fresh });
     if ($("page-alerts").classList.contains("active")) A.renderAlerts();
   }

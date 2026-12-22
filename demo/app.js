@@ -33,6 +33,7 @@
   const valueOf = (k, v) => {
     if (v === null || v === undefined || v === "") return "not known";
     if (typeof v === "boolean") return v ? "yes" : "no";
+    if (k === "registered") return fmtTime(v);
     const word = (x) => (/^technique/.test(k) ? plain(x) : String(x));
     if (Array.isArray(v)) return v.length ? v.map(word).join(", ") : "none found";
     return k === "source" || k === "ct_log" ? from(v) : typeof v === "object" ? JSON.stringify(v) : word(v);
@@ -84,6 +85,8 @@
   const dbAll = (store) => tx(store, "readonly", (s) => s.getAll());
   const dbClear = (store) => tx(store, "readwrite", (s) => s.clear());
   const dbCount = (store) => tx(store, "readonly", (s) => s.count());
+  // Reads a record, changes it and writes it back in one transaction, so that two changes at the same moment are both kept
+  const dbChange = (store, key, change) => tx(store, "readwrite", (s) => { const q = s.get(key); q.onsuccess = () => { if (q.result) { change(q.result); s.put(q.result); } }; return q; });
 
   // ------------------------------------------------------------------ //
   // Settings & engine
@@ -254,14 +257,13 @@
       const reg = (a.evidence && a.evidence.registrable_domain) || QCW.parseDomain(a.domain).registrable;
       const dup = existing.find((e) => e.alert_id !== a.alert_id && e.brand_name === a.brand_name && (e.status === "open" || e.status === "investigating") && ((e.evidence && e.evidence.registrable_domain) || QCW.parseDomain(e.domain).registrable) === reg);
       if (dup) {  // same brand + registrable domain already open: consolidate instead of duplicating
-        dup.occurrences = (dup.occurrences || 1) + 1;
-        dup.last_seen = a.detected_at;
-        dup.evidence = dup.evidence || {};
-        const hosts = new Set(dup.evidence.hosts || [dup.domain]);
-        hosts.add(a.domain);
-        dup.evidence.hosts = Array.from(hosts).slice(0, 20);
-        if ((SEV_RANK[a.severity] || 0) > (SEV_RANK[dup.severity] || 0)) dup.severity = a.severity;
-        await dbPut("alerts", dup);
+        await dbChange("alerts", dup.alert_id, (d) => {
+          d.occurrences = (d.occurrences || 1) + 1;
+          d.last_seen = a.detected_at;
+          d.evidence = d.evidence || {};
+          d.evidence.hosts = Array.from(new Set(d.evidence.hosts || [d.domain]).add(a.domain)).slice(0, 20);
+          if ((SEV_RANK[a.severity] || 0) > (SEV_RANK[d.severity] || 0)) d.severity = a.severity;
+        });
         continue;
       }
       await dbPut("alerts", a);
@@ -930,12 +932,13 @@
     }).join("");
   }
   async function alertAction(id, status, allowlist, quiet) {
-    const a = await dbGet("alerts", id);
+    let a = await dbGet("alerts", id);
     if (!a) return;
     if (allowlist && !quiet && !confirm(`Mark ${a.domain} as a false positive, and allow it with everything under it?`)) return;
-    a.status = status; a.assignee = a.assignee || S.analyst; a.updated_at = new Date().toISOString();
-    a.history = (a.history || []).concat([{ at: a.updated_at, by: S.analyst, status }]);
-    await dbPut("alerts", a);
+    a = await dbChange("alerts", id, (d) => {
+      d.status = status; d.assignee = d.assignee || S.analyst; d.updated_at = new Date().toISOString();
+      d.history = (d.history || []).concat([{ at: d.updated_at, by: S.analyst, status }]);
+    });
     if (allowlist) await addAllowlistDomain(a.domain, true);
     if (!quiet) toast(`${id} is now marked ${plain(status)}`, "ok");
     emit("alert-updated", { alert: a });
@@ -1279,7 +1282,7 @@
   });
   window.QCW_APP = {
     feed, engine: () => engine, settings: S, DEFAULTS, PAGE_HOOKS, SEV_RANK,
-    db: { all: dbAll, put: dbPut, add: dbAdd, get: dbGet, del: dbDel, clear: dbClear, count: dbCount },
+    db: { all: dbAll, put: dbPut, add: dbAdd, get: dbGet, del: dbDel, clear: dbClear, count: dbCount, change: dbChange },
     investigate, buildStixBundle, saveSetting, refreshCounts, renderAlerts, renderDashboard, renderSightings, renderHistory, renderAnalytics,
     persistBrandAlerts, addAllowlistDomain, upsertSighting, resolveQuick, fetchCrtSh, fetchRDAP, parseRDAP, fetchURLhaus, dohAll,
     esc, ago, fmtTime, scoreColor, levelOf, setText, downloadBlob, emit, compileRules, plain, many, from, evidenceRows,

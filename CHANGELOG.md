@@ -15,6 +15,8 @@ All notable changes to QACyberWatch are documented in this file. The format foll
 - The index of the feed archive listed itself as a day.
 - Arabic typed into the fields of the console lost the dots and tails of its letters.
 - The typosquat hunter counted no name as "not known" when DNS was switched off, although every row said so.
+- When a certificate held two names of one domain, the alert could lose its DNS and RDAP answers, or the second name. Both are kept now.
+- An alert carries the abuse mailbox of the registrar, which its own advice asks you to write to, and shows the day of registration in the same form as every other time.
 
 ### Security
 - **Placeholder credentials are no longer honoured.** The API used to start with the admin login `admin` / `admin`, the analyst login `analyst` / `analyst` and the token signing key `change-me-in-production`, and only logged a warning, so a deployment left on its defaults accepted a public password and tokens anyone could forge. Now an account whose password is empty or a published placeholder cannot sign in, and a missing or placeholder signing key is replaced by a random key that lasts for one process. `config.yaml` and `docker-compose.yml` ship with no credentials. Set `QCW_ADMIN_PASSWORD`, `QCW_ANALYST_PASSWORD` and `QCW_API_SECRET` to enable the logins and keep tokens across restarts.
