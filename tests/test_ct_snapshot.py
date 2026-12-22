@@ -75,6 +75,7 @@ def test_snapshot_writes_latest_and_archive(tmp_path):
     )
     day = json.loads((archive / "2026-09-24.json").read_text())
     assert len(day["matches"]) == 4  # new timestamps, same domains → kept as separate sightings
+    assert json.loads((archive / "index.json").read_text()) == ["2026-09-24"]  # not itself
 
 
 def test_snapshot_with_no_reachable_log(tmp_path):

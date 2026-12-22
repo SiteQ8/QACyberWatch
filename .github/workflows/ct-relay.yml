@@ -2,7 +2,9 @@ name: CT relay feed
 
 # Tails public Certificate Transparency logs with the project's own tailer and
 # publishes the Qatar matches to demo/feed/ so the GitHub Pages console can load
-# them from its own origin. Runs for ~25 minutes every 30 minutes.
+# them from its own origin. A run reads the logs for about 25 minutes. The schedule
+# asks for one every 30 minutes, but GitHub starts only a few of them a day, so the
+# feed can be hours old.
 
 on:
   schedule:
