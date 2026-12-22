@@ -46,15 +46,15 @@
     const { ops, distance } = alignDiff(Array.from(brand), Array.from(suspicious));
     const top = ops.map(([op, x]) => (op === "ins" ? "" : `<span class="df-${op === "sub" ? "del" : op === "del" ? "del" : "eq"}">${esc(x)}</span>`)).join("");
     const bottom = ops.map(([op, , y]) => (op === "del" ? "" : `<span class="df-${op}">${esc(y)}</span>`)).join("");
-    return `<div class="diff-row"><span>brand</span><div class="diff">${top}</div></div><div class="diff-row"><span>suspect</span><div class="diff">${bottom}</div></div>
-      <div class="diff-legend"><span><span class="df-sub" style="padding:0 4px">a</span> substituted</span><span><span class="df-ins" style="padding:0 4px">a</span> inserted</span><span><span class="df-del" style="padding:0 4px">a</span> removed</span><span style="margin-left:auto">edit distance ${distance}</span></div>`;
+    return `<div class="diff-row"><span>Brand</span><div class="diff">${top}</div></div><div class="diff-row"><span>This name</span><div class="diff">${bottom}</div></div>
+      <div class="diff-legend"><span><span class="df-sub">a</span> changed</span><span><span class="df-ins">a</span> added</span><span><span class="df-del">a</span> left out</span><span>${distance} ${distance === 1 ? "letter" : "letters"} apart</span></div>`;
   }
   function renderChars(label) {
     const conf = (QCW.data && QCW.data.confusables) || {};
     return `<div class="char-grid">${Array.from(label).map((ch) => {
       const cp = ch.codePointAt(0), script = QCW.scriptOf(ch), skel = conf[ch];
       const cls = skel && skel !== ch ? "warn" : script === "arabic" ? "arab" : "";
-      return `<div class="char-cell ${cls}" title="${esc(ch)} U+${cp.toString(16).toUpperCase().padStart(4, "0")} · ${esc(script)}${skel && skel !== ch ? " · looks like " + esc(skel) : ""}"><div class="ch">${esc(ch)}</div><div class="cp">U+${cp.toString(16).toUpperCase().padStart(4, "0")}</div><div class="sc">${esc(script)}${skel && skel !== ch ? " → " + esc(skel) : ""}</div></div>`;
+      return `<div class="char-cell ${cls}"><div class="ch">${esc(ch)}</div><div class="cp">U+${cp.toString(16).toUpperCase().padStart(4, "0")}</div><div class="sc">${esc(script.toLowerCase())}${skel && skel !== ch ? ", like " + esc(skel) : ""}</div></div>`;
     }).join("")}</div>`;
   }
   function brandLabelFor(result) {
@@ -73,9 +73,9 @@
     const uni = parsed.unicode_label || parsed.label;
     const brand = brandLabelFor(result);
     let html = "";
-    if (brand && uni && brand !== uni) html += `<div class="drawer-sec"><h4>Look-alike diff vs protected label</h4>${renderDiff(uni, brand)}</div>`;
+    if (brand && uni && brand !== uni) html += `<div class="drawer-sec"><h4>Letter by letter, against the protected name</h4>${renderDiff(uni, brand)}</div>`;
     const scripts = Array.from(QCW.scriptsIn(uni || "") || []);
-    if (parsed.is_idn || scripts.length > 1 || /[^\x00-\x7f]/.test(uni || "")) html += `<div class="drawer-sec"><h4>Character inspector · ${esc(scripts.join(" + ") || "latin")}</h4>${renderChars(uni)}</div>`;
+    if (parsed.is_idn || scripts.length > 1 || /[^\x00-\x7f]/.test(uni || "")) html += `<div class="drawer-sec"><h4>The letters it is written with</h4>${renderChars(uni)}</div>`;
     if (html) {
       const card = document.createElement("div");
       card.className = "card";
@@ -88,9 +88,9 @@
   // Command palette
   // ------------------------------------------------------------------ //
   const PAGES = [
-    ["dashboard", "Dashboard"], ["certstream", "CertStream Live"], ["scanner", "Domain Scanner"], ["bulk", "Bulk Scanner"], ["squatgen", "Typosquat Hunter"],
-    ["threatintel", "Domain Intel"], ["ctlog", "CT Log Explorer"], ["dnslookup", "DNS Lookup"], ["rdap", "RDAP / WHOIS"], ["history", "Scan History"],
-    ["brands", "Brand Monitor"], ["alerts", "Alerts"], ["sightings", "Sightings"], ["analytics", "Analytics"], ["notifications", "Notifications"], ["settings", "Settings"],
+    ["dashboard", "Dashboard"], ["certstream", "Live feed"], ["scanner", "Domain scanner"], ["bulk", "Bulk scanner"], ["squatgen", "Typosquat hunter"],
+    ["threatintel", "Domain intel"], ["ctlog", "CT log explorer"], ["dnslookup", "DNS lookup"], ["rdap", "RDAP and WHOIS"], ["history", "Scan history"],
+    ["brands", "Brand monitor"], ["alerts", "Alerts"], ["sightings", "Sightings"], ["analytics", "Analytics"], ["notifications", "Notifications"], ["settings", "Settings"],
   ];
   let PAL = { items: [], index: 0, cache: null };
   function openPalette() {
@@ -118,10 +118,10 @@
       const norm = QCW.normalizeDomain(target) || target;
       const verb = cmdMatch ? cmdMatch[1].toLowerCase() : "";
       const cmds = [
-        ["scan", "Scan", "Full engine analysis + live enrichment", () => quickScan(norm), "scanner"],
-        ["hunt", "Hunt look-alikes of", "Generate permutations and resolve them", () => quickSquat(QCW.parseDomain(norm).registrable || norm), "squatgen"],
-        ["intel", "Investigate", "DNS · crt.sh · RDAP · URLhaus", () => quickIntel(norm), "threatintel"],
-        ["allow", "Allowlist", "Suppress alerts for this domain and its subdomains", () => addAllowlistDomain(norm), "settings"],
+        ["scan", "Scan", "The whole engine, then DNS, crt.sh and RDAP", () => quickScan(norm), "scanner"],
+        ["hunt", "Hunt look-alikes of", "Build the likely imitations and look them up", () => quickSquat(QCW.parseDomain(norm).registrable || norm), "squatgen"],
+        ["intel", "Investigate", "DNS, crt.sh, RDAP and URLhaus", () => quickIntel(norm), "threatintel"],
+        ["allow", "Allowlist", "No more alerts for it or anything under it", () => addAllowlistDomain(norm), "settings"],
       ];
       for (const [key, label, sub, run, icon] of cmds) {
         if (verb && !key.startsWith(verb.slice(0, 4)) && !(verb === "investigate" && key === "intel") && !(verb === "allowlist" && key === "allow")) continue;
@@ -130,20 +130,20 @@
     }
     const brands = engine().brands.filter((b) => !ql || b.name.toLowerCase().includes(ql) || (b.short_name || "").toLowerCase().includes(ql) || b.domains.some((d) => d.includes(ql))).slice(0, ql ? 6 : 0);
     brands.forEach((b) => items.push({ group: "Brands", title: b.name, sub: b.domains[0], icon: "brands", run: () => quickSquat(b.domains[0]) }));
-    PAGES.filter(([, t]) => !ql || t.toLowerCase().includes(ql)).slice(0, ql ? 6 : 16).forEach(([id, t]) => items.push({ group: "Pages", title: t, sub: "go to", icon: id, run: () => showPage(id) }));
+    PAGES.filter(([, t]) => !ql || t.toLowerCase().includes(ql)).slice(0, ql ? 6 : 16).forEach(([id, t]) => items.push({ group: "Pages", title: t, sub: "", icon: id, run: () => showPage(id) }));
     if (ql.length >= 2 || !ql) {
       const data = await paletteData();
       data.alerts.filter((a) => !ql || a.domain.includes(ql) || (a.brand_name || "").toLowerCase().includes(ql)).slice(0, 5)
-        .forEach((a) => items.push({ group: "Open alerts", title: a.domain, sub: `${a.severity} · ${a.brand_short || a.brand_name}`, icon: "alerts", run: () => openAlert(a.alert_id) }));
+        .forEach((a) => items.push({ group: "Open alerts", title: a.domain, sub: `${a.severity}, ${a.brand_short || a.brand_name}`, icon: "alerts", run: () => openAlert(a.alert_id) }));
       data.scans.filter((s) => !ql || s.domain.includes(ql)).slice(0, 5)
-        .forEach((s) => items.push({ group: "Recent scans", title: s.domain, sub: `${Math.round(s.score)} · ${ago(s.ts)}`, icon: "history", run: () => quickScan(s.domain) }));
+        .forEach((s) => items.push({ group: "Recent scans", title: s.domain, sub: `scored ${Math.round(s.score)}, ${ago(s.ts)}`, icon: "history", run: () => quickScan(s.domain) }));
     }
     const actions = [
-      ["Toggle light / dark theme", "theme", () => toggleTheme()],
-      ["Replay sample feed", "certstream", () => { showPage("certstream"); replayFeed(); }],
+      ["Light or dark theme", "theme", () => toggleTheme()],
+      ["Replay the sample feed", "certstream", () => { showPage("certstream"); replayFeed(); }],
       ["Export alerts as STIX 2.1", "alerts", () => exportAlertsSTIX()],
-      ["Weekly HTML report", "analytics", () => exportSummaryReport()],
-      ["Backup workspace (JSON)", "settings", () => exportAllData()],
+      ["Weekly report in HTML", "analytics", () => exportSummaryReport()],
+      ["Back up to a file", "settings", () => exportAllData()],
       ["Keyboard shortcuts", "help", () => openHelp()],
     ];
     actions.filter(([t]) => ql && t.toLowerCase().includes(ql)).forEach(([t, icon, run]) => items.push({ group: "Actions", title: t, sub: "", icon, run }));
@@ -152,7 +152,7 @@
   }
   function renderPalette() {
     const list = $("paletteList");
-    if (!PAL.items.length) { list.innerHTML = '<div class="empty-state" style="padding:26px"><div class="title">No matches</div><div class="sub">Type a domain to scan it, or a brand, page or action</div></div>'; return; }
+    if (!PAL.items.length) { list.innerHTML = '<div class="empty-state" style="padding:26px"><div class="title">Nothing matches</div><div class="sub">Type a name to scan it, or a brand, a page or an action</div></div>'; return; }
     let lastGroup = null, html = "";
     PAL.items.forEach((it, i) => {
       if (it.group !== lastGroup) { html += `<div class="palette-group">${esc(it.group)}</div>`; lastGroup = it.group; }
@@ -237,40 +237,40 @@
     const badge = (s) => (s === "open" ? "high" : s === "investigating" ? "info" : s === "false_positive" ? "clean" : "low");
     const ev = Object.assign({}, a.evidence || {});
     const evRows = Object.entries(ev).filter(([k]) => !["suspicious_domain", "brand"].includes(k)).map(([k, v]) => `<dt>${esc(k.replace(/_/g, " "))}</dt><dd class="wrap">${esc(Array.isArray(v) ? v.join(", ") : typeof v === "object" ? JSON.stringify(v) : v)}</dd>`).join("");
-    setText("drawerKicker", `${a.severity} · ${(a.alert_type || "").replace(/_/g, " ")} · ${a.alert_id}`);
+    setText("drawerKicker", `Alert ${a.alert_id}, ${(a.alert_type || "").replace(/_/g, " ")}`);
     setText("drawerTitle", a.domain);
     $("drawerBody").innerHTML = `
       <div class="drawer-sec" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <span class="badge ${esc(a.severity)}">${esc(a.severity)}</span><span class="badge ${badge(a.status)}">${esc(a.status.replace("_", " "))}</span>
-        <span class="badge info">${esc(a.source || "browser")}</span><span class="card-sub">detected ${esc(fmtTime(a.detected_at))} (${ago(a.detected_at)})</span>
+        <span class="card-sub">found ${esc(fmtTime(a.detected_at))} (${ago(a.detected_at)}), source: ${esc(a.source || "browser")}</span>
       </div>
-      <div class="drawer-sec"><h4>Target</h4><div style="font-size:.85rem"><strong>${esc(a.brand_name)}</strong>${protectedDomain ? ` · protects <code>${esc(protectedDomain)}</code>` : ""}</div><div style="font-size:.78rem;color:var(--text-dim);margin-top:4px">${esc(a.description)}</div></div>
-      ${brandLabel && uni && brandLabel !== uni ? `<div class="drawer-sec"><h4>Look-alike diff</h4>${renderDiff(uni, brandLabel)}</div>` : ""}
-      ${parsed.is_idn || /[^\x00-\x7f]/.test(uni || "") ? `<div class="drawer-sec"><h4>Character inspector</h4>${renderChars(uni)}</div>` : ""}
-      <div class="drawer-sec"><h4>Triage</h4>
+      <div class="drawer-sec"><h4>${esc(a.brand_name)}</h4><p class="hint">${esc(a.description)}${protectedDomain ? `. The official domain is <code>${esc(protectedDomain)}</code>` : ""}</p></div>
+      ${brandLabel && uni && brandLabel !== uni ? `<div class="drawer-sec"><h4>Letter by letter</h4>${renderDiff(uni, brandLabel)}</div>` : ""}
+      ${parsed.is_idn || /[^\x00-\x7f]/.test(uni || "") ? `<div class="drawer-sec"><h4>The letters it is written with</h4>${renderChars(uni)}</div>` : ""}
+      <div class="drawer-sec"><h4>Your decision</h4>
         <div class="drawer-actions">
           ${a.status !== "investigating" && a.status !== "resolved" ? `<button class="act-btn" onclick="drawerAction('investigating')">Investigate</button>` : ""}
           ${a.status !== "resolved" ? `<button class="act-btn" onclick="drawerAction('resolved')">Resolve</button>` : ""}
-          ${a.status !== "false_positive" ? `<button class="act-btn danger" onclick="drawerAction('false_positive',true)">False positive + allowlist</button>` : ""}
+          ${a.status !== "false_positive" ? `<button class="act-btn danger" onclick="drawerAction('false_positive',true)">False alarm, and allow it</button>` : ""}
           ${a.status !== "open" ? `<button class="act-btn" onclick="drawerAction('open')">Reopen</button>` : ""}
         </div>
-        <div style="display:flex;gap:8px;margin-top:10px;align-items:center;font-size:.75rem;color:var(--text-dim)">Assignee <input class="api-select" id="drawerAssignee" value="${esc(a.assignee || "")}" placeholder="${esc(S.analyst || "analyst")}" style="flex:1" onchange="saveAlertField('assignee',this.value)"></div>
-        <textarea class="note-box" id="drawerNotes" placeholder="Analyst notes — saved locally with the alert" onchange="saveAlertField('notes',this.value)" style="margin-top:8px">${esc(a.notes || "")}</textarea>
+        <label class="tools hint" style="margin-top:12px">Handled by <input class="api-select" id="drawerAssignee" value="${esc(a.assignee || "")}" placeholder="${esc(S.analyst || "analyst")}" style="flex:1" onchange="saveAlertField('assignee',this.value)"></label>
+        <textarea class="note-box" id="drawerNotes" aria-label="Notes" placeholder="Your notes, kept with the alert in this browser" onchange="saveAlertField('notes',this.value)">${esc(a.notes || "")}</textarea>
       </div>
-      <div class="drawer-sec"><h4>Investigate</h4><div class="drawer-actions">
-        <button class="act-btn" onclick="closeDrawer();quickScan('${esc(a.domain)}')">🔍 Scan</button>
-        <button class="act-btn" onclick="closeDrawer();quickIntel('${esc(a.domain)}')">🧠 Intel</button>
-        <button class="act-btn" onclick="closeDrawer();quickSquat('${esc(protectedDomain || reg)}')">🧬 Hunt look-alikes</button>
-        <button class="act-btn" onclick="copyIOC()">⧉ Copy IOC JSON</button>
-        <button class="act-btn" onclick="alertStix()">↧ STIX 2.1</button>
-        <button class="act-btn" onclick="alertReport()">📄 Report (HTML)</button>
-        <button class="act-btn" onclick="window.print()">🖨 Print</button>
+      <div class="drawer-sec"><h4>Look further</h4><div class="drawer-actions">
+        <button class="act-btn" onclick="closeDrawer();quickScan('${esc(a.domain)}')">Scan</button>
+        <button class="act-btn" onclick="closeDrawer();quickIntel('${esc(a.domain)}')">Domain intel</button>
+        <button class="act-btn" onclick="closeDrawer();quickSquat('${esc(protectedDomain || reg)}')">Hunt look-alikes</button>
+        <button class="act-btn" onclick="copyIOC()">Copy as JSON</button>
+        <button class="act-btn" onclick="alertStix()">Export STIX 2.1</button>
+        <button class="act-btn" onclick="alertReport()">Report in HTML</button>
+        <button class="act-btn" onclick="window.print()">Print</button>
       </div></div>
-      <div class="drawer-sec"><h4>Evidence</h4><dl class="kv-grid" style="grid-template-columns:140px 1fr">${evRows || "<dd>—</dd>"}</dl></div>
-      ${related.scans.length ? `<div class="drawer-sec"><h4>Related scans</h4>${related.scans.map((s) => `<div style="display:flex;gap:8px;align-items:center;font-size:.75rem;padding:4px 0;border-bottom:1px dashed var(--border)"><span style="font-family:var(--font-mono);flex:1">${esc(s.domain)}</span><span style="font-family:var(--font-mono);font-weight:700;color:${scoreColor(s.score)}">${Math.round(s.score)}</span><span class="badge ${esc(s.level)}">${esc(s.level)}</span><span style="color:var(--text-muted)">${ago(s.ts)}</span></div>`).join("")}</div>` : ""}
-      ${related.certs.length ? `<div class="drawer-sec"><h4>Certificates seen in the feed</h4>${related.certs.map((c) => `<div class="cert-card"><div class="cert-cn">${esc(c.domain)}</div><div class="cert-meta">${esc(fmtTime(c.ts))} · score ${Math.round(c.score)} · keywords ${esc((c.keywords || []).join(", "))}</div><div class="cert-issuer">${esc(c.issuer || "unknown issuer")}${c.synthetic ? " · replay sample" : ""}</div></div>`).join("")}</div>` : ""}
-      ${related.sightings.length ? `<div class="drawer-sec"><h4>Sightings</h4>${related.sightings.map((s) => `<div style="font-size:.75rem;padding:4px 0"><span style="font-family:var(--font-mono)">${esc(s.domain)}</span> · ${esc(s.status)} · ${esc((s.ips || []).join(", ") || "no IP")} · seen ${s.seen_count}×</div>`).join("")}</div>` : ""}
-      <div class="drawer-sec"><h4>Timeline</h4><ul class="timeline"><li><b>detected</b> via ${esc(a.source || "browser")} · ${esc(fmtTime(a.detected_at))}</li>${(a.history || []).map((h) => `<li><b>${esc(h.status.replace("_", " "))}</b> by ${esc(h.by || "analyst")} · ${esc(fmtTime(h.at))}</li>`).join("")}</ul></div>`;
+      <div class="drawer-sec"><h4>Evidence</h4><dl class="kv-grid">${evRows}</dl></div>
+      ${related.scans.length ? `<div class="drawer-sec"><h4>Scans of the same domain</h4>${related.scans.map((s) => `<div class="rel"><span class="host" style="flex:1">${esc(s.domain)}</span><b style="color:${scoreColor(s.score)}">${Math.round(s.score)}</b><span class="card-sub">${ago(s.ts)}</span></div>`).join("")}</div>` : ""}
+      ${related.certs.length ? `<div class="drawer-sec"><h4>Certificates seen in the feed</h4>${related.certs.map((c) => `<div class="cert-card"><div class="cert-cn">${esc(c.domain)}</div><div class="cert-meta">${esc(fmtTime(c.ts))}, scored ${Math.round(c.score)}, for ${esc((c.keywords || []).join(", "))}</div><div class="cert-issuer">${esc(c.issuer || "issuer not given")}${c.synthetic ? ", a made up entry of the sample" : ""}</div></div>`).join("")}</div>` : ""}
+      ${related.sightings.length ? `<div class="drawer-sec"><h4>Sightings</h4>${related.sightings.map((s) => `<div class="rel"><span class="host" style="flex:1">${esc(s.domain)}</span><span class="card-sub">${esc(s.status.replace(/_/g, " "))}, seen ${s.seen_count} ${s.seen_count === 1 ? "time" : "times"}</span></div>`).join("")}</div>` : ""}
+      <div class="drawer-sec"><h4>History</h4><ul class="timeline"><li><b>found</b> ${esc(fmtTime(a.detected_at))}</li>${(a.history || []).map((h) => `<li><b>${esc(h.status.replace("_", " "))}</b> by ${esc(h.by || "analyst")}, ${esc(fmtTime(h.at))}</li>`).join("")}</ul></div>`;
     paintIcons($("drawer"));
     $("drawer").classList.add("open"); $("drawerBackdrop").classList.add("show");
     if (!applyingHash) history.replaceState(null, "", "#alert=" + encodeURIComponent(id));
@@ -291,13 +291,13 @@
     if (!a) return;
     a[field] = value.trim(); a.updated_at = new Date().toISOString();
     await db.put("alerts", a);
-    toast(field === "notes" ? "Notes saved" : "Assignee saved", "ok");
+    toast(field === "notes" ? "Notes saved" : "Name saved", "ok");
     A.renderAlerts();
   }
   async function copyIOC() {
     const a = await db.get("alerts", DRAWER_ID);
     const ioc = { type: "domain-name", value: a.domain, registrable: QCW.parseDomain(a.domain).registrable, severity: a.severity, brand: a.brand_name, alert_type: a.alert_type, detected_at: a.detected_at, source: a.source, evidence: a.evidence, tool: "QACyberWatch " + QCW.version };
-    try { await navigator.clipboard.writeText(JSON.stringify(ioc, null, 2)); toast("IOC copied to clipboard", "ok"); } catch (e) { downloadJSON(ioc, `ioc_${a.domain}.json`); }
+    try { await navigator.clipboard.writeText(JSON.stringify(ioc, null, 2)); toast("Copied", "ok"); } catch (e) { downloadJSON(ioc, `ioc_${a.domain}.json`); }
   }
   const toStixRecord = (a) => ({ domain: a.domain, risk_score: a.risk_score || 50, risk_level: a.severity, categories: [a.alert_type], first_seen: a.detected_at, last_seen: a.updated_at || a.detected_at, source: a.source || "browser", brand: a.brand_name, alert_type: a.alert_type, description: a.description });
   async function alertStix() { const a = await db.get("alerts", DRAWER_ID); downloadJSON(await A.buildStixBundle([toStixRecord(a)]), `stix_${a.alert_id}.json`); }
@@ -317,9 +317,9 @@
   async function bulkAlerts(status, allowlist) {
     const ids = selectedAlerts();
     if (!ids.length) return;
-    if (!confirm(`${status.replace("_", " ")}${allowlist ? " + allowlist" : ""} ${ids.length} alert(s)?`)) return;
+    if (!confirm(`Mark ${ids.length} ${ids.length === 1 ? "alert" : "alerts"} as ${status.replace("_", " ")}${allowlist ? " and allow the names" : ""}?`)) return;
     for (const id of ids) await alertAction(id, status, allowlist, true);
-    toast(`${ids.length} alert(s) → ${status.replace("_", " ")}`, "ok");
+    toast(`${ids.length} ${ids.length === 1 ? "alert" : "alerts"} marked ${status.replace("_", " ")}`, "ok");
     A.renderAlerts(); A.refreshCounts();
   }
   async function bulkAlertsExport() {
@@ -332,15 +332,15 @@
   // ------------------------------------------------------------------ //
   // Reports (self-contained HTML)
   // ------------------------------------------------------------------ //
-  const REPORT_CSS = "body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:900px;margin:32px auto;padding:0 20px;color:#111;line-height:1.5}h1{font-size:1.5rem;margin-bottom:0}h2{font-size:1.05rem;border-bottom:2px solid #eee;padding-bottom:4px;margin-top:28px}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f4f6fa}code{background:#f2f4f8;padding:1px 4px;border-radius:3px}.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.72rem;font-weight:700;text-transform:uppercase;background:#eee}.critical{background:#ffe1e6;color:#b3122f}.high{background:#ffedd5;color:#9a3d00}.medium{background:#fff6cc;color:#7a5a00}.low{background:#e0f7ea;color:#0b6b3a}.muted{color:#666;font-size:.8rem}pre{background:#f7f8fb;padding:10px;border-radius:6px;overflow:auto;font-size:.75rem}";
+  const REPORT_CSS = "body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:900px;margin:32px auto;padding:0 20px;color:#111;line-height:1.5}h1{font-size:1.5rem;margin-bottom:0}h2{font-size:1.05rem;border-bottom:2px solid #eee;padding-bottom:4px;margin-top:28px}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f4f6fa}code{background:#f2f4f8;padding:1px 4px;border-radius:3px}.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:.8rem;font-weight:600;background:#eee}.critical{background:#ffe1e6;color:#b3122f}.high{background:#ffedd5;color:#9a3d00}.medium{background:#fff6cc;color:#7a5a00}.low{background:#e0f7ea;color:#0b6b3a}.muted{color:#666;font-size:.8rem}pre{background:#f7f8fb;padding:10px;border-radius:6px;overflow:auto;font-size:.75rem}";
   const reportHead = (title) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${REPORT_CSS}</style></head><body>`;
   const DISCLAIMER = "Findings are automated heuristics from public data (Certificate Transparency, DNS, RDAP) and are candidates for review, not accusations. Verify independently before blocking, reporting or attributing. Provided as is, without warranty; see DISCLAIMER.md in the project repository.";
-  const reportFoot = () => `<p class="muted" style="margin-top:40px">Generated ${esc(new Date().toISOString())} by QACyberWatch v${esc(QCW.version)} (browser engine) · analyst ${esc(S.analyst || "—")} · TLP:AMBER</p><p class="muted" style="border-top:1px solid #eee;padding-top:10px">${esc(DISCLAIMER)}</p></body></html>`;
+  const reportFoot = () => `<p class="muted" style="margin-top:40px">QACyberWatch ${esc(QCW.version)}, ${esc(fmtTime(new Date().toISOString()))} UTC${S.analyst ? `, for ${esc(S.analyst)}` : ""}. TLP:AMBER</p><p class="muted" style="border-top:1px solid #eee;padding-top:10px">${esc(DISCLAIMER)}</p></body></html>`;
   function alertReportHTML(a) {
     const parsed = QCW.parseDomain(a.domain);
     const ev = a.evidence || {};
-    return reportHead(`Alert ${a.alert_id} — ${a.domain}`) + `<h1>${esc(a.domain)}</h1><p class="muted">Alert ${esc(a.alert_id)} · <span class="tag ${esc(a.severity)}">${esc(a.severity)}</span> · ${esc((a.alert_type || "").replace(/_/g, " "))} · status ${esc(a.status)}</p>
-      <h2>Summary</h2><p>${esc(a.description)}</p><table><tr><th>Targeted brand</th><td>${esc(a.brand_name)}</td></tr><tr><th>Protected domains</th><td>${esc((ev.protected_domains || []).join(", "))}</td></tr><tr><th>Suspicious domain</th><td><code>${esc(a.domain)}</code>${parsed.is_idn ? ` (${esc(parsed.unicode_hostname)})` : ""}</td></tr><tr><th>Registrable domain</th><td>${esc(parsed.registrable)}</td></tr><tr><th>Detected</th><td>${esc(fmtTime(a.detected_at))} via ${esc(a.source || "browser")}</td></tr><tr><th>Assignee</th><td>${esc(a.assignee || "—")}</td></tr></table>
+    return reportHead(`Alert ${a.alert_id}, ${a.domain}`) + `<h1>${esc(a.domain)}</h1><p class="muted"><span class="tag ${esc(a.severity)}">${esc(a.severity)}</span> Alert ${esc(a.alert_id)}, ${esc((a.alert_type || "").replace(/_/g, " "))}, ${esc(a.status.replace("_", " "))}</p>
+      <h2>Summary</h2><p>${esc(a.description)}</p><table><tr><th>Targeted brand</th><td>${esc(a.brand_name)}</td></tr><tr><th>Protected domains</th><td>${esc((ev.protected_domains || []).join(", "))}</td></tr><tr><th>Suspicious domain</th><td><code>${esc(a.domain)}</code>${parsed.is_idn ? ` (${esc(parsed.unicode_hostname)})` : ""}</td></tr><tr><th>Registrable domain</th><td>${esc(parsed.registrable)}</td></tr><tr><th>Detected</th><td>${esc(fmtTime(a.detected_at))} via ${esc(a.source || "browser")}</td></tr><tr><th>Assignee</th><td>${esc(a.assignee || "nobody yet")}</td></tr></table>
       ${a.notes ? `<h2>Analyst notes</h2><p>${esc(a.notes).replace(/\n/g, "<br>")}</p>` : ""}
       <h2>Evidence</h2><table>${Object.entries(ev).map(([k, v]) => `<tr><th>${esc(k.replace(/_/g, " "))}</th><td>${esc(Array.isArray(v) ? v.join(", ") : typeof v === "object" ? JSON.stringify(v) : v)}</td></tr>`).join("")}</table>
       <h2>Timeline</h2><table><tr><th>When</th><th>Event</th><th>By</th></tr><tr><td>${esc(fmtTime(a.detected_at))}</td><td>detected</td><td>${esc(a.source || "")}</td></tr>${(a.history || []).map((h) => `<tr><td>${esc(fmtTime(h.at))}</td><td>${esc(h.status.replace("_", " "))}</td><td>${esc(h.by || "")}</td></tr>`).join("")}</table>
@@ -353,7 +353,7 @@
     const byBrand = {}; ra.forEach((a) => { byBrand[a.brand_name] = (byBrand[a.brand_name] || 0) + 1; });
     const bySev = {}; ra.forEach((a) => { bySev[a.severity] = (bySev[a.severity] || 0) + 1; });
     const top = [...rs.map((s) => ({ d: s.domain, score: s.score, src: "scan" })), ...rc.map((c) => ({ d: c.domain, score: c.score, src: "certstream" }))].sort((a, b) => b.score - a.score).slice(0, 15);
-    const html = reportHead("QACyberWatch weekly summary") + `<h1>Weekly threat summary</h1><p class="muted">${esc(new Date(since).toISOString().slice(0, 10))} → ${esc(new Date().toISOString().slice(0, 10))} · computed locally from ${scans.length} scans, ${alerts.length} alerts, ${certs.length} feed matches</p>
+    const html = reportHead("QACyberWatch weekly summary") + `<h1>Weekly threat summary</h1><p class="muted">${esc(new Date(since).toISOString().slice(0, 10))} to ${esc(new Date().toISOString().slice(0, 10))}, from the ${scans.length} scans, ${alerts.length} alerts and ${certs.length} feed matches kept in the browser</p>
       <h2>Key figures</h2><table><tr><th>Scans</th><td>${rs.length}</td><th>Alerts raised</th><td>${ra.length}</td></tr><tr><th>Feed matches</th><td>${rc.length}</td><th>Live typosquat sightings</th><td>${sightings.length}</td></tr><tr><th>Open alerts</th><td>${alerts.filter((a) => a.status === "open" || a.status === "investigating").length}</td><th>False positives</th><td>${alerts.filter((a) => a.status === "false_positive").length}</td></tr></table>
       <h2>Alerts by severity</h2><table><tr>${["critical", "high", "medium", "low"].map((s) => `<th>${s}</th>`).join("")}</tr><tr>${["critical", "high", "medium", "low"].map((s) => `<td>${bySev[s] || 0}</td>`).join("")}</tr></table>
       <h2>Most targeted brands</h2><table><tr><th>Brand</th><th>Alerts</th></tr>${Object.entries(byBrand).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("") || "<tr><td colspan=2>none</td></tr>"}</table>
@@ -379,12 +379,12 @@
     sparkline("spark-statCerts", hourBuckets(certs, "ts"), "var(--cyan)");
     sparkline("spark-statPhishing", hourBuckets([...scans.filter((s) => s.score >= 50), ...certs.filter((c) => c.score >= 50)].map((r) => ({ t: r.ts })), "t"), "var(--red)");
     sparkline("spark-statAlerts", hourBuckets(alerts, "detected_at"), "var(--orange)");
-    sparkline("spark-statDomains", hourBuckets(scans, "ts"), "var(--purple)");
+    sparkline("spark-statDomains", hourBuckets(scans, "ts"), "var(--cyan)");
   }
   const RATES = new Array(60).fill(0);
   let lastTotal = 0;
-  setInterval(() => { const t = A.feed.stats.total; RATES.push(Math.max(0, t - lastTotal)); lastTotal = t; RATES.shift(); if ($("page-certstream") && $("page-certstream").classList.contains("active")) sparkline("spark-rate", RATES, "var(--green)"); }, 1000);
-  on("page", ({ id }) => { if (id === "dashboard") drawDashboardSparks(); if (id === "certstream") sparkline("spark-rate", RATES, "var(--green)"); });
+  setInterval(() => { const t = A.feed.stats.total; RATES.push(Math.max(0, t - lastTotal)); lastTotal = t; RATES.shift(); if ($("page-certstream") && $("page-certstream").classList.contains("active")) sparkline("spark-rate", RATES, "var(--cyan)"); }, 1000);
+  on("page", ({ id }) => { if (id === "dashboard") drawDashboardSparks(); if (id === "certstream") sparkline("spark-rate", RATES, "var(--cyan)"); });
   on("enter", () => { drawDashboardSparks(); fillBrandFilter(); });
   on("alerts", () => { PAL.cache = null; if ($("page-dashboard").classList.contains("active")) drawDashboardSparks(); });
 
@@ -410,8 +410,6 @@
   function setSound(onOff) { A.saveSetting("soundAlerts", !!onOff); if (onOff) beep(); }
   on("alerts", ({ alerts, source }) => {
     if (S.soundAlerts && source !== "scan" && alerts.some((a) => a.severity === "critical")) beep();
-    const first = document.querySelector("#liveFeed .feed-row");
-    if (first && alerts.some((a) => a.severity === "critical")) first.classList.add("new-critical");
   });
 
   // ------------------------------------------------------------------ //
@@ -475,11 +473,11 @@
     text.split(/\r?\n/).forEach((line) => {
       line.split(/[,\t;]/).forEach((cell) => { const d = QCW.normalizeDomain(cell.trim().replace(/^"|"$/g, "")); if (d && d.includes(".") && !domains.includes(d)) domains.push(d); });
     });
-    if (!domains.length) { toast("No domains found in " + file.name, "crit"); return; }
+    if (!domains.length) { toast("No names found in " + file.name, "crit"); return; }
     const ta = $("bulkInput");
     ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + domains.join("\n");
     updateBulkCount();
-    toast(`${domains.length} domain(s) imported from ${file.name}`, "ok");
+    toast(`${domains.length} ${domains.length === 1 ? "name" : "names"} imported from ${file.name}`, "ok");
   }
 
   // ------------------------------------------------------------------ //
@@ -490,7 +488,7 @@
     const counts = {};
     for (const s of stores) counts[s] = await db.count(s);
     const el = $("storageCounts");
-    if (el) el.innerHTML = stores.map((s) => `<span>${s}: ${counts[s].toLocaleString()}</span>`).join("");
+    if (el) el.innerHTML = [["scans", "scans"], ["alerts", "alerts"], ["certs", "feed matches"], ["sightings", "sightings"], ["intel", "investigations"]].map(([s, w]) => `<span>${counts[s].toLocaleString()} ${w}</span>`).join("");
     const rd = $("retentionDays"); if (rd) rd.value = S.retentionDays || 90;
     if (navigator.storage && navigator.storage.estimate) {
       try {
@@ -510,11 +508,11 @@
       const rows = await db.all(store);
       for (const r of rows) if ((r.ts || "") < cutoff) { await db.del(store, r.id); removed++; }
     }
-    toast(`${removed} record(s) purged`, "ok");
+    toast(`${removed} ${removed === 1 ? "record" : "records"} deleted`, "ok");
     renderStorage(); A.refreshCounts();
   }
   let installPrompt = null;
-  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; const b = $("installBtn"); if (b) b.style.display = "inline-block"; });
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; const b = $("installBtn"); if (b) b.style.display = ""; });
   async function installApp() { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; const b = $("installBtn"); if (b) b.style.display = "none"; }
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => { /* static host without SW support */ }); });
@@ -525,7 +523,7 @@
   // first-run tip
   on("enter", () => {
     try {
-      if (!localStorage.getItem("qcw_tip_seen")) { localStorage.setItem("qcw_tip_seen", "1"); setTimeout(() => toast("Tip: press Ctrl+K to search or run commands, ? for shortcuts"), 1800); }
+      if (!localStorage.getItem("qcw_tip_seen")) { localStorage.setItem("qcw_tip_seen", "1"); setTimeout(() => toast("Press Ctrl+K to search, or ? for the shortcuts"), 1800); }
     } catch (e) { /* ignore */ }
     if (location.hash) applyHash();
   });

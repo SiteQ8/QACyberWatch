@@ -1,1134 +1,498 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QACyberWatch, the register of certificates issued for Qatar's names</title>
-<meta name="description" content="QACyberWatch reads the public Certificate Transparency logs as they are written and lists every certificate issued for a Qatari name, scored for impersonation of Qatar's banks, payment services, telecoms and ministries. Open source, bilingual, runs in the browser.">
+<title>QACyberWatch, look-alike domains aimed at Qatar, seen early</title>
+<meta name="description" content="QACyberWatch reads the public certificate logs, compares the new names with Qatar’s banks, telecoms and government services, and shows the ones that imitate them with the reason for every point.">
+<meta name="author" content="Ali AlEnezi">
+<meta name="theme-color" content="#4a0a1e">
 <link rel="canonical" href="https://qacyberwatch.3li.info/">
-<meta property="og:title" content="QACyberWatch, seen before the first phish">
-<meta property="og:description" content="Every certificate issued for a Qatari name, read from the public logs as it is written and scored for impersonation. Open source, bilingual, no third-party feed.">
-<meta property="og:image" content="https://qacyberwatch.3li.info/docs/screenshots/02-dashboard.png">
+<meta property="og:title" content="QACyberWatch, look-alike domains aimed at Qatar, seen early">
+<meta property="og:description" content="Reads the public certificate logs and shows the names that imitate Qatar’s banks, telecoms and government services.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://qacyberwatch.3li.info/">
-<meta name="theme-color" content="#8a1538">
 <link rel="icon" href="demo/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script>
+  // the language of the last visit, or the browser's own
+  (function () {
+    var l = ''; try { l = localStorage.getItem('qcw-lang') || ''; } catch (e) { /* storage is off */ }
+    if (l === 'ar' || (!l && /^ar\b/.test(navigator.language || ''))) { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+  })();
+</script>
 <style>
-:root{
-  --maroon:#8a1538;--maroon-deep:#6b0f2b;--maroon-ink:#4a0a1e;
-  --paper:#f2f1ee;--paper-2:#e7e5e0;--ink:#15110f;--ink-2:#4b413c;
-  --rose:#e9c6d0;--rose-2:#f7e6ea;
-  --font-en-display:"Libre Franklin",system-ui,sans-serif;--font-en-text:"Source Serif 4",Georgia,serif;
-  --font-ar-display:"Amiri","Noto Naskh Arabic",serif;--font-ar-text:"Noto Naskh Arabic","Amiri",serif;
-  --t-small:1rem;--t-claim:clamp(2rem,1.4rem + 1.6vw,2.75rem);--t-body:1.125rem;--t-lead:clamp(1.3125rem,1rem + 0.9vw,1.625rem);--t-head:clamp(2rem,1.2rem + 2.6vw,3.5rem);--t-display:clamp(2.75rem,1.6rem + 4.8vw,5.75rem);
-  --gutter:clamp(20px,3vw,48px);--frame:1320px;--serr:22px;
-  --ease-out:cubic-bezier(.22,1,.36,1);--ease-expo:cubic-bezier(.16,1,.3,1);--ease-in-out:cubic-bezier(.76,0,.24,1);--ease-soft:cubic-bezier(.33,1,.68,1);
-  --t-press:140ms;--t-hover:180ms;--t-ui:240ms;--t-reveal:800ms;--stagger-line:90ms;--stagger-item:70ms;
+.field { background: var(--maroon); color: var(--on-maroon); }
+.hero { padding-block: clamp(36px, 4.6vw, 68px) clamp(40px, 5vw, 72px); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: 40px 80px; align-items: center; }
+.hero h1 { font-size: clamp(2.125rem, 1.3rem + 2.9vw, 3.5rem); line-height: 1.16; letter-spacing: -.015em; overflow-wrap: break-word; }
+html[lang='ar'] .hero h1 { line-height: 1.4; letter-spacing: 0; }
+.lead { max-width: 34em; margin-block: 24px 32px; color: var(--rose); font-size: clamp(1.0625rem, 1rem + .3vw, 1.1875rem); line-height: 1.7; }
+html[lang='ar'] .lead { line-height: 1.95; }
+
+/* the sheet of the logo: paper with the serrated side of the flag */
+.sheet { position: relative; margin-inline-end: 14px; padding: clamp(20px, 2.4vw, 32px); background: var(--raised); color: var(--ink); }
+.sheet::after { content: ''; position: absolute; inset-block: 0; inset-inline-end: -14px; width: 15px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 30' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1L15 15L1 30H0Z' fill='%23fff'/%3E%3C/svg%3E") left top / 15px 30px no-repeat round; }
+[dir='rtl'] .sheet::after { transform: scaleX(-1); }
+.sheet h2 { font-size: 1.25rem; }
+.sheet :focus-visible { outline-color: var(--maroon); }
+.bar { display: flex; margin-top: 16px; border: 2px solid var(--ink); }
+.bar:focus-within { outline: 3px solid var(--maroon); outline-offset: 2px; }
+.bar input { flex: 1; min-width: 0; min-height: 52px; padding: 8px 16px; border: 0; border-radius: 0; background: none; color: var(--ink); font: 400 1.125rem/1.4 var(--mono); direction: ltr; text-align: left; }
+.bar input:focus { outline: 0; }
+.sheet .bar button { padding: 8px 22px; border: 0; background: var(--maroon); color: var(--on-maroon); font: 600 1rem/1.3 var(--sans); cursor: pointer; }
+.try { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 8px; }
+.try button { min-height: 40px; padding: 0; border: 0; background: none; color: var(--soft); font: 400 .9375rem/1.3 var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; cursor: pointer; }
+.found { margin-top: 12px; }
+.found .name { font-size: 1.25rem; line-height: 1.5; }
+.found .name mark { background: none; color: var(--maroon); font-weight: 700; }
+.score { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.score b { font-weight: 600; }
+.score .n { font-size: 1.75rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.lv-critical b, .lv-high b { color: var(--red); } .lv-medium b { color: var(--amber); } .lv-low b, .lv-clean b { color: var(--green); }
+.why { margin-top: 12px; border-top: 1px solid var(--line); }
+.why li { display: flex; justify-content: space-between; gap: 16px; padding-block: 7px; border-bottom: 1px solid var(--line); font-size: .9375rem; line-height: 1.6; }
+.why li > :last-child { flex: none; color: var(--soft); direction: ltr; font-variant-numeric: tabular-nums; }
+.sheet .small { margin-top: 16px; color: var(--soft); font-size: .875rem; }
+
+.band { padding-block: clamp(56px, 6vw, 88px); }
+.band.white { background: var(--raised); }
+.band h2 + p { margin-top: 12px; color: var(--soft); max-width: 62ch; }
+.band p + p { margin-top: 12px; color: var(--soft); max-width: 62ch; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 32px 72px; align-items: start; }
+
+/* the register */
+.days { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; align-items: end; height: 150px; border-bottom: 2px solid var(--ink); }
+.days i { display: block; min-height: 2px; background: var(--maroon); }
+.ends-of { display: flex; justify-content: space-between; margin-top: 8px; color: var(--soft); font-size: .875rem; }
+figcaption { margin-bottom: 20px; font-weight: 600; }
+.log { width: 100%; margin-top: 40px; border-collapse: collapse; font-size: .9375rem; line-height: 1.55; }
+.log caption { margin-bottom: 12px; font-weight: 600; font-size: 1.0625rem; text-align: start; }
+.log th { padding: 8px 16px 8px 0; border-bottom: 2px solid var(--ink); font-weight: 400; color: var(--soft); text-align: start; white-space: nowrap; }
+.log td { padding: 11px 16px 11px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+[dir='rtl'] .log th, [dir='rtl'] .log td { padding-inline: 0 16px; }
+.log td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.log .host { font-size: .9375rem; }
+.log .q { color: var(--soft); overflow-wrap: anywhere; }
+.log td:last-child, .log th:last-child { padding-inline-end: 0; text-align: end; white-space: nowrap; }
+.log b { font-weight: 600; }
+
+/* what gives a name away */
+.signs { margin-top: 32px; border-top: 2px solid var(--ink); }
+.signs li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) 5.5rem; gap: 4px 40px; align-items: baseline; padding-block: 20px; border-bottom: 1px solid var(--line); }
+.signs .host { font-size: clamp(1.0625rem, .95rem + .5vw, 1.375rem); line-height: 1.5; }
+[dir='rtl'] .signs .host { text-align: right; }
+.signs mark { background: none; color: var(--maroon); font-weight: 700; }
+.signs p { color: var(--soft); }
+.signs p b { display: block; color: var(--ink); font-weight: 600; }
+.signs .pts { text-align: end; font-variant-numeric: tabular-nums; }
+.signs .pts b { display: block; font-weight: 600; font-size: 1.375rem; line-height: 1.4; }
+.signs .pts span { color: var(--soft); font-size: .875rem; }
+
+/* the names */
+.place img { width: 100%; }
+.place figcaption { margin: 8px 0 0; color: var(--soft); font-weight: 400; font-size: .875rem; }
+.rows > div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 4px 24px; padding-block: 14px; border-top: 1px solid var(--line); }
+.rows > div:last-child { border-bottom: 1px solid var(--line); }
+.rows dt { font-weight: 600; }
+.rows dd { color: var(--soft); }
+.names { margin-top: 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 40px 72px; align-items: start; }
+
+/* the console */
+.field .band h2 + p, .field.band h2 + p { color: var(--rose); }
+.screen { display: block; margin-top: 40px; border: 1px solid var(--rose-line); }
+.screen img { width: 100%; }
+.points { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 40px; margin-top: 32px; }
+.points dt { font-weight: 600; }
+.points dd { margin-top: 4px; color: var(--rose); font-size: .9375rem; }
+
+.run { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px 72px; align-items: start; }
+pre { padding: 24px; background: var(--maroon-ink); color: var(--on-maroon); font-size: .875rem; line-height: 1.75; direction: ltr; text-align: left; overflow-x: auto; }
+pre i { color: var(--rose-soft); font-style: normal; }
+.run .btn { margin-top: 24px; }
+
+@media (max-width: 960px) {
+  .hero .wrap, .split, .names, .run { grid-template-columns: minmax(0, 1fr); }
+  .points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-*,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--maroon)}
-body{margin:0;background:var(--maroon);color:var(--paper);font-family:var(--font-en-text);font-size:var(--t-body);line-height:1.5;font-variant-numeric:lining-nums;text-rendering:optimizeLegibility}
-html[dir=rtl] body{font-family:var(--font-ar-text);line-height:1.75}
-::selection{background:var(--ink);color:var(--paper)}
-.sheet ::selection{background:var(--maroon);color:var(--paper)}
-input,button{caret-color:var(--maroon);font:inherit}
-:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
-.sheet :focus-visible,.showcase.is-live :focus-visible,.cta :focus-visible{outline-color:var(--maroon)}
-html{scrollbar-color:var(--rose) var(--maroon-deep)}
-img{display:block;max-width:100%;height:auto}
-a{color:inherit}
-p{margin:0;text-wrap:pretty}
-h1,h2,h3{margin:0;text-wrap:balance;font-family:var(--font-en-display);font-weight:800;letter-spacing:-.02em;line-height:1.05}
-html[dir=rtl] h1,html[dir=rtl] h2,html[dir=rtl] h3{font-family:var(--font-ar-display);font-weight:700;letter-spacing:0;line-height:1.35}
-h2{font-size:var(--t-head)}
-h3{font-size:var(--t-lead)}
-ul,ol{margin:0;padding:0;list-style:none}
-[data-lang=ar]{display:none}
-html[dir=rtl] [data-lang=ar]{display:revert}
-html[dir=rtl] [data-lang=en]{display:none}
-.frame{width:100%;max-width:var(--frame);margin-inline:auto;padding-inline:var(--gutter)}
-.num{font-family:var(--font-en-display);font-variant-numeric:tabular-nums lining-nums}
-.ltr{direction:ltr;unicode-bidi:isolate}
-.bdi{unicode-bidi:isolate}
-
-/* buttons and links */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;padding:.78em 1.4em;font-family:var(--font-en-display);font-weight:600;font-size:var(--t-body);line-height:1.2;text-decoration:none;background:var(--paper);color:var(--maroon);border:0;border-radius:0;cursor:pointer;white-space:nowrap;transition:transform var(--t-press) var(--ease-out),background-color var(--t-hover) ease,color var(--t-hover) ease}
-html[dir=rtl] .btn{font-family:var(--font-ar-text);font-weight:700}
-.btn:active{transform:scale(.97)}
-.btn.inverse{background:var(--maroon);color:var(--paper)}
-@media(hover:hover) and (pointer:fine){.btn:hover{background:var(--rose)}.btn.inverse:hover{background:var(--maroon-deep)}}
-.link{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.2em;text-decoration-color:currentColor;transition:text-decoration-color var(--t-hover) ease}
-@media(hover:hover) and (pointer:fine){.link:hover{text-decoration-color:transparent}}
-
-/* navigation */
-.nav{position:sticky;top:0;z-index:10;background:var(--maroon);transition:background-color 300ms ease,box-shadow 300ms ease}
-.nav.is-scrolled{background:rgba(138,21,56,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(255,255,255,.08)}
-.nav .frame{display:flex;align-items:center;gap:22px;padding-block:18px}
-.brand{font-family:var(--font-en-display);font-weight:800;font-size:var(--t-body);letter-spacing:-.01em;color:var(--paper);text-decoration:none;white-space:nowrap}
-.brand span{color:var(--rose)}
-.nav nav{display:flex;gap:22px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
-.nav nav::-webkit-scrollbar{display:none}
-.nav nav a{color:var(--rose-2);text-decoration:none;font-family:var(--font-en-display);font-weight:500;font-size:var(--t-small);white-space:nowrap;padding-block:4px}
-html[dir=rtl] .nav nav a{font-family:var(--font-ar-text);font-weight:600}
-@media(hover:hover) and (pointer:fine){.nav nav a:hover{color:#fff}}
-.nav .actions{display:flex;align-items:center;gap:12px;margin-inline-start:auto}
-.nav .actions .btn{margin-inline-end:-1.4em}
-.lang{display:flex;background:var(--maroon-deep);padding:3px}
-.lang button{background:transparent;border:0;color:var(--rose);padding:6px 12px;cursor:pointer;font-family:var(--font-en-display);font-weight:600;font-size:var(--t-small);line-height:1.4;transition:background-color var(--t-hover) ease,color var(--t-hover) ease}
-.lang button[lang=ar]{font-family:var(--font-ar-text);font-weight:700}
-.lang button[aria-pressed=true]{background:var(--paper);color:var(--maroon)}
-
-/* paper sheets and the serrated edge */
-.sheet{position:relative;background:var(--paper);color:var(--ink)}
-.sheet.top::before,.sheet.bottom::after{content:"";position:absolute;left:0;right:0;height:var(--serr);background-repeat:repeat-x;background-size:calc(var(--serr) * 2) var(--serr)}
-.sheet.top::before{top:calc(var(--serr) * -1 + 1px);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'%3E%3Cpath d='M0 22L22 0L44 22Z' fill='%23f2f1ee'/%3E%3C/svg%3E")}
-.sheet.bottom::after{bottom:calc(var(--serr) * -1 + 1px);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'%3E%3Cpath d='M0 0L22 22L44 0Z' fill='%23f2f1ee'/%3E%3C/svg%3E")}
-.sheet h2,.sheet h3{color:var(--ink)}
-.sheet .muted{color:var(--ink-2)}
-.muted{color:var(--rose)}
-
-/* hero */
-.hero{padding-block:16px 0;overflow:clip}
-.hero .sheet{margin-top:calc(var(--serr) + 40px);padding:clamp(28px,4vw,64px) clamp(20px,4vw,64px) clamp(32px,5vw,72px)}
-.masthead{display:grid;grid-template-columns:1fr auto;gap:16px 40px;align-items:baseline}
-.masthead .title{font-family:var(--font-en-display);font-weight:600;font-size:var(--t-lead);line-height:1.25}
-.masthead .title[lang=ar]{font-family:var(--font-ar-display);font-weight:700;text-align:end}
-.masthead .bar{grid-column:1 / -1;height:4px;background:var(--ink);margin-top:4px}
-.masthead .bar{order:3}
-html[dir=rtl] .masthead .title[lang=ar]{order:1}
-html[dir=rtl] .masthead .title[lang=en]{order:2}
-html[dir=rtl] .masthead{grid-template-columns:auto 1fr}
-.hero h1{font-size:var(--t-display);margin-top:clamp(28px,4vw,56px);max-width:16ch;color:var(--maroon)}
-.lines .line{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
-.lines [data-line]{display:block}
-.support{font-size:var(--t-lead);max-width:52ch;margin-top:clamp(18px,2vw,28px);color:var(--ink)}
-.lookup{margin-top:clamp(24px,3vw,40px);max-width:760px}
-.lookup label{display:block;font-family:var(--font-en-display);font-weight:600;font-size:var(--t-body);margin-bottom:10px}
-html[dir=rtl] .lookup label{font-family:var(--font-ar-text);font-weight:700}
-.lookup .row{display:flex;gap:10px;flex-wrap:wrap}
-.lookup input{flex:1 1 320px;min-width:0;padding:.78em 1em;border:3px solid var(--ink);background:#fff;color:var(--ink);font-family:var(--font-en-display);font-size:var(--t-body);border-radius:0;direction:ltr;transition:border-color var(--t-hover) ease,box-shadow var(--t-hover) ease}
-.lookup input:focus{border-color:var(--maroon);box-shadow:0 0 0 1px var(--maroon);outline:none}
-.lookup input::placeholder{color:#6a6059}
-.verdict{margin-top:20px;background:var(--paper-2);padding:18px 20px;display:none;color:var(--ink);border-inline-start:4px solid var(--maroon)}
-.verdict.is-on{display:block}
-.verdict .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px}
-.verdict .dom{font-family:var(--font-en-display);font-weight:800;font-size:var(--t-lead);overflow-wrap:anywhere}
-.verdict .lv{font-family:var(--font-en-display);font-weight:800;color:var(--maroon)}
-.verdict .bar{height:10px;background:#fff;margin-top:12px}
-.verdict .bar b{display:block;height:100%;background:var(--maroon);width:0;transition:width 600ms var(--ease-out)}
-.verdict ul{margin-top:12px}
-.verdict li{padding-block:4px}
-.verdict .diff{margin-top:12px;font-family:var(--font-en-display);font-size:var(--t-body);direction:ltr;text-align:left;overflow-wrap:anywhere}
-.verdict .diff mark{background:var(--rose);color:var(--maroon-ink);padding:0 .1em}
-.verdict .next{margin-top:14px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-.register{margin-top:clamp(36px,5vw,64px)}
-.register h2{font-size:var(--t-lead);font-weight:600}
-.register .issue{margin:4px 0 16px;color:var(--ink-2);font-size:var(--t-small)}
-.register .legend,.register .row{display:grid;grid-template-columns:5.5ch minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) 8ch;gap:0 18px;align-items:baseline;padding-block:9px}
-.register .legend{font-family:var(--font-en-display);font-weight:600;font-size:var(--t-small);color:var(--ink-2);padding-bottom:8px}
-html[dir=rtl] .register .legend{font-family:var(--font-ar-text)}
-.register .row{font-size:var(--t-small);background:var(--paper);border-inline-start:3px solid transparent;transition:border-color var(--t-hover) ease,background-color var(--t-hover) ease}
-.register .row:nth-child(odd){background:#fff}
-@media(hover:hover) and (pointer:fine){.register .row:hover{border-inline-start-color:var(--maroon);background:var(--rose-2)}}
-.register .t{font-family:var(--font-en-display);font-variant-numeric:tabular-nums}
-.register .h{font-family:var(--font-en-display);font-weight:500;overflow-wrap:anywhere;text-align:left}
-.register .k,.register .l,.register .i{color:var(--ink-2);overflow-wrap:anywhere;text-align:left}
-.register .v{font-family:var(--font-en-display);font-weight:600;text-align:end}
-html[dir=rtl] .register .v{font-family:var(--font-ar-text);font-weight:700}
-.register .lv-high .v,.register .lv-critical .v{color:var(--maroon)}
-.register .foot{margin-top:14px;max-width:72ch;font-size:var(--t-small);color:var(--ink-2);display:flex;flex-wrap:wrap;gap:6px 24px}
-
-/* sections on the maroon field */
-section{position:relative}
-.stats{min-height:90svh;display:flex;flex-direction:column;justify-content:space-between;padding-block:clamp(72px,9vw,140px) clamp(56px,7vw,104px)}
-.stats h2{font-size:var(--t-claim);color:var(--paper)}
-.stats .figure{margin-top:clamp(80px,22vh,220px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:end}
-.stats .big{font-family:var(--font-en-display);font-weight:800;font-size:clamp(7.5rem,23vw,23.75rem);line-height:.8;letter-spacing:-.03em;color:var(--paper);font-variant-numeric:tabular-nums lining-nums;direction:ltr;display:inline-block;text-shadow:0 0 80px rgba(233,198,208,.15)}
-.stats .big sup{font-size:.26em;vertical-align:top;line-height:1;margin-inline-start:.08em;font-weight:600;letter-spacing:0;position:relative;top:.18em}
-html[dir=rtl] .stats .big sup{font-family:var(--font-ar-text);font-weight:700;font-size:.2em}
-.stats .caption{max-width:34ch;margin-top:44px;font-size:var(--t-body);color:var(--paper)}
-.stats .series{display:flex;align-items:flex-end;gap:4px;height:64px;margin-top:28px;max-width:420px}
-.stats .series i{display:block;flex:1;background:var(--rose);min-height:3px;transform-origin:bottom}
-.stats .series i.today{background:var(--paper)}
-.stats .source{font-size:var(--t-small);color:var(--rose);text-align:end;align-self:end}
-html[dir=rtl] .stats .source{text-align:start}
-
-/* method sheet */
-.method{margin-top:calc(var(--serr) + clamp(40px,6vw,96px))}
-.method .sheet{padding:clamp(40px,5vw,80px) clamp(20px,4vw,64px) clamp(48px,6vw,96px)}
-.method .intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px}
-.method .intro h2{grid-column:1 / span 4}
-.method .intro p{grid-column:5 / span 6;font-size:var(--t-lead);line-height:1.4;align-self:end}
-.diagram{display:block;width:100%;height:auto;margin-top:clamp(32px,4vw,56px)}
-.diagram.stage{display:none}
-html[dir=rtl] .diagram.wide{transform:scaleX(-1)}
-.diagram .q1{fill:#cfcbc3}.diagram .q2{fill:#b9b3a9}.diagram .q3{fill:var(--ink)}.diagram .q4{fill:var(--maroon)}
-.method .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:clamp(24px,3vw,40px)}
-.method .cols h3{font-size:var(--t-lead)}
-.method .cols p{margin-top:8px;color:var(--ink-2)}
-
-/* the plate */
-.plate{margin:clamp(64px,9vw,140px) auto 0;padding-inline:var(--gutter);max-width:1080px}
-.plate figure{margin:0}
-.plate img{width:100%;aspect-ratio:1000/675;object-fit:cover}
-.plate figcaption{margin-top:12px;font-size:var(--t-small);color:var(--rose-2)}
-
-/* features: panel with margin notes */
-.features{padding-top:clamp(72px,9vw,140px)}
-.features .lay{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;align-items:start}
-.features h2{grid-column:1 / span 4;text-align:end;color:var(--paper)}
-html[dir=rtl] .features h2{text-align:start}
-.features .notes{display:contents}
-.features .note{font-size:var(--t-small);max-width:24ch}
-.features .note b{display:block;font-family:var(--font-en-display);font-weight:600;font-size:var(--t-body);color:var(--paper)}
-html[dir=rtl] .features .note b{font-family:var(--font-ar-text);font-weight:700}
-.features .note p{color:var(--rose-2)}
-.features .note.left{grid-column:1 / span 4;justify-self:end;text-align:end}
-.features .note.right{grid-column:9 / span 4;text-align:start}
-html[dir=rtl] .features .note.left{text-align:start}
-html[dir=rtl] .features .note.right{text-align:end}
-.features .note.right{justify-self:start}
-.panel{grid-column:5 / span 4;grid-row:1 / span 7;justify-self:center;width:100%;max-width:400px;background:var(--paper);color:var(--ink);padding:22px 22px 24px;font-family:var(--font-en-display);font-size:var(--t-small);line-height:1.4;direction:ltr;text-align:left;border-inline-start:4px solid var(--maroon);box-shadow:0 2px 24px rgba(0,0,0,.08)}
-.panel .ph{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.panel .pd{font-weight:800;font-size:var(--t-body);overflow-wrap:anywhere}
-.panel .pl{font-weight:800;color:var(--maroon);white-space:nowrap}
-.panel .pbar{height:10px;background:var(--paper-2);margin-top:12px}
-.panel .pbar b{display:block;height:100%;width:73%;background:var(--maroon)}
-.panel .pk{margin-top:18px}
-.panel .pk b{display:block;font-weight:600;color:var(--ink-2)}
-.panel .pk span{display:block;margin-top:2px}
-.panel .pi li{display:flex;justify-content:space-between;gap:12px;padding-block:5px}
-.panel .pi li em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--maroon);font-weight:600;white-space:nowrap}
-.panel .pdiff{margin-top:18px;background:#fff;padding:12px}
-.panel .pdiff div{overflow-wrap:anywhere}
-.panel .pdiff mark{background:var(--rose);color:var(--maroon-ink);padding:0 .08em}
-.panel .pact{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
-.panel .pact .btn{padding:.6em .95em;font-size:var(--t-small)}
-.panel .pact .btn.ghost{background:var(--paper-2);color:var(--ink)}
-.panel [data-part]{transition:box-shadow var(--t-hover) ease}
-.panel [data-part].is-hot{box-shadow:0 0 0 3px var(--maroon)}
-.features .note{cursor:default}
-
-/* showcase: one control, blown up */
-.showcase{margin-top:clamp(72px,9vw,140px);min-height:78svh;background:var(--maroon-deep);color:var(--paper);overflow:hidden;transition:background-color 300ms ease,color 300ms ease}
-.showcase.is-live{background:var(--paper);color:var(--ink)}
-.showcase .frame{position:relative;padding-top:clamp(40px,6vw,80px);padding-bottom:40px;min-height:78svh}
-.showcase h2{font-size:var(--t-claim);color:inherit}
-.showcase .lead{margin-top:14px;max-width:44ch;font-size:var(--t-body)}
-.showcase .ticker{position:absolute;left:0;right:0;top:40%;overflow:hidden;white-space:nowrap;font-family:var(--font-en-display);font-size:var(--t-small);direction:ltr}
-.showcase .ticker ul{display:inline-flex;gap:40px;padding-inline-end:40px;animation:tape 60s linear infinite}
-.showcase:not(.is-live) .ticker ul{animation-play-state:paused}
-.showcase .ticker li{display:inline-flex;gap:10px;align-items:baseline}
-.showcase .ticker li b{font-weight:800;color:var(--maroon)}
-.showcase:not(.is-live) .ticker li b{color:var(--rose)}
-@keyframes tape{to{transform:translateX(-50%)}}
-.switch{position:absolute;right:-13%;bottom:-5%;font-size:min(38vh,25vw);width:2.1em;height:1.16em;background:var(--maroon);border:0;border-radius:0;cursor:pointer;color:var(--paper);display:block;padding:0;font-family:var(--font-en-display);transition:background-color 300ms ease,transform var(--t-press) var(--ease-out)}
-.switch:active{transform:scale(.99)}
-.showcase.is-live .switch{background:var(--maroon)}
-.showcase:not(.is-live) .switch{background:var(--paper);color:var(--ink)}
-.switch .thumb{position:absolute;top:.08em;left:1.02em;width:1em;height:1em;background:var(--paper);transition:transform 400ms var(--ease-in-out)}
-.showcase:not(.is-live) .switch .thumb{transform:translateX(-.94em);background:var(--ink)}
-.switch .lab{position:absolute;left:.08em;top:.1em;font-size:.08em;font-weight:600;text-align:left;line-height:1.2}
-html[dir=rtl] .switch{right:auto;left:-13%}
-html[dir=rtl] .switch .lab,html[dir=rtl] .switch .val{left:auto;right:.08em;text-align:right}
-html[dir=rtl] .switch .thumb{left:auto;right:1.02em}
-html[dir=rtl] .showcase:not(.is-live) .switch .thumb{transform:translateX(.94em)}
-html[dir=rtl] .switch .lab{font-family:var(--font-ar-text)}
-.switch .val{position:absolute;left:.08em;top:.46em;font-size:.26em;font-weight:800;line-height:1;text-align:left}
-.showcase:not(.is-live) .switch .val{color:var(--ink)}
-html[dir=rtl] .switch .val{font-family:var(--font-ar-display)}
-
-/* the brand sheet on the city */
-.brands{position:relative;margin-top:0;padding-block:clamp(72px,9vw,140px);background:#070508;overflow:hidden}
-.brands .bg{position:absolute;inset:0;overflow:clip}
-.brands .city{position:sticky;top:0;display:block;width:100%;height:100vh;height:100svh;object-fit:cover;object-position:50% 50%}
-.brands .scrim{position:absolute;inset:0;background:rgba(7,5,8,.22)}
-.brands .lay{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px}
-.brands h2{grid-column:1 / span 5;color:var(--paper);align-self:start;max-width:14ch}
-.brands .credit{grid-column:1 / span 5;align-self:end;font-size:var(--t-small);color:var(--rose-2);max-width:36ch}
-.brands .sheet{grid-column:7 / span 6;grid-row:1 / span 2;max-width:640px;width:100%;padding:clamp(28px,4vw,64px) clamp(22px,3vw,48px) clamp(32px,4vw,64px);text-align:center;justify-self:end}
-html[dir=rtl] .brands .sheet{justify-self:start}
-.brands .sheet .shh{font-family:var(--font-en-display);font-weight:800;font-size:var(--t-claim);letter-spacing:-.02em;line-height:1.05}
-html[dir=rtl] .brands .sheet .shh{font-family:var(--font-ar-display);font-weight:700;letter-spacing:0;line-height:1.3}
-.brands .sheet .note{font-size:var(--t-small);color:var(--ink-2);margin-top:10px}
-.brands .sectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
-.brands .group{margin-top:0;padding:clamp(20px,3vw,36px) clamp(16px,2vw,28px);border-top:1px solid var(--paper-2)}
-.brands .group h3{font-size:var(--t-lead);color:var(--maroon)}
-.brands .group ul{margin-top:12px;text-align:start}
-.brands .group li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding-block:7px;border-bottom:1px solid var(--paper-2)}
-.brands .group li:last-child{border-bottom:0}
-.brands .group .n{font-family:var(--font-en-display);font-weight:600}
-.brands .group .d{font-family:var(--font-en-display);font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:var(--t-small);text-align:right}
-html[dir=rtl] .brands .group .d{text-align:left}
-.brands .group .a{grid-column:1 / -1;font-size:var(--t-small);color:var(--ink-2);font-family:var(--font-ar-text);text-align:start}
-.brands .close{margin-top:48px;font-size:var(--t-small);color:var(--ink-2)}
-
-/* about: two columns, highlighted words */
-.about{margin-top:calc(var(--serr) + clamp(40px,6vw,96px))}
-.about .sheet{padding:clamp(56px,8vw,120px) clamp(20px,4vw,64px)}
-.about h2{max-width:14ch}
-.about .story{margin-top:clamp(24px,3vw,40px);columns:2;column-gap:40px;font-size:clamp(1.25rem,0.95rem + 0.95vw,1.75rem);line-height:1.26;color:var(--ink-2);hyphens:auto}
-html[dir=rtl] .about .story{line-height:1.7;hyphens:manual}
-.about .story b{color:var(--ink);font-weight:600}
-.about .story mark{background:var(--rose);color:var(--maroon-ink);padding:0 .1em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.about .story mark.deep{background:var(--maroon);color:var(--paper)}
-.about .story a{text-decoration:none}
-@media(hover:hover) and (pointer:fine){.about .story a:hover mark.deep{background:var(--maroon-deep)}}
-
-/* cta: one word is the button */
-.cta{display:block;margin-top:calc(var(--serr) + clamp(40px,6vw,96px));background:var(--paper);color:var(--maroon);text-decoration:none;position:relative;overflow:hidden;transition:background-color 120ms ease,color 120ms ease}
-.cta .frame{position:relative;display:grid;grid-template-rows:auto auto;padding-block:28px 24px}
-.cta .top{display:flex;justify-content:space-between;gap:24px;align-items:start}
-.cta .top p{max-width:32ch;font-size:var(--t-lead);line-height:1.3;color:inherit}
-.cta .top svg{width:48px;height:48px;flex:none;transition:transform 300ms var(--ease-out)}
-@media(hover:hover) and (pointer:fine){.cta:hover .top svg{transform:translate(4px,-4px)}}
-.cta .word{align-self:end;margin-top:clamp(32px,6vh,72px);font-family:var(--font-en-display);font-weight:800;font-size:clamp(7rem,33.5vw,30rem);line-height:.92;letter-spacing:-.04em;margin-bottom:-.02em}
-html[dir=rtl] .cta .word{font-family:var(--font-ar-display);font-weight:700;letter-spacing:0;line-height:1.1;margin-bottom:0;padding-bottom:.12em;font-size:clamp(7rem,30vw,27rem)}
-@media(hover:hover) and (pointer:fine){.cta:hover,.cta:focus-visible{background:var(--maroon);color:var(--paper)}}
-
-/* footer: contact as the headline */
-footer{background:var(--maroon-ink);color:var(--paper);display:flex;flex-direction:column}
-footer .frame{display:flex;flex-direction:column;flex:1;padding-block:40px 28px;width:100%}
-footer .notes{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;font-size:var(--t-small);color:var(--rose-2)}
-footer .notes p{grid-column:span 4;max-width:36ch}
-footer .notes .top{grid-column:11 / span 2;justify-self:end;white-space:nowrap}
-html[dir=rtl] footer .notes .top{justify-self:start}
-footer .contact{margin-top:auto;padding-top:clamp(72px,14vh,140px)}
-footer .contact a{display:block;font-family:var(--font-en-display);font-weight:800;font-size:clamp(2.6rem,9vw,8.5rem);line-height:.95;letter-spacing:-.03em;text-decoration:none;color:var(--paper);direction:ltr;text-align:left;overflow-wrap:anywhere}
-html[dir=rtl] footer .contact a{text-align:right}
-@media(hover:hover) and (pointer:fine){footer .contact a:hover{color:var(--rose)}}
-footer .meta{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;margin-top:40px;font-size:var(--t-small);color:var(--rose-2)}
-footer .meta .links{display:flex;gap:18px;flex-wrap:wrap}
-footer .meta .links a{text-decoration:none}
-@media(hover:hover) and (pointer:fine){footer .meta .links a:hover{color:#fff}}
-footer .meta .year{text-align:end}
-
-/* motion */
-@media(prefers-reduced-motion:no-preference){
-  .js .hero [data-line]{transform:translateY(105%);animation:line-up 900ms var(--ease-expo) forwards;animation-delay:calc(var(--i) * 110ms + 150ms)}
-  .js .hero [data-load]{opacity:0;transform:translateY(12px);animation:load-rise 500ms var(--ease-out) forwards;animation-delay:var(--d)}
-  .js [data-reveal]{opacity:0;transform:translateY(22px);transition:opacity 600ms var(--ease-out),transform 800ms var(--ease-expo);transition-delay:var(--d,0ms)}
-  .js [data-reveal].is-in{opacity:1;transform:none}
-  .js .register .row{opacity:0;transform:translateY(10px);transition:opacity 500ms var(--ease-out),transform 600ms var(--ease-out)}
-  .js .register .row.is-in,.js .register.is-in .row{opacity:1;transform:none}
-  .js .register.is-in .row{transition-delay:calc(var(--i,0) * 60ms)}
-  .js .stats .series i{transform:scaleY(0);transition:transform 900ms var(--ease-expo);transition-delay:calc(var(--i,0) * 40ms)}
-  .js .stats.is-in .series i{transform:none}
-  .js .diagram rect{opacity:0;transition:opacity 500ms var(--ease-out);transition-delay:calc(var(--i,0) * 6ms)}
-  .js .method.is-in .diagram rect{opacity:1}
-  .js .plate img{transform:scale(1.06);transition:transform 1500ms var(--ease-soft)}
-  .js .plate.is-in img{transform:none}
-  .js .brands .city{transform:scale(1.08);transition:transform 1600ms var(--ease-soft)}
-  .js .brands.is-in .city{transform:none}
-}
-@keyframes line-up{to{transform:none}}
-@keyframes load-rise{to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.showcase .ticker ul{animation:none}}
-
-/* widths */
-@media(max-width:1100px){
-  .method .intro{grid-template-columns:1fr}
-  .method .intro h2,.method .intro p{grid-column:auto}
-  .features .lay{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px}
-  .features h2{grid-column:1 / -1;text-align:start}
-  html[dir=rtl] .features h2{text-align:start}
-  .panel{grid-column:1 / -1;grid-row:auto;max-width:420px;justify-self:start;order:1}
-  .features .note{order:2}
-  html[dir=rtl] .panel{justify-self:end}
-  .features .note.left,.features .note.right{grid-column:auto;justify-self:start;text-align:start;max-width:30ch}
-  html[dir=rtl] .features .note.left,html[dir=rtl] .features .note.right{text-align:start}
-  .brands .lay{grid-template-columns:1fr}
-  .brands h2,.brands .credit,.brands .sheet{grid-column:1;grid-row:auto}
-  .brands .sheet{justify-self:center;max-width:720px}
-  html[dir=rtl] .brands .sheet{justify-self:center}
-  .brands .credit{margin-top:16px}
-  footer .notes p{grid-column:span 6}
-  footer .notes .top{grid-column:1 / -1;justify-self:start}
-}
-@media(max-width:760px){
-  :root{--serr:14px}
-  .nav .frame{flex-wrap:wrap;row-gap:10px;padding-block:14px}
-  .nav nav{order:3;flex:1 1 100%;gap:18px}
-  .nav .actions .btn{display:none}
-  .hero .sheet{margin-top:calc(var(--serr) + 12px)}
-  .masthead{grid-template-columns:1fr}
-  html[dir=rtl] .masthead{grid-template-columns:1fr}
-  .masthead .title[lang=ar]{text-align:start}
-  .hero h1{font-size:clamp(2.4rem,11.5vw,3.2rem);max-width:none}
-  .lookup .row .btn{flex:1 1 100%}
-  .register .legend{display:none}
-  .register .row{grid-template-columns:5ch minmax(0,1fr) auto;gap:0 12px}
-  .register .k,.register .l,.register .i{display:none}
-  .stats{min-height:80svh}
-  .stats h2{font-size:1.75rem}
-  .stats .figure{grid-template-columns:1fr;margin-top:48px}
-  .stats .big{font-size:clamp(4rem,23vw,6.5rem)}
-  .stats .big sup{font-size:.22em}
-  .stats .caption{max-width:80%}
-  .stats .source{text-align:start;margin-top:24px}
-  .diagram.wide{display:none}
-  .diagram.stage{display:block;width:100%;height:auto;margin:0;align-self:center}
-  .method .body{margin-top:24px}
-  .method .cols{display:grid;grid-template-columns:34% minmax(0,1fr);gap:18px 16px;align-items:center;margin-top:0}
-  .method .cols h3{font-size:var(--t-body)}
-  .method .cols p{font-size:var(--t-small);margin-top:4px}
-  .showcase{min-height:72svh}
-  .showcase .frame{min-height:72svh}
-  .showcase .ticker{top:38%}
-  .switch{right:auto;left:var(--gutter);bottom:-3%;font-size:min(58vw,34vh)}
-  html[dir=rtl] .switch{left:auto;right:var(--gutter)}
-  .brands .sectors{grid-template-columns:1fr}
-  .about .story{columns:1;font-size:1.25rem;line-height:1.3}
-  .cta .top p{font-size:1.0625rem}
-  .cta .top svg{width:32px;height:32px}
-  .cta .word{font-size:36vw}
-  footer .notes{grid-template-columns:1fr;gap:14px}
-  footer .notes p{grid-column:auto;max-width:none}
-  footer .contact{padding-top:72px}
-  footer .contact a{font-size:clamp(2.2rem,12vw,3.6rem)}
-  footer .meta{grid-template-columns:1fr;margin-top:32px}
-  footer .meta .year{text-align:start}
+@media (max-width: 640px) {
+  .log .x, .log thead { display: none; }
+  .log tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding-block: 12px; border-bottom: 1px solid var(--line); }
+  .log tbody { display: block; border-top: 2px solid var(--ink); }
+  .log td, [dir='rtl'] .log td { padding: 0; border: 0; }
+  .log td:first-child { order: 2; color: var(--soft); font-size: .875rem; }
+  .log td:nth-child(2) { grid-column: 1 / -1; }
+  .log td:last-child { order: 3; }
+  .signs li { grid-template-columns: minmax(0, 1fr) auto; }
+  .signs p { grid-column: 1 / -1; grid-row: 2; }
+  .rows > div { grid-template-columns: minmax(0, 1fr); }
+  .points { grid-template-columns: minmax(0, 1fr); }
+  .bar input { font-size: 1rem; padding-inline: 12px; }
+  .sheet .bar button { padding-inline: 16px; }
+  pre { padding: 16px; font-size: .8125rem; }
 }
 </style>
+<meta property="og:image" content="https://qacyberwatch.3li.info/about/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="about/guide.css">
 </head>
 <body>
-<header class="nav">
-  <div class="frame">
-    <a class="brand" href="./">QA<span>CyberWatch</span></a>
-    <nav aria-label="Sections">
-      <a href="#register"><span data-lang="en">Register</span><span data-lang="ar">السجل</span></a>
-      <a href="#method"><span data-lang="en">Method</span><span data-lang="ar">الطريقة</span></a>
-      <a href="#brands"><span data-lang="en">Brands</span><span data-lang="ar">الأسماء</span></a>
-      <a href="https://github.com/SiteQ8/QACyberWatch"><span data-lang="en">Source</span><span data-lang="ar">المصدر</span></a>
+<a class="skip" href="#main"><span data-l="en">Skip to the content</span><span data-l="ar">انتقل إلى المحتوى</span></a>
+<header class="top">
+  <div class="wrap">
+    <a class="home" href="./"><img src="demo/icon.svg" width="40" height="40" alt=""><span>QACyberWatch</span></a>
+    <nav class="nav" aria-label="QACyberWatch">
+      <a class="sec" href="#register"><span data-l="en">The register</span><span data-l="ar">السجل</span></a>
+      <a class="sec" href="#signs"><span data-l="en">The signs</span><span data-l="ar">الدلائل</span></a>
+      <a class="sec" href="#names"><span data-l="en">Protected names</span><span data-l="ar">الأسماء المحمية</span></a>
+      <a class="sec" href="#run"><span data-l="en">Run it yourself</span><span data-l="ar">على خادمك</span></a>
+      <a class="sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
+      <button type="button" class="sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
+      <a href="https://github.com/SiteQ8/QACyberWatch">GitHub</a>
+      <button type="button" class="lang" id="lang"><span data-l="en" lang="ar">العربية</span><span data-l="ar" lang="en">English</span></button>
     </nav>
-    <div class="actions">
-      <div class="lang" role="group" aria-label="Language"><button type="button" id="btnEn" lang="en" aria-pressed="true">EN</button><button type="button" id="btnAr" lang="ar" aria-pressed="false">العربية</button></div>
-      <a class="btn" href="demo/"><span data-lang="en">Open the console</span><span data-lang="ar">افتح وحدة التحكم</span></a>
-    </div>
+    <a class="btn" href="demo/"><span data-l="en">Open the console</span><span data-l="ar">افتح الأداة</span></a>
   </div>
 </header>
 
-<main>
-<section class="hero" id="register" aria-labelledby="h1">
-  <div class="frame">
-    <div class="sheet top">
-      <div class="masthead">
-        <p class="title" lang="en"><span>Register of certificates issued for Qatar's names</span></p>
-        <p class="title" lang="ar">سجل الشهادات الصادرة لأسماء قطر</p>
-        <div class="bar" aria-hidden="true"></div>
-      </div>
-      <h1 id="h1" class="lines">
-        <span data-lang="en"><span class="line"><span data-line style="--i:0">Seen before</span></span><span class="line"><span data-line style="--i:1">the first phish</span></span></span>
-        <span data-lang="ar"><span class="line"><span data-line style="--i:0">يُرصد قبل</span></span><span class="line"><span data-line style="--i:1">أول رسالة تصيّد</span></span></span>
-      </h1>
-      <p class="support" data-load style="--d:420ms"><span data-lang="en">Every certificate issued for a Qatari name, read from the public logs as it is written and scored for impersonation.</span><span data-lang="ar">كل شهادة تصدر لاسم قطري تُقرأ من السجلات العامة فور تسجيلها وتُقيَّم لاحتمال انتحال الهوية.</span></p>
-
-      <form class="lookup" id="lookup" action="demo/#page=scanner" method="get" data-load style="--d:480ms">
-        <label for="q"><span data-lang="en">Look up a name in the register</span><span data-lang="ar">ابحث عن اسم في السجل</span></label>
-        <div class="row">
-          <input id="q" name="scan" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sadad-pay-qa.top" required>
-          <button class="btn inverse" type="submit"><span data-lang="en">Look up</span><span data-lang="ar">ابحث</span></button>
-        </div>
-        <output class="verdict" id="verdict" for="q" aria-live="polite"></output>
-      </form>
-
-      <div class="register" id="latest" data-ui>
-        <h2><span data-lang="en">Latest entries from the relay</span><span data-lang="ar">آخر السجلات من المرحّل</span></h2>
-        <p class="issue"><span data-lang="en">Issue <span class="num" data-issue>15</span>, <span data-date-en>Friday 6 November 2026</span>, read from <span class="num" data-logs>41</span> public logs</span><span data-lang="ar">العدد <span class="num" data-issue>15</span>، <span data-date-ar>الجمعة 6 نوفمبر 2026</span>، مقروء من <span class="num" data-logs>41</span> سجلاً عاماً</span></p>
-        <div class="legend" aria-hidden="true"><span><span data-lang="en">Doha</span><span data-lang="ar">الدوحة</span></span><span><span data-lang="en">Name</span><span data-lang="ar">الاسم</span></span><span><span data-lang="en">Keyword</span><span data-lang="ar">الكلمة</span></span><span><span data-lang="en">Log</span><span data-lang="ar">السجل</span></span><span><span data-lang="en">Issuer</span><span data-lang="ar">المُصدر</span></span><span style="text-align:end"><span data-lang="en">Verdict</span><span data-lang="ar">الحكم</span></span></div>
-        <ul id="rows">
-          <li class="row lv-clean" style="--i:0"><span class="t">14:44</span><span class="h" dir="ltr">qatarnotebooks.com.ar</span><span class="k" dir="ltr">qatar</span><span class="l">Let's Encrypt Sycamore2026h2</span><span class="i">Google Trust Services</span><span class="v"><span data-lang="en">clean</span><span data-lang="ar">نظيف</span></span></li>
-          <li class="row lv-low" style="--i:1"><span class="t">14:43</span><span class="h" dir="ltr">api-cloud-com.registrations-qatarenergy.com</span><span class="k" dir="ltr">qatar, qatarenergy</span><span class="l">Microsec Eszigno2027h1</span><span class="i">ZeroSSL GmbH</span><span class="v"><span data-lang="en">low</span><span data-lang="ar">منخفض</span></span></li>
-          <li class="row lv-low" style="--i:2"><span class="t">14:42</span><span class="h" dir="ltr">login.974.affinect.prsl.cc</span><span class="k" dir="ltr">974</span><span class="l">Let's Encrypt Sycamore2027h1</span><span class="i">Let's Encrypt</span><span class="v"><span data-lang="en">low</span><span data-lang="ar">منخفض</span></span></li>
-          <li class="row lv-clean" style="--i:3"><span class="t">14:42</span><span class="h" dir="ltr">sbzau6vbd0feaon.qatarcentral.atlas.cloudapp.azure.com</span><span class="k" dir="ltr">qatar</span><span class="l">DigiCert Wyvern2027h1</span><span class="i">Microsoft Corporation</span><span class="v"><span data-lang="en">clean</span><span data-lang="ar">نظيف</span></span></li>
-          <li class="row lv-clean" style="--i:4"><span class="t">14:38</span><span class="h" dir="ltr">staging-tlc.apidotnet8-linux.spp.qa</span><span class="k" dir="ltr">.qa</span><span class="l">Let's Encrypt Sycamore2027h1</span><span class="i">Let's Encrypt</span><span class="v"><span data-lang="en">clean</span><span data-lang="ar">نظيف</span></span></li>
-          <li class="row lv-clean" style="--i:5"><span class="t">14:36</span><span class="h" dir="ltr">app.mophysio.co</span><span class="k" dir="ltr">moph</span><span class="l">DigiCert Wyvern2027h1</span><span class="i">ZeroSSL GmbH</span><span class="v"><span data-lang="en">clean</span><span data-lang="ar">نظيف</span></span></li>
-          <li class="row lv-low" style="--i:6"><span class="t">14:36</span><span class="h" dir="ltr">k0hvsz.mesh.mongodbgov-qa.net</span><span class="k" dir="ltr">gov-qa</span><span class="l">Google PlumbersArms2027h1</span><span class="i">Let's Encrypt</span><span class="v"><span data-lang="en">low</span><span data-lang="ar">منخفض</span></span></li>
-          <li class="row lv-low" style="--i:7"><span class="t">14:36</span><span class="h" dir="ltr">a62c4faed8a6e720d9a96a65.k0hvsz.mongodbgov-qa.net</span><span class="k" dir="ltr">gov-qa</span><span class="l">Google PlumbersArms2027h1</span><span class="i">Let's Encrypt</span><span class="v"><span data-lang="en">low</span><span data-lang="ar">منخفض</span></span></li>
-        </ul>
-        <p class="foot"><span data-lang="en">Last run: <span data-run-en><span class="num">179,255</span> certificates read in <span class="num">25</span> minutes, <span class="num">15</span> matched</span>. Every verdict is an automated heuristic from public data, a candidate for review and never an accusation.</span><span data-lang="ar">آخر تشغيل: <span data-run-ar>قُرئت <span class="num">179,255</span> شهادة في <span class="num">25</span> دقيقة وطابقت منها <span class="num">15</span></span>، وكل حكم هنا استدلال آلي من بيانات عامة يستحق المراجعة وليس اتهاماً.</span></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="stats" id="figure" aria-labelledby="h-figure">
-  <div class="frame">
-    <h2 id="h-figure" data-reveal><span data-lang="en">Fifteen days of reading</span><span data-lang="ar">خمسة عشر يوماً من القراءة</span></h2>
-  </div>
-  <div class="frame">
-    <div class="figure">
+<main id="main">
+  <section class="hero field">
+    <div class="wrap">
       <div>
-        <div class="big" data-reveal><span data-matches>2,880</span><sup><span data-lang="en">names</span><span data-lang="ar">اسمًا</span></sup></div>
-        <p class="caption" data-reveal style="--d:120ms"><span data-lang="en">Hostnames the relay matched between <span data-window-en>23 October and 6 November 2026</span> among certificates issued for names that carry a Qatar keyword or end in .qa, read from <span class="num" data-logs>41</span> public logs. <span class="num" data-medium>406</span> of them scored medium or above.</span><span data-lang="ar">أسماء مضيفين طابقها المرحّل بين <span data-window-ar>23 أكتوبر و6 نوفمبر 2026</span> من بين الشهادات الصادرة لأسماء تحمل كلمة قطرية أو تنتهي بـ ‎.qa‎ ومقروءة من <span class="num" data-logs>41</span> سجلاً عاماً، ومنها <span class="num" data-medium>406</span> اسمًا بدرجة متوسطة فأعلى.</span></p>
-        <div class="series" id="series" aria-hidden="true"></div>
+        <h1><span data-l="en">Look-alike domains aimed at Qatar, seen early</span><span data-l="ar">رصد مبكر للنطاقات التي تقلد الجهات القطرية</span></h1>
+        <p class="lead"><span data-l="en">A phishing site usually gets its certificate before the first message goes out, and every certificate is written in a public log. QACyberWatch reads those logs and compares the new names with Qatar’s banks, telecoms and government services.</span><span data-l="ar">يستخرج المحتال شهادة لموقعه في الغالب قبل أن يرسل أول رسالة، وكل شهادة تدون في سجل عام، فتقرأ الأداة هذه السجلات وتقارن الأسماء الجديدة بأسماء المصارف وشركات الاتصالات والجهات الحكومية في قطر.</span></p>
+        <div class="actions">
+          <a class="btn" href="demo/"><span data-l="en">Open the console</span><span data-l="ar">افتح الأداة</span></a>
+          <a class="btn line" href="https://github.com/SiteQ8/QACyberWatch"><span data-l="en">Code on GitHub</span><span data-l="ar">الشيفرة على GitHub</span></a>
+        </div>
       </div>
-      <p class="source" data-reveal style="--d:200ms"><span data-lang="en">From the relay archive, refreshed after every run</span><span data-lang="ar">من أرشيف المرحّل ويتجدد بعد كل تشغيل</span></p>
-    </div>
-  </div>
-</section>
 
-<section class="method" id="method" aria-labelledby="h-method">
-  <div class="frame">
-    <div class="sheet top bottom">
-      <div class="intro">
-        <h2 id="h-method" data-reveal><span data-lang="en">Read, score, triage</span><span data-lang="ar">قراءة وتقييم وفرز</span></h2>
-        <p data-reveal style="--d:120ms"><span data-lang="en">Every certificate browsers trust is written to a public log first. The tailer reads those logs directly, the engine scores each name, and the analyst works the few that matter.</span><span data-lang="ar">كل شهادة تثق بها المتصفحات تُكتب أولاً في سجل عام، فيقرأ التتبّع تلك السجلات مباشرة ويقيّم المحرك كل اسم ثم يعمل المحلل على القليل الذي يستحق.</span></p>
-      </div>
-      <svg class="diagram wide" viewBox="0 0 1200 266" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-      <rect x="185.4" y="176.3" width="12" height="12" class="q2"/>
-      <rect x="42.4" y="172.6" width="12" height="12" class="q1"/>
-      <rect x="23.1" y="86.6" width="12" height="12" class="q1"/>
-      <rect x="194.0" y="19.6" width="12" height="12" class="q2"/>
-      <rect x="33.5" y="112.4" width="12" height="12" class="q1"/>
-      <rect x="249.2" y="116.1" width="12" height="12" class="q1"/>
-      <rect x="302.0" y="47.2" width="12" height="12" class="q2"/>
-      <rect x="344.6" y="205.0" width="12" height="12" class="q1"/>
-      <rect x="272.8" y="60.5" width="12" height="12" class="q1"/>
-      <rect x="279.6" y="172.1" width="12" height="12" class="q2"/>
-      <rect x="285.5" y="136.1" width="12" height="12" class="q1"/>
-      <rect x="290.7" y="218.1" width="12" height="12" class="q1"/>
-      <rect x="33.1" y="211.9" width="12" height="12" class="q2"/>
-      <rect x="13.0" y="70.9" width="12" height="12" class="q1"/>
-      <rect x="285.1" y="75.5" width="12" height="12" class="q1"/>
-      <rect x="77.8" y="8.0" width="12" height="12" class="q2"/>
-      <rect x="358.8" y="148.5" width="12" height="12" class="q1"/>
-      <rect x="61.8" y="24.9" width="12" height="12" class="q1"/>
-      <rect x="310.1" y="38.9" width="12" height="12" class="q2"/>
-      <rect x="155.5" y="30.5" width="12" height="12" class="q1"/>
-      <rect x="132.5" y="167.6" width="12" height="12" class="q1"/>
-      <rect x="57.9" y="149.0" width="12" height="12" class="q2"/>
-      <rect x="237.8" y="99.1" width="12" height="12" class="q1"/>
-      <rect x="274.1" y="208.5" width="12" height="12" class="q1"/>
-      <rect x="84.3" y="244.0" width="12" height="12" class="q2"/>
-      <rect x="108.1" y="192.0" width="12" height="12" class="q1"/>
-      <rect x="88.1" y="199.9" width="12" height="12" class="q1"/>
-      <rect x="72.6" y="81.8" width="12" height="12" class="q2"/>
-      <rect x="294.1" y="207.6" width="12" height="12" class="q1"/>
-      <rect x="159.4" y="128.1" width="12" height="12" class="q1"/>
-      <rect x="249.9" y="174.2" width="12" height="12" class="q2"/>
-      <rect x="82.0" y="104.5" width="12" height="12" class="q1"/>
-      <rect x="92.9" y="208.8" width="12" height="12" class="q1"/>
-      <rect x="71.0" y="101.1" width="12" height="12" class="q2"/>
-      <rect x="85.8" y="224.9" width="12" height="12" class="q1"/>
-      <rect x="231.7" y="129.1" width="12" height="12" class="q1"/>
-      <rect x="34.5" y="61.6" width="12" height="12" class="q2"/>
-      <rect x="327.1" y="12.6" width="12" height="12" class="q1"/>
-      <rect x="266.6" y="15.0" width="12" height="12" class="q1"/>
-      <rect x="263.2" y="63.5" width="12" height="12" class="q2"/>
-      <rect x="21.0" y="221.7" width="12" height="12" class="q1"/>
-      <rect x="226.6" y="182.1" width="12" height="12" class="q1"/>
-      <rect x="192.2" y="76.7" width="12" height="12" class="q2"/>
-      <rect x="228.6" y="241.6" width="12" height="12" class="q1"/>
-      <rect x="45.6" y="155.1" width="12" height="12" class="q1"/>
-      <rect x="301.0" y="187.2" width="12" height="12" class="q2"/>
-      <rect x="59.1" y="201.7" width="12" height="12" class="q1"/>
-      <rect x="55.3" y="110.5" width="12" height="12" class="q1"/>
-      <rect x="8.0" y="64.9" width="12" height="12" class="q2"/>
-      <rect x="258.0" y="24.0" width="12" height="12" class="q1"/>
-      <rect x="346.6" y="144.5" width="12" height="12" class="q1"/>
-      <rect x="288.3" y="54.5" width="12" height="12" class="q2"/>
-      <rect x="79.6" y="55.1" width="12" height="12" class="q1"/>
-      <rect x="286.1" y="196.8" width="12" height="12" class="q1"/>
-      <rect x="424.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="424.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="424.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="439.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="439.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="439.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="454.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="454.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="454.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="469.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="469.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="469.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="484.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="484.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="484.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="499.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="499.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="499.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="514.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="514.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="514.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="529.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="529.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="529.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="544.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="544.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="544.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="559.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="559.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="559.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="574.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="574.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="574.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="589.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="589.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="589.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="604.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="604.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="604.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="619.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="619.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="619.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="634.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="634.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="634.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="649.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="649.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="649.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="664.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="664.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="664.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="679.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="679.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="679.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="694.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="694.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="694.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="709.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="709.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="709.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="724.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="724.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="724.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="739.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="739.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="739.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="754.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="754.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="754.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="769.0" y="111.0" width="12" height="12" class="q3"/>
-      <rect x="769.0" y="126.0" width="12" height="12" class="q3"/>
-      <rect x="769.0" y="141.0" width="12" height="12" class="q3"/>
-      <rect x="848.0" y="41.0" width="12" height="12" class="q4"/>
-      <rect x="876.0" y="41.0" width="12" height="12" class="q4"/>
-      <rect x="904.0" y="41.0" width="12" height="12" class="q4"/>
-      <rect x="932.0" y="41.0" width="12" height="12" class="q4"/>
-      <rect x="960.0" y="41.0" width="12" height="12" class="q4"/>
-      <rect x="988.0" y="41.0" width="12" height="12" class="q4"/>
-      <rect x="1016.0" y="41.0" width="12" height="12" class="q4"/>
-      <rect x="1044.0" y="41.0" width="12" height="12" class="q4"/>
-      <rect x="1072.0" y="41.0" width="12" height="12" class="q4"/>
-      <rect x="1100.0" y="41.0" width="12" height="12" class="q4"/>
-      <rect x="848.0" y="81.0" width="12" height="12" class="q4"/>
-      <rect x="876.0" y="81.0" width="12" height="12" class="q4"/>
-      <rect x="904.0" y="81.0" width="12" height="12" class="q4"/>
-      <rect x="932.0" y="81.0" width="12" height="12" class="q4"/>
-      <rect x="960.0" y="81.0" width="12" height="12" class="q4"/>
-      <rect x="988.0" y="81.0" width="12" height="12" class="q4"/>
-      <rect x="1016.0" y="81.0" width="12" height="12" class="q4"/>
-      <rect x="1044.0" y="81.0" width="12" height="12" class="q4"/>
-      <rect x="1072.0" y="81.0" width="12" height="12" class="q4"/>
-      <rect x="1100.0" y="81.0" width="12" height="12" class="q4"/>
-      <rect x="848.0" y="121.0" width="12" height="12" class="q4"/>
-      <rect x="876.0" y="121.0" width="12" height="12" class="q4"/>
-      <rect x="904.0" y="121.0" width="12" height="12" class="q4"/>
-      <rect x="932.0" y="121.0" width="12" height="12" class="q4"/>
-      <rect x="960.0" y="121.0" width="12" height="12" class="q4"/>
-      <rect x="988.0" y="121.0" width="12" height="12" class="q4"/>
-      <rect x="1016.0" y="121.0" width="12" height="12" class="q4"/>
-      <rect x="1044.0" y="121.0" width="12" height="12" class="q4"/>
-      <rect x="1072.0" y="121.0" width="12" height="12" class="q4"/>
-      <rect x="1100.0" y="121.0" width="12" height="12" class="q4"/>
-      <rect x="848.0" y="161.0" width="12" height="12" class="q4"/>
-      <rect x="876.0" y="161.0" width="12" height="12" class="q4"/>
-      <rect x="904.0" y="161.0" width="12" height="12" class="q4"/>
-      <rect x="932.0" y="161.0" width="12" height="12" class="q4"/>
-      <rect x="960.0" y="161.0" width="12" height="12" class="q4"/>
-      <rect x="988.0" y="161.0" width="12" height="12" class="q4"/>
-      <rect x="1016.0" y="161.0" width="12" height="12" class="q4"/>
-      <rect x="1044.0" y="161.0" width="12" height="12" class="q4"/>
-      <rect x="1072.0" y="161.0" width="12" height="12" class="q4"/>
-      <rect x="1100.0" y="161.0" width="12" height="12" class="q4"/>
-      <rect x="848.0" y="201.0" width="12" height="12" class="q4"/>
-      <rect x="876.0" y="201.0" width="12" height="12" class="q4"/>
-      <rect x="904.0" y="201.0" width="12" height="12" class="q4"/>
-      <rect x="932.0" y="201.0" width="12" height="12" class="q4"/>
-      <rect x="960.0" y="201.0" width="12" height="12" class="q4"/>
-      <rect x="988.0" y="201.0" width="12" height="12" class="q4"/>
-      <rect x="1016.0" y="201.0" width="12" height="12" class="q4"/>
-      <rect x="1044.0" y="201.0" width="12" height="12" class="q4"/>
-      <rect x="1072.0" y="201.0" width="12" height="12" class="q4"/>
-      <rect x="1100.0" y="201.0" width="12" height="12" class="q4"/>
-      </svg>
-
-      <div class="body">
-      <div class="cols">
-        <svg class="diagram stage s1" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-        <rect x="94.7" y="130.5" width="12" height="12" class="q2"/>
-        <rect x="23.2" y="127.7" width="12" height="12" class="q1"/>
-        <rect x="13.5" y="64.1" width="12" height="12" class="q1"/>
-        <rect x="99.0" y="14.6" width="12" height="12" class="q2"/>
-        <rect x="18.8" y="83.2" width="12" height="12" class="q1"/>
-        <rect x="126.6" y="85.9" width="12" height="12" class="q1"/>
-        <rect x="153.0" y="35.0" width="12" height="12" class="q2"/>
-        <rect x="174.3" y="151.7" width="12" height="12" class="q1"/>
-        <rect x="138.4" y="44.8" width="12" height="12" class="q1"/>
-        <rect x="141.8" y="127.4" width="12" height="12" class="q2"/>
-        <rect x="144.8" y="100.7" width="12" height="12" class="q1"/>
-        <rect x="147.4" y="161.4" width="12" height="12" class="q1"/>
-        <rect x="18.6" y="156.8" width="12" height="12" class="q2"/>
-        <rect x="8.5" y="52.5" width="12" height="12" class="q1"/>
-        <rect x="144.6" y="55.9" width="12" height="12" class="q1"/>
-        <rect x="40.9" y="6.0" width="12" height="12" class="q2"/>
-        <rect x="181.4" y="109.9" width="12" height="12" class="q1"/>
-        <rect x="32.9" y="18.5" width="12" height="12" class="q1"/>
-        <rect x="157.0" y="28.8" width="12" height="12" class="q2"/>
-        <rect x="79.8" y="22.6" width="12" height="12" class="q1"/>
-        <rect x="68.3" y="124.0" width="12" height="12" class="q1"/>
-        <rect x="31.0" y="110.2" width="12" height="12" class="q2"/>
-        <rect x="120.9" y="73.4" width="12" height="12" class="q1"/>
-        <rect x="139.0" y="154.3" width="12" height="12" class="q1"/>
-        <rect x="44.1" y="180.6" width="12" height="12" class="q2"/>
-        <rect x="56.0" y="142.1" width="12" height="12" class="q1"/>
-        <rect x="46.0" y="147.9" width="12" height="12" class="q1"/>
-        <rect x="38.3" y="60.6" width="12" height="12" class="q2"/>
-        <rect x="149.1" y="153.6" width="12" height="12" class="q1"/>
-        <rect x="81.7" y="94.8" width="12" height="12" class="q1"/>
-        <rect x="126.9" y="128.9" width="12" height="12" class="q2"/>
-        <rect x="43.0" y="77.4" width="12" height="12" class="q1"/>
-        <rect x="48.5" y="154.5" width="12" height="12" class="q1"/>
-        <rect x="37.5" y="74.9" width="12" height="12" class="q2"/>
-        <rect x="44.9" y="166.4" width="12" height="12" class="q1"/>
-        <rect x="117.9" y="95.6" width="12" height="12" class="q1"/>
-        <rect x="19.2" y="45.6" width="12" height="12" class="q2"/>
-        <rect x="165.6" y="9.4" width="12" height="12" class="q1"/>
-        <rect x="135.3" y="11.2" width="12" height="12" class="q1"/>
-        <rect x="133.6" y="47.1" width="12" height="12" class="q2"/>
-        <rect x="12.5" y="164.0" width="12" height="12" class="q1"/>
-        <rect x="115.3" y="134.7" width="12" height="12" class="q1"/>
-        <rect x="98.1" y="56.8" width="12" height="12" class="q2"/>
-        <rect x="116.3" y="178.8" width="12" height="12" class="q1"/>
-        </svg>
-        <div data-reveal><h3><span data-lang="en">Read</span><span data-lang="ar">القراءة</span></h3><p><span data-lang="en">RFC 6962 and Static CT API logs, every shard that can still receive a new certificate, with a built-in X.509 reader.</span><span data-lang="ar">سجلات RFC 6962 وStatic CT API وكل جزء ما زال يستقبل شهادات جديدة، بقارئ X.509 مدمج.</span></p></div>
-        <svg class="diagram stage s2" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-        <rect x="10.0" y="78.0" width="12" height="12" class="q3"/>
-        <rect x="25.0" y="78.0" width="12" height="12" class="q3"/>
-        <rect x="40.0" y="78.0" width="12" height="12" class="q3"/>
-        <rect x="55.0" y="78.0" width="12" height="12" class="q3"/>
-        <rect x="70.0" y="78.0" width="12" height="12" class="q3"/>
-        <rect x="85.0" y="78.0" width="12" height="12" class="q3"/>
-        <rect x="100.0" y="78.0" width="12" height="12" class="q3"/>
-        <rect x="115.0" y="78.0" width="12" height="12" class="q3"/>
-        <rect x="130.0" y="78.0" width="12" height="12" class="q3"/>
-        <rect x="145.0" y="78.0" width="12" height="12" class="q3"/>
-        <rect x="160.0" y="78.0" width="12" height="12" class="q3"/>
-        <rect x="175.0" y="78.0" width="12" height="12" class="q3"/>
-        <rect x="10.0" y="93.0" width="12" height="12" class="q3"/>
-        <rect x="25.0" y="93.0" width="12" height="12" class="q3"/>
-        <rect x="40.0" y="93.0" width="12" height="12" class="q3"/>
-        <rect x="55.0" y="93.0" width="12" height="12" class="q3"/>
-        <rect x="70.0" y="93.0" width="12" height="12" class="q3"/>
-        <rect x="85.0" y="93.0" width="12" height="12" class="q3"/>
-        <rect x="100.0" y="93.0" width="12" height="12" class="q3"/>
-        <rect x="115.0" y="93.0" width="12" height="12" class="q3"/>
-        <rect x="130.0" y="93.0" width="12" height="12" class="q3"/>
-        <rect x="145.0" y="93.0" width="12" height="12" class="q3"/>
-        <rect x="160.0" y="93.0" width="12" height="12" class="q3"/>
-        <rect x="175.0" y="93.0" width="12" height="12" class="q3"/>
-        <rect x="10.0" y="108.0" width="12" height="12" class="q3"/>
-        <rect x="25.0" y="108.0" width="12" height="12" class="q3"/>
-        <rect x="40.0" y="108.0" width="12" height="12" class="q3"/>
-        <rect x="55.0" y="108.0" width="12" height="12" class="q3"/>
-        <rect x="70.0" y="108.0" width="12" height="12" class="q3"/>
-        <rect x="85.0" y="108.0" width="12" height="12" class="q3"/>
-        <rect x="100.0" y="108.0" width="12" height="12" class="q3"/>
-        <rect x="115.0" y="108.0" width="12" height="12" class="q3"/>
-        <rect x="130.0" y="108.0" width="12" height="12" class="q3"/>
-        <rect x="145.0" y="108.0" width="12" height="12" class="q3"/>
-        <rect x="160.0" y="108.0" width="12" height="12" class="q3"/>
-        <rect x="175.0" y="108.0" width="12" height="12" class="q3"/>
-        </svg>
-        <div data-reveal style="--d:90ms"><h3><span data-lang="en">Score</span><span data-lang="ar">التقييم</span></h3><p><span data-lang="en">Thirty-four Qatari brand profiles, 94 keywords in Latin and Arabic script, homoglyphs, lure words, risky endings and hosting platforms.</span><span data-lang="ar">أربع وثلاثون علامة قطرية و94 كلمة مفتاحية بالحرفين اللاتيني والعربي والأحرف المتشابهة وكلمات الإغراء والنهايات الخطرة ومنصات الاستضافة.</span></p></div>
-        <svg class="diagram stage s3" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-        <rect x="16.0" y="28.0" width="12" height="12" class="q4"/>
-        <rect x="48.0" y="28.0" width="12" height="12" class="q4"/>
-        <rect x="80.0" y="28.0" width="12" height="12" class="q4"/>
-        <rect x="112.0" y="28.0" width="12" height="12" class="q4"/>
-        <rect x="144.0" y="28.0" width="12" height="12" class="q4"/>
-        <rect x="176.0" y="28.0" width="12" height="12" class="q4"/>
-        <rect x="16.0" y="60.0" width="12" height="12" class="q4"/>
-        <rect x="48.0" y="60.0" width="12" height="12" class="q4"/>
-        <rect x="80.0" y="60.0" width="12" height="12" class="q4"/>
-        <rect x="112.0" y="60.0" width="12" height="12" class="q4"/>
-        <rect x="144.0" y="60.0" width="12" height="12" class="q4"/>
-        <rect x="176.0" y="60.0" width="12" height="12" class="q4"/>
-        <rect x="16.0" y="92.0" width="12" height="12" class="q4"/>
-        <rect x="48.0" y="92.0" width="12" height="12" class="q4"/>
-        <rect x="80.0" y="92.0" width="12" height="12" class="q4"/>
-        <rect x="112.0" y="92.0" width="12" height="12" class="q4"/>
-        <rect x="144.0" y="92.0" width="12" height="12" class="q4"/>
-        <rect x="176.0" y="92.0" width="12" height="12" class="q4"/>
-        <rect x="16.0" y="124.0" width="12" height="12" class="q4"/>
-        <rect x="48.0" y="124.0" width="12" height="12" class="q4"/>
-        <rect x="80.0" y="124.0" width="12" height="12" class="q4"/>
-        <rect x="112.0" y="124.0" width="12" height="12" class="q4"/>
-        <rect x="144.0" y="124.0" width="12" height="12" class="q4"/>
-        <rect x="176.0" y="124.0" width="12" height="12" class="q4"/>
-        <rect x="16.0" y="156.0" width="12" height="12" class="q4"/>
-        <rect x="48.0" y="156.0" width="12" height="12" class="q4"/>
-        <rect x="80.0" y="156.0" width="12" height="12" class="q4"/>
-        <rect x="112.0" y="156.0" width="12" height="12" class="q4"/>
-        <rect x="144.0" y="156.0" width="12" height="12" class="q4"/>
-        <rect x="176.0" y="156.0" width="12" height="12" class="q4"/>
-        </svg>
-        <div data-reveal style="--d:180ms"><h3><span data-lang="en">Triage</span><span data-lang="ar">الفرز</span></h3><p><span data-lang="en">Alerts with evidence, a diff against the real name, DNS and registration age, then STIX and CSV when handing off.</span><span data-lang="ar">تنبيهات مع الأدلة ومقارنة بالاسم الحقيقي وبيانات DNS وعمر التسجيل، ثم تصدير STIX وCSV عند التسليم.</span></p></div>
-      </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="plate">
-  <figure>
-    <img src="assets/islamicartmuseumdohaskyline.jpg" width="1000" height="675" loading="lazy" decoding="async" alt="The Museum of Islamic Art in Doha at dusk, with the towers of West Bay across the water">
-    <figcaption><span data-lang="en">Doha: the Museum of Islamic Art, with West Bay across the water. Photograph by Mohamod Fasil, CC BY 2.0, via Wikimedia Commons.</span><span data-lang="ar">الدوحة: متحف الفن الإسلامي والخليج الغربي عبر الماء، تصوير &#x2068;Mohamod Fasil&#x2069; برخصة &#x2068;CC BY 2.0&#x2069; عبر ويكيميديا كومنز.</span></figcaption>
-  </figure>
-</div>
-
-<section class="features" id="verdict-section" aria-labelledby="h-verdict">
-  <div class="frame">
-    <div class="lay">
-      <h2 id="h-verdict" data-reveal><span data-lang="en">One verdict, explained</span><span data-lang="ar">حكم واحد مشروح</span></h2>
-      <div class="note left" data-for="p-reg" data-reveal style="--d:80ms"><b><span data-lang="en">Registrable domain</span><span data-lang="ar">النطاق القابل للتسجيل</span></b><p><span data-lang="en">The engine knows the Qatari suffixes, so sadad.qa and sadad-pay-qa.top are never confused.</span><span data-lang="ar">يعرف المحرك النهايات القطرية فلا يخلط بين sadad.qa وsadad-pay-qa.top.</span></p></div>
-      <div class="note left" data-for="p-brand" data-reveal style="--d:160ms"><b><span data-lang="en">Brand match</span><span data-lang="ar">مطابقة العلامة</span></b><p><span data-lang="en">Sadad is a critical-priority payment brand, so its name in a label weighs more.</span><span data-lang="ar">سداد علامة دفع ذات أولوية حرجة فيحمل اسمها وزنًا أكبر في التقييم.</span></p></div>
-      <div class="note left" data-for="p-ind" data-reveal style="--d:240ms"><b><span data-lang="en">Lure words and context</span><span data-lang="ar">كلمات الإغراء والسياق</span></b><p><span data-lang="en">Pay and qa next to the brand are the combination scam pages use.</span><span data-lang="ar">كلمتا pay وqa بجوار العلامة هما التركيبة التي تستخدمها صفحات الاحتيال.</span></p></div>
-      <div class="note right" data-for="p-tld" data-reveal style="--d:80ms"><b><span data-lang="en">Risky ending</span><span data-lang="ar">نهاية خطرة</span></b><p><span data-lang="en">A brand name on an abuse-prone ending such as .top adds its own weight.</span><span data-lang="ar">اسم علامة على نهاية معرّضة للإساءة مثل ‎.top‎ يضيف وزناً خاصاً به.</span></p></div>
-      <div class="note right" data-for="p-diff" data-reveal style="--d:160ms"><b><span data-lang="en">Look-alike diff</span><span data-lang="ar">مقارنة التشابه</span></b><p><span data-lang="en">The official name beside the candidate, with the added parts marked.</span><span data-lang="ar">الاسم الرسمي بجوار الاسم المرشح مع تعليم الأجزاء المضافة.</span></p></div>
-      <div class="note right" data-for="p-act" data-reveal style="--d:240ms"><b><span data-lang="en">What happens next</span><span data-lang="ar">ما يحدث بعد ذلك</span></b><p><span data-lang="en">Open the alert in the console, allowlist a legitimate name, or copy the indicator.</span><span data-lang="ar">افتح التنبيه في وحدة التحكم أو أدرج اسماً مشروعاً في القائمة الآمنة أو انسخ المؤشر.</span></p></div>
-
-      <div class="panel" data-ui lang="en">
-        <div class="ph" data-part="p-reg"><div class="pd">sadad-pay-qa.top</div><div class="pl">high, 73 of 100</div></div>
-        <div class="pbar" aria-hidden="true"><b></b></div>
-        <div class="pk" data-part="p-reg"><b>Registrable domain</b><span>sadad-pay-qa.top, suffix .top, two labels, not an IDN</span></div>
-        <div class="pk" data-part="p-brand"><b>Matched brand</b><span>Sadad Qatar (payments, critical priority), official sadad.qa</span></div>
-        <div class="pk" data-part="p-ind"><b>Indicators</b>
-          <ul class="pi">
-            <li><span>Brand sadad combined with pay, qa</span><em>+35</em></li>
-            <li><span>Critical-priority protected brand</span><em>+10</em></li>
-            <li data-part="p-tld"><span>Medium-risk TLD .top</span><em>+10</em></li>
-            <li data-part="p-tld"><span>Brand on an abuse-prone TLD</span><em>+8</em></li>
-            <li><span>TLD-like token inside a label: qa</span><em>+10</em></li>
+      <div class="sheet" id="check">
+        <h2><span data-l="en">Try the engine on a name</span><span data-l="ar">جرب المحرك على اسم</span></h2>
+        <form class="bar" id="form">
+          <input id="q" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" value="sadad-pay-qa.top" aria-label="Domain name | اسم النطاق">
+          <button type="submit"><span data-l="en">Check</span><span data-l="ar">افحص</span></button>
+        </form>
+        <div class="try">
+          <button type="button" data-try="qnь.com"><span data-l="en">Another alphabet</span><span data-l="ar">أبجدية أخرى</span></button>
+          <button type="button" data-try="الريان-تحديث.com"><span data-l="en">A name in Arabic</span><span data-l="ar">اسم بالعربية</span></button>
+          <button type="button" data-try="login.qnb.com"><span data-l="en">The bank itself</span><span data-l="ar">المصرف نفسه</span></button>
+        </div>
+        <div class="found" id="found" aria-live="polite">
+          <p class="name"><bdi class="host" dir="ltr"><mark>sadad</mark>-pay-qa.top</bdi></p>
+          <p class="score lv-high"><b class="n" dir="ltr">73</b> <span><span data-l="en">of 100, <b>high risk</b></span><span data-l="ar">من 100، <b>خطر مرتفع</b></span></span></p>
+          <ul class="why">
+            <li><span><span data-l="en">The name sadad joined to pay, qa</span><span data-l="ar">اسم <bdi>sadad</bdi> مركب مع <bdi>pay, qa</bdi></span></span><span>+35</span></li>
+            <li><span><span data-l="en">A protected name of critical priority</span><span data-l="ar">اسم محمي ذو أولوية حرجة</span></span><span>+10</span></li>
+            <li><span><span data-l="en">An ending that is often abused: .top</span><span data-l="ar">نهاية يكثر استغلالها: <bdi dir="ltr">.top</bdi></span></span><span>+10</span></li>
+            <li><span><span data-l="en">A country code inside the name: qa</span><span data-l="ar">رمز دولة داخل الاسم: <bdi>qa</bdi></span></span><span>+10</span></li>
+            <li><span><span data-l="en">A protected name on such an ending</span><span data-l="ar">اسم محمي على هذه النهاية</span></span><span>+8</span></li>
           </ul>
         </div>
-        <div class="pdiff" data-part="p-diff"><b style="display:block;font-weight:600;color:var(--ink-2)">Look-alike diff</b><div>sadad.qa</div><div>sadad<mark>-pay-qa</mark>.<mark>top</mark></div></div>
-        <div class="pk" data-part="p-act"><b>Recommendation</b><span>High priority: add to the blocklist, check the registration and notify the brand's security team.</span></div>
-        <div class="pact" data-part="p-act"><a class="btn inverse" href="demo/#scan=sadad-pay-qa.top">Open in the console</a><button class="btn ghost" type="button" data-copy="sadad-pay-qa.top">Copy IOC</button></div>
+        <p class="small"><span data-l="en">The check runs in this page and looks nothing up. The look-alikes in the examples are made up.</span><span data-l="ar">يجري الفحص داخل هذه الصفحة ولا يستعلم عن أي نطاق، والأسماء المقلدة في الأمثلة مختلقة.</span></p>
       </div>
     </div>
-  </div>
-</section>
+  </section>
+  <div class="saw" aria-hidden="true"></div>
 
-<section class="showcase is-live" id="feed" aria-labelledby="h-feed">
-  <div class="frame">
-    <h2 id="h-feed" data-reveal><span data-lang="en">The feed, <span data-state>live</span></span><span data-lang="ar">البث <span data-state-ar>مباشر</span></span></h2>
-    <p class="lead" data-reveal style="--d:120ms"><span data-lang="en">The same switch starts the console reading the logs from your browser. Here it runs the relay's latest matches.</span><span data-lang="ar">المفتاح نفسه يُشغّل قراءة السجلات من متصفحك في وحدة التحكم، وهنا يُجري آخر مطابقات المرحّل.</span></p>
-    <div class="ticker" aria-hidden="true"><ul id="tape"></ul></div>
-    <button class="switch" id="feedSwitch" type="button" role="switch" aria-checked="true" data-ui><span class="lab"><span data-lang="en">Tail CT logs</span><span data-lang="ar">تتبّع سجلات الشهادات</span></span><span class="thumb" aria-hidden="true"></span><span class="val"><span data-lang="en" data-val>Live</span><span data-lang="ar" data-val-ar>مباشر</span></span></button>
-  </div>
-</section>
-
-<section class="brands" id="brands" aria-labelledby="h-brands">
-  <div class="bg" aria-hidden="true"><img class="city" src="assets/doha-dhow-harbour-skyline-view-at-night.jpg" width="1920" height="1177" loading="lazy" decoding="async" alt=""><div class="scrim"></div></div>
-  <div class="frame">
-    <div class="lay">
-      <h2 id="h-brands" data-reveal><span data-lang="en">Thirty-four names under watch</span><span data-lang="ar">أربعة وثلاثون اسمًا تحت المراقبة</span></h2>
-      <div class="sheet top bottom">
-        <p class="shh"><span data-lang="en">The watch list</span><span data-lang="ar">قائمة المراقبة</span></p>
-        <p class="note"><span data-lang="en">Each name with its official domain and its Arabic name, as the engine knows them.</span><span data-lang="ar">كل اسم مع نطاقه الرسمي واسمه العربي كما يعرفهما المحرك.</span></p>
-        <ul class="sectors">
-        <li class="group">
-          <h3><span data-lang="en">Banking</span><span data-lang="ar">المصارف</span></h3>
-          <ul>
-            <li><span class="n">Qatar National Bank</span><span class="d" dir="ltr">qnb.com</span><span class="a" lang="ar">بنك قطر الوطني</span></li>
-            <li><span class="n">Commercial Bank of Qatar</span><span class="d" dir="ltr">cbq.qa</span><span class="a" lang="ar">البنك التجاري</span></li>
-            <li><span class="n">Doha Bank</span><span class="d" dir="ltr">dohabank.com</span><span class="a" lang="ar">بنك الدوحة</span></li>
-            <li><span class="n">Qatar Islamic Bank</span><span class="d" dir="ltr">qib.com.qa</span><span class="a" lang="ar">مصرف قطر الإسلامي</span></li>
-            <li><span class="n">Masraf Al Rayan</span><span class="d" dir="ltr">alrayan.com</span><span class="a" lang="ar">مصرف الريان</span></li>
-            <li><span class="n">Dukhan Bank</span><span class="d" dir="ltr">dukhanbank.com</span><span class="a" lang="ar">بنك دخان</span></li>
-            <li><span class="n">Ahlibank Qatar</span><span class="d" dir="ltr">ahlibank.com.qa</span><span class="a" lang="ar">البنك الأهلي</span></li>
-            <li><span class="n">Qatar International Islamic Bank</span><span class="d" dir="ltr">qiib.com.qa</span><span class="a" lang="ar">البنك الدولي الإسلامي</span></li>
-            <li><span class="n">Qatar Development Bank</span><span class="d" dir="ltr">qdb.qa</span><span class="a" lang="ar">بنك قطر للتنمية</span></li>
-            <li><span class="n">Qatar Central Bank</span><span class="d" dir="ltr">qcb.gov.qa</span><span class="a" lang="ar">مصرف قطر المركزي</span></li>
-          </ul>
-        </li>
-        <li class="group">
-          <h3><span data-lang="en">Payments</span><span data-lang="ar">الدفع</span></h3>
-          <ul>
-            <li><span class="n">Himyan card scheme and NAPS switch</span><span class="d" dir="ltr"><span data-lang="en">keywords only</span><span data-lang="ar">كلمات فقط</span></span><span class="a" lang="ar">حميان</span></li>
-            <li><span class="n">Sadad Qatar</span><span class="d" dir="ltr">sadad.qa</span><span class="a" lang="ar">سداد</span></li>
-          </ul>
-        </li>
-        <li class="group">
-          <h3><span data-lang="en">Finance</span><span data-lang="ar">المال</span></h3>
-          <ul>
-            <li><span class="n">Qatar Financial Centre</span><span class="d" dir="ltr">qfc.qa</span><span class="a" lang="ar">مركز قطر للمال</span></li>
-          </ul>
-        </li>
-        <li class="group">
-          <h3><span data-lang="en">Telecom</span><span data-lang="ar">الاتصالات</span></h3>
-          <ul>
-            <li><span class="n">Ooredoo Qatar</span><span class="d" dir="ltr">ooredoo.qa</span><span class="a" lang="ar">أوريدو</span></li>
-            <li><span class="n">Vodafone Qatar</span><span class="d" dir="ltr">vodafone.qa</span><span class="a" lang="ar">فودافون قطر</span></li>
-          </ul>
-        </li>
-        <li class="group">
-          <h3><span data-lang="en">Government and public services</span><span data-lang="ar">الحكومة والخدمات العامة</span></h3>
-          <ul>
-            <li><span class="n">Hukoomi</span><span class="d" dir="ltr">hukoomi.gov.qa</span><span class="a" lang="ar">حكومي</span></li>
-            <li><span class="n">Ministry of Interior Qatar (MOI) and Metrash</span><span class="d" dir="ltr">moi.gov.qa</span><span class="a" lang="ar">وزارة الداخلية</span></li>
-            <li><span class="n">National Cyber Security Agency (NCSA) and Q-CERT</span><span class="d" dir="ltr">ncsa.gov.qa</span><span class="a" lang="ar">الوكالة الوطنية للأمن السيبراني</span></li>
-            <li><span class="n">Ministry of Public Health</span><span class="d" dir="ltr">moph.gov.qa</span><span class="a" lang="ar">وزارة الصحة</span></li>
-            <li><span class="n">Ministry of Communications and Information Technology</span><span class="d" dir="ltr">mcit.gov.qa</span><span class="a" lang="ar">وزارة الاتصالات</span></li>
-            <li><span class="n">Ministry of Commerce and Industry</span><span class="d" dir="ltr">moci.gov.qa</span><span class="a" lang="ar">وزارة التجارة</span></li>
-            <li><span class="n">Ashghal</span><span class="d" dir="ltr">ashghal.gov.qa</span><span class="a" lang="ar">أشغال</span></li>
-            <li><span class="n">Qatar Post</span><span class="d" dir="ltr">qpost.qa</span><span class="a" lang="ar">بريد قطر</span></li>
-          </ul>
-        </li>
-        <li class="group">
-          <h3><span data-lang="en">Health</span><span data-lang="ar">الصحة</span></h3>
-          <ul>
-            <li><span class="n">Hamad Medical Corporation</span><span class="d" dir="ltr">hamad.qa</span><span class="a" lang="ar">مؤسسة حمد الطبية</span></li>
-          </ul>
-        </li>
-        <li class="group">
-          <h3><span data-lang="en">Energy and utilities</span><span data-lang="ar">الطاقة والمرافق</span></h3>
-          <ul>
-            <li><span class="n">Kahramaa</span><span class="d" dir="ltr">km.qa</span><span class="a" lang="ar">كهرماء</span></li>
-            <li><span class="n">QatarEnergy</span><span class="d" dir="ltr">qatarenergy.qa</span><span class="a" lang="ar">قطر للطاقة</span></li>
-          </ul>
-        </li>
-        <li class="group">
-          <h3><span data-lang="en">Aviation</span><span data-lang="ar">الطيران</span></h3>
-          <ul>
-            <li><span class="n">Qatar Airways</span><span class="d" dir="ltr">qatarairways.com</span><span class="a" lang="ar">القطرية</span></li>
-            <li><span class="n">Hamad International Airport</span><span class="d" dir="ltr">dohahamadairport.com</span><span class="a" lang="ar">مطار حمد الدولي</span></li>
-          </ul>
-        </li>
-        <li class="group">
-          <h3><span data-lang="en">Charity</span><span data-lang="ar">العمل الخيري</span></h3>
-          <ul>
-            <li><span class="n">Qatar Charity</span><span class="d" dir="ltr">qcharity.org</span><span class="a" lang="ar">قطر الخيرية</span></li>
-            <li><span class="n">Qatar Red Crescent Society</span><span class="d" dir="ltr">qrcs.org.qa</span><span class="a" lang="ar">الهلال الأحمر القطري</span></li>
-          </ul>
-        </li>
-        <li class="group">
-          <h3><span data-lang="en">Commerce</span><span data-lang="ar">التجارة</span></h3>
-          <ul>
-            <li><span class="n">Snoonu</span><span class="d" dir="ltr">snoonu.com</span><span class="a" lang="ar">سنونو</span></li>
-            <li><span class="n">Talabat Qatar</span><span class="d" dir="ltr">talabat.com</span><span class="a" lang="ar">طلبات</span></li>
-          </ul>
-        </li>
-        <li class="group">
-          <h3><span data-lang="en">Education</span><span data-lang="ar">التعليم</span></h3>
-          <ul>
-            <li><span class="n">Qatar University</span><span class="d" dir="ltr">qu.edu.qa</span><span class="a" lang="ar">جامعة قطر</span></li>
-            <li><span class="n">Qatar Foundation</span><span class="d" dir="ltr">qf.org.qa</span><span class="a" lang="ar">مؤسسة قطر</span></li>
-          </ul>
-        </li>
-        </ul>
-        <p class="close"><span data-lang="en">Brand names identify what the tool protects and remain their owners'.<br>Add your own under brands in config.yaml.</span><span data-lang="ar">أسماء العلامات تعرّف ما تحميه الأداة وتبقى ملكاً لأصحابها.<br>أضف أسماءك تحت brands في config.yaml.</span></p>
+  <section class="band" id="register">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <h2><span data-l="en">A register of new names</span><span data-l="ar">سجل الأسماء الجديدة</span></h2>
+          <p id="sum"><span data-l="en">Several times a day the tool reads the public logs for about 25 minutes and records the names that match its watch list. From 8 to 22 December 2026 it recorded 2,175 names, and 298 of them scored medium or higher.</span><span data-l="ar">تقرأ الأداة السجلات العامة عدة مرات في اليوم، نحو 25 دقيقة في كل مرة، وتسجل الأسماء التي تطابق قائمة المراقبة، وقد سجلت 2,175 اسما من 8 إلى 22 ديسمبر 2026، منها 298 اسما بدرجة متوسطة أو أعلى.</span></p>
+          <p><span data-l="en">Most names score low. A name in the register is a candidate for review, not an accusation.</span><span data-l="ar">ومعظم الأسماء درجتها منخفضة، وورود الاسم في السجل يعني أنه مرشح للمراجعة وليس متهما.</span></p>
+        </div>
+        <figure>
+          <figcaption><span data-l="en">Names recorded each day</span><span data-l="ar">الأسماء المسجلة في كل يوم</span></figcaption>
+          <div class="days" id="days" style="--n:15" aria-hidden="true"></div>
+          <p class="ends-of" id="ends"></p>
+        </figure>
       </div>
-      <p class="credit" data-reveal style="--d:200ms"><span data-lang="en">West Bay at night from the dhow harbour. Photograph by Zairon, CC BY 4.0, via Wikimedia Commons.</span><span data-lang="ar">الخليج الغربي ليلاً من مرسى المراكب، تصوير &#x2068;Zairon&#x2069; برخصة &#x2068;CC BY 4.0&#x2069; عبر ويكيميديا كومنز.</span></p>
+      <table class="log">
+        <caption><span data-l="en">The latest from the logs</span><span data-l="ar">آخر ما ورد في السجلات</span></caption>
+        <thead><tr>
+          <th scope="col"><span data-l="en">Doha time</span><span data-l="ar">بتوقيت الدوحة</span></th>
+          <th scope="col"><span data-l="en">Name</span><span data-l="ar">الاسم</span></th>
+          <th scope="col" class="x"><span data-l="en">What it matched</span><span data-l="ar">ما طابقه</span></th>
+          <th scope="col" class="x"><span data-l="en">Issuer of the certificate</span><span data-l="ar">مصدر الشهادة</span></th>
+          <th scope="col"><span data-l="en">Score</span><span data-l="ar">الدرجة</span></th>
+        </tr></thead>
+        <tbody id="rows"><tr><td></td><td colspan="4"><span data-l="en">Loading the register</span><span data-l="ar">جار تحميل السجل</span></td></tr></tbody>
+      </table>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="about" id="qatar" aria-labelledby="h-about">
-  <div class="frame">
-    <div class="sheet top bottom">
-      <h2 id="h-about" data-reveal><span data-lang="en">Built for Qatar's institutions</span><span data-lang="ar">مبنيّ لمؤسسات قطر</span></h2>
-      <p class="story"><span data-lang="en"><b>QACyberWatch</b> is independent and open. It is not an official product of any Qatari authority, and it says so. What it offers Qatar's institutions is evidence: a national-scale feed of candidate impersonation infrastructure that <mark>NCSA</mark>, <mark>Q-CERT</mark> and sector CERTs can audit and extend; monitoring of a public attack surface and structured records that support the security monitoring, incident management and third-party risk activities of the <mark>NIA standard</mark>; and the early detection of phishing infrastructure against banks and payment services, including Himyan and NAPS, that <mark>Qatar Central Bank</mark> expects of licensed institutions. Everything is <mark>MIT licensed</mark>, <mark>455 tests</mark> run on every change, and the Python and JavaScript engines are checked for identical verdicts. Findings are candidates for review that belong with the brand owner and with NCSA before anyone publishes them. <a href="https://github.com/SiteQ8/QACyberWatch/blob/main/docs/qatar-alignment.md"><mark class="deep">Read how it maps to Qatar's frameworks.</mark></a></span><span data-lang="ar"><b>QACyberWatch</b> أداة مستقلة ومفتوحة المصدر وليست منتجاً رسمياً لأي جهة قطرية وتقول ذلك بوضوح، وما تقدمه لمؤسسات قطر هو الدليل، أي بث على نطاق وطني لبنية انتحال محتملة تستطيع <mark>الوكالة الوطنية للأمن السيبراني</mark> و<mark>Q-CERT</mark> وفرق الاستجابة القطاعية مراجعته وتوسيعه، ومراقبة لسطح هجوم عام وسجلات منظمة تدعم أنشطة المراقبة الأمنية وإدارة الحوادث ومخاطر الأطراف الثالثة في <mark>معيار NIA</mark>، وكشفاً مبكراً لبنية التصيد ضد البنوك وخدمات الدفع ومنها حميان وNAPS كما يتوقع <mark>مصرف قطر المركزي</mark> من المؤسسات المرخّصة. الأداة بالكامل <mark>برخصة MIT</mark> ويعمل <mark>455 اختباراً</mark> عند كل تغيير ويُفحص محركا Python وJavaScript للتأكد من تطابق أحكامهما، والنتائج مرشّحة للمراجعة ومكانها عند صاحب العلامة وعند الوكالة الوطنية للأمن السيبراني قبل أن ينشرها أحد. <a href="https://github.com/SiteQ8/QACyberWatch/blob/main/docs/qatar-alignment.md"><mark class="deep">اقرأ كيف تتوافق الأداة مع أطر قطر.</mark></a></span></p>
+  <section class="band white" id="signs">
+    <div class="wrap">
+      <h2><span data-l="en">What gives a name away</span><span data-l="ar">ما الذي يكشف الاسم المقلد</span></h2>
+      <p><span data-l="en">Four made-up names, with what the engine says about each. It runs in the browser and on a server, and the tests compare the two on the same names.</span><span data-l="ar">أربعة أسماء مختلقة وما يقوله المحرك عن كل منها، وهو يعمل في المتصفح وعلى الخادم، والاختبارات تقارن بين نتيجتيهما على الأسماء نفسها.</span></p>
+      <ul class="signs">
+        <li><bdi class="host" dir="ltr"><mark>hukoomi</mark>-qa-renewal.online</bdi><p><b><span data-l="en">A government name outside gov.qa</span><span data-l="ar">اسم جهة حكومية خارج <bdi>gov.qa</bdi></span></b><span data-l="en">A word that hurries the reader was added, on an ending that is often abused.</span><span data-l="ar">أضيفت إليه كلمة تستعجل القارئ، على نهاية يكثر استغلالها.</span></p><div class="pts lv-critical"><b>100</b><span data-l="en">critical</span><span data-l="ar">حرج</span></div></li>
+        <li><bdi class="host" dir="ltr">qn<mark>ь</mark>.com</bdi><p><b><span data-l="en">One letter from another alphabet</span><span data-l="ar">حرف واحد من أبجدية أخرى</span></b><span data-l="en">The last letter is Cyrillic, and the engine turns it back into the b it imitates.</span><span data-l="ar">الحرف الأخير سيريلي، فيرده المحرك إلى حرف <bdi>b</bdi> الذي يقلده.</span></p><div class="pts lv-critical"><b>80</b><span data-l="en">critical</span><span data-l="ar">حرج</span></div></li>
+        <li><bdi class="host" dir="ltr"><mark>sadad</mark>-pay-qa.top</bdi><p><b><span data-l="en">Words joined to a real name</span><span data-l="ar">كلمات ملحقة باسم حقيقي</span></b><span data-l="en">The payment service is real, but it lives at sadad.qa.</span><span data-l="ar">خدمة الدفع حقيقية، لكن <bdi>sadad.qa</bdi> هو موقعها.</span></p><div class="pts lv-high"><b>73</b><span data-l="en">high</span><span data-l="ar">مرتفع</span></div></li>
+        <li><bdi class="host" dir="ltr">الريان-<mark>تحديث</mark>.com</bdi><p><b><span data-l="en">An Arabic name with a lure</span><span data-l="ar">اسم عربي معه كلمة استدراج</span></b><span data-l="en">The bank’s name in Arabic beside the word for update.</span><span data-l="ar">اسم المصرف بالعربية وبجواره كلمة «تحديث».</span></p><div class="pts lv-medium"><b>55</b><span data-l="en">medium</span><span data-l="ar">متوسط</span></div></li>
+      </ul>
     </div>
-  </div>
-</section>
+  </section>
 
-<a class="cta" id="open" href="demo/" aria-label="Open the console">
-  <div class="frame">
-    <div class="top">
-      <p><span data-lang="en">The console tails the logs from your browser and keeps everything on your device, with no account.</span><span data-lang="ar">تقرأ وحدة التحكم السجلات من متصفحك وتُبقي كل شيء على جهازك من غير حساب.</span></p>
-      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M12 36L36 12M16 12h20v20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square"/></svg>
+  <section class="band" id="names">
+    <div class="wrap">
+      <h2><span data-l="en">The names it protects</span><span data-l="ar">الأسماء التي تحميها الأداة</span></h2>
+      <p><span data-l="en">There are 34 profiles, each with its official domains, its other names in Latin and Arabic letters, and a priority. You add your own in the settings. The names say what the tool protects. They belong to their owners, who have no part in this project.</span><span data-l="ar">في الأداة 34 ملفا، وفي كل ملف النطاقات الرسمية والأسماء الأخرى بالحروف اللاتينية والعربية ودرجة الأولوية، ولك أن تضيف أسماءك في الإعدادات، والأسماء مذكورة هنا لبيان ما تحميه الأداة فقط، وهي ملك لأصحابها ولا صلة لهم بهذا المشروع.</span></p>
+      <div class="names">
+        <figure class="place">
+          <img src="assets/islamicartmuseumdohaskyline.jpg" width="1000" height="675" loading="lazy" alt="Doha at dusk: the Museum of Islamic Art and the towers of West Bay across the water | الدوحة عند الغروب، وفيها متحف الفن الإسلامي وأبراج الخليج الغربي عبر الماء">
+          <figcaption><span data-l="en">The Museum of Islamic Art, Doha. Photograph by Mohamod Fasil, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:IslamicArtMuseumDohaSkyline.jpg">Wikimedia Commons</a></span><span data-l="ar">متحف الفن الإسلامي في الدوحة بعدسة <bdi>Mohamod Fasil</bdi> من <a href="https://commons.wikimedia.org/wiki/File:IslamicArtMuseumDohaSkyline.jpg">ويكيميديا كومنز</a> برخصة <a href="https://creativecommons.org/licenses/by/2.0"><bdi>CC BY 2.0</bdi></a></span></figcaption>
+        </figure>
+        <dl class="rows">
+          <div><dt><span data-l="en">Banks</span><span data-l="ar">المصارف</span></dt><dd><span data-l="en">Qatar National Bank, Commercial Bank, Doha Bank, Qatar Islamic Bank, Masraf Al Rayan, Dukhan Bank, Ahlibank, Qatar International Islamic Bank, Qatar Development Bank, Qatar Central Bank</span><span data-l="ar">بنك قطر الوطني، البنك التجاري، بنك الدوحة، مصرف قطر الإسلامي، مصرف الريان، بنك دخان، البنك الأهلي، بنك قطر الدولي الإسلامي، بنك قطر للتنمية، مصرف قطر المركزي</span></dd></div>
+          <div><dt><span data-l="en">Payments and finance</span><span data-l="ar">الدفع والمال</span></dt><dd><span data-l="en">Himyan and NAPS, Sadad, Qatar Financial Centre</span><span data-l="ar">حميان وNAPS، سداد، مركز قطر للمال</span></dd></div>
+          <div><dt><span data-l="en">Telecoms</span><span data-l="ar">الاتصالات</span></dt><dd><span data-l="en">Ooredoo Qatar, Vodafone Qatar</span><span data-l="ar">أوريدو قطر، فودافون قطر</span></dd></div>
+          <div><dt><span data-l="en">Government</span><span data-l="ar">الحكومة</span></dt><dd><span data-l="en">Hukoomi, Ministry of Interior and Metrash, National Cyber Security Agency, Ministry of Public Health, Ministry of Communications, Ministry of Commerce, Ashghal, Qatar Post</span><span data-l="ar">حكومي، وزارة الداخلية ومطراش، الوكالة الوطنية للأمن السيبراني، وزارة الصحة العامة، وزارة الاتصالات، وزارة التجارة، أشغال، بريد قطر</span></dd></div>
+          <div><dt><span data-l="en">Health and energy</span><span data-l="ar">الصحة والطاقة</span></dt><dd><span data-l="en">Hamad Medical Corporation, Kahramaa, QatarEnergy</span><span data-l="ar">مؤسسة حمد الطبية، كهرماء، قطر للطاقة</span></dd></div>
+          <div><dt><span data-l="en">Travel and shopping</span><span data-l="ar">السفر والتسوق</span></dt><dd><span data-l="en">Qatar Airways, Hamad International Airport, Snoonu, Talabat Qatar</span><span data-l="ar">الخطوط الجوية القطرية، مطار حمد الدولي، سنونو، طلبات قطر</span></dd></div>
+          <div><dt><span data-l="en">Charity and education</span><span data-l="ar">العمل الخيري والتعليم</span></dt><dd><span data-l="en">Qatar Charity, Qatar Red Crescent, Qatar University, Qatar Foundation</span><span data-l="ar">قطر الخيرية، الهلال الأحمر القطري، جامعة قطر، مؤسسة قطر</span></dd></div>
+        </dl>
+      </div>
     </div>
-    <div class="word" aria-hidden="true"><span data-lang="en">Open</span><span data-lang="ar">افتح</span></div>
-  </div>
-</a>
+  </section>
+
+  <div class="saw down" aria-hidden="true"></div>
+  <section class="band field" id="console">
+    <div class="wrap">
+      <h2><span data-l="en">The console</span><span data-l="ar">شاشة المحلل</span></h2>
+      <p><span data-l="en">It opens in your browser with no account. It reads the same logs from there, scores the names on your device, and keeps each alert until you close it.</span><span data-l="ar">تفتح في متصفحك بلا حساب، فتقرأ منه السجلات نفسها وتقيم الأسماء على جهازك، ويبقى كل تنبيه حتى تغلقه.</span></p>
+      <a class="screen" href="demo/"><img src="docs/screenshots/02-dashboard.png" width="1400" height="900" alt="The dashboard of the console with sample data | شاشة المحلل وفيها بيانات تجريبية" loading="lazy"></a>
+      <dl class="points">
+        <div><dt><span data-l="en">Live feed</span><span data-l="ar">البث الحي</span></dt><dd><span data-l="en">New certificates for Qatari names, and everything issued under .qa.</span><span data-l="ar">الشهادات الجديدة لأسماء قطرية، وكل ما يصدر تحت <bdi dir="ltr">.qa</bdi> من شهادات.</span></dd></div>
+        <div><dt><span data-l="en">Typosquat hunter</span><span data-l="ar">صائد الأسماء المشابهة</span></dt><dd><span data-l="en">The likely imitations of a name, and which of them are in use.</span><span data-l="ar">ما يحتمل من صور تقليد الاسم، وأيها مستخدم فعلا.</span></dd></div>
+        <div><dt><span data-l="en">Evidence</span><span data-l="ar">الأدلة</span></dt><dd><span data-l="en">The name beside the original letter by letter, with its DNS records and its age.</span><span data-l="ar">الاسم بجوار الأصل حرفا بحرف، ومعه سجلات DNS وعمر تسجيله.</span></dd></div>
+        <div><dt><span data-l="en">Hand over</span><span data-l="ar">التسليم</span></dt><dd><span data-l="en">STIX 2.1, CSV or a report for the team that will act on it.</span><span data-l="ar">ملف STIX 2.1 أو CSV أو تقرير للفريق الذي سيتخذ الإجراء.</span></dd></div>
+      </dl>
+    </div>
+  </section>
+  <div class="saw" aria-hidden="true"></div>
+
+  <section class="band" id="who">
+    <div class="wrap split">
+      <div>
+        <h2><span data-l="en">Who it is for</span><span data-l="ar">لمن هذه الأداة</span></h2>
+        <p><span data-l="en">It is not an official product of any Qatari authority. How it relates to the National Information Assurance standard and the expectations of Qatar Central Bank is set out in <a href="https://github.com/SiteQ8/QACyberWatch/blob/main/docs/qatar-alignment.md">a separate note</a>.</span><span data-l="ar">ليست منتجا رسميا لأي جهة قطرية، وعلاقتها بمعيار تأمين المعلومات الوطنية وما يتوقعه مصرف قطر المركزي مشروحة في <a href="https://github.com/SiteQ8/QACyberWatch/blob/main/docs/qatar-alignment.md">مذكرة مستقلة</a>.</span></p>
+      </div>
+      <dl class="rows">
+        <div><dt><span data-l="en">Banks and payment companies</span><span data-l="ar">المصارف وشركات الدفع</span></dt><dd><span data-l="en">See the domains that imitate them early, with evidence for their security team or for whoever takes the site down.</span><span data-l="ar">ترى النطاقات التي تقلدها مبكرا، ومعها أدلة تسلمها إلى فريقها الأمني أو إلى من يتولى إغلاق الموقع.</span></dd></div>
+        <div><dt><span data-l="en">Ministries and online services</span><span data-l="ar">الوزارات والخدمات الإلكترونية</span></dt><dd><span data-l="en">Watch the names that scam messages borrow, in Latin and in Arabic letters.</span><span data-l="ar">تراقب الأسماء التي تستعيرها رسائل الاحتيال، بالحروف اللاتينية والعربية.</span></dd></div>
+        <div><dt><span data-l="en">Response teams</span><span data-l="ar">فرق الاستجابة</span></dt><dd><span data-l="en">Get indicators their systems can read, from an engine they can audit line by line.</span><span data-l="ar">تحصل على مؤشرات تقرؤها أنظمتها، من محرك تستطيع مراجعته سطرا سطرا.</span></dd></div>
+        <div><dt><span data-l="en">Students and researchers</span><span data-l="ar">الطلاب والباحثون</span></dt><dd><span data-l="en">Have a tested, working example of reading certificate logs and scoring names.</span><span data-l="ar">أمامهم مثال عملي مختبر على قراءة سجلات الشهادات وتقييم الأسماء.</span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="band white" id="run">
+    <div class="wrap run">
+      <div>
+        <h2><span data-l="en">Run it on your own server</span><span data-l="ar">شغلها على خادمك</span></h2>
+        <p><span data-l="en">The console needs no server. Use the Python version to watch around the clock, to send alerts by email, Slack, Teams, Telegram, webhook or Syslog, and to connect other systems to its REST API.</span><span data-l="ar">الشاشة لا تحتاج إلى خادم، أما المراقبة على مدار الساعة وإرسال التنبيهات بالبريد أو Slack أو Teams أو Telegram أو webhook أو Syslog وربط الأنظمة الأخرى بواجهة البرمجة فلها نسخة Python.</span></p>
+        <a class="btn line" href="https://github.com/SiteQ8/QACyberWatch#run-it-on-a-server"><span data-l="en">Every command and setting</span><span data-l="ar">كل الأوامر والإعدادات</span></a>
+      </div>
+<pre><i># install</i>
+git clone https://github.com/SiteQ8/QACyberWatch.git
+cd QACyberWatch
+pip install -r requirements.txt
+
+<i># score one name</i>
+python main.py scan qnb-secure-login.xyz
+
+<i># follow the certificate logs</i>
+python main.py monitor
+
+<i># look for imitations that are in use</i>
+python main.py watch-squats
+
+<i># REST API and console on http://localhost:5000</i>
+python main.py api
+
+<i># or all of it in containers</i>
+docker compose up -d</pre>
+    </div>
+  </section>
 </main>
 
-<footer>
-  <div class="frame">
-    <div class="notes">
-      <p><span data-lang="en">QACyberWatch is MIT licensed, built and maintained by Ali AlEnezi (SiteQ8). It is an independent project and is not affiliated with any of the organisations it protects.</span><span data-lang="ar">QACyberWatch برخصة MIT من تطوير علي العنزي (SiteQ8)، وهو مشروع مستقل لا يتبع أياً من الجهات التي يحميها.</span></p>
-      <p><span data-lang="en">Findings are automated heuristics from public data. Verify before blocking, reporting or attributing, and read the <a class="link" href="https://github.com/SiteQ8/QACyberWatch/blob/main/DISCLAIMER.md">disclaimer and terms of use</a>.</span><span data-lang="ar">النتائج استدلالات آلية من بيانات عامة، فتحقق قبل الحظر أو الإبلاغ أو النسب واقرأ <a class="link" href="https://github.com/SiteQ8/QACyberWatch/blob/main/DISCLAIMER.md">إخلاء المسؤولية وشروط الاستخدام</a>.</span></p>
-      <a class="top link" href="#register"><span data-lang="en">Back to the top</span><span data-lang="ar">العودة إلى الأعلى</span></a>
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <h2><span data-l="en">Disclaimer</span><span data-l="ar">تنويه</span></h2>
+      <p><span data-l="en">QACyberWatch is independent work by Ali AlEnezi. It represents no authority or company in Qatar and has no link with the organisations it protects. Its findings are automatic estimates from public data, so verify before you block, report or name anyone, and take what looks like a live campaign to the owner of the name and to the National Cyber Security Agency before you publish it. Read the <a href="https://github.com/SiteQ8/QACyberWatch/blob/main/DISCLAIMER.md">terms of use</a>.</span><span data-l="ar">QACyberWatch عمل مستقل لعلي العنزي، ولا يمثل أي جهة أو شركة في قطر ولا صلة له بالجهات التي يحميها، ونتائجه تقدير آلي من بيانات عامة، لذلك تحقق قبل أن تحجب أو تبلغ أو تسمي أحدا، وإذا بدا لك أن الاسم جزء من حملة قائمة فأبلغ صاحبه والوكالة الوطنية للأمن السيبراني قبل أن تنشر عنه، واقرأ <a href="https://github.com/SiteQ8/QACyberWatch/blob/main/DISCLAIMER.md">شروط الاستخدام</a>.</span></p>
+      <p><span data-l="en">The site sets no cookies and tracks no one.</span><span data-l="ar">لا يستخدم الموقع ملفات تعريف الارتباط ولا يتتبع أحدا.</span></p>
     </div>
-    <div class="contact">
-      <a href="https://github.com/SiteQ8/QACyberWatch">github.com/SiteQ8</a>
-    </div>
-    <div class="meta">
-      <div class="links"><a href="https://github.com/SiteQ8/QACyberWatch/blob/main/CHANGELOG.md"><span data-lang="en">Changelog</span><span data-lang="ar">سجل التغييرات</span></a><a href="https://github.com/SiteQ8/QACyberWatch/blob/main/SECURITY.md"><span data-lang="en">Security policy</span><span data-lang="ar">سياسة الأمان</span></a><a href="demo/feed/latest.json"><span data-lang="en">Relay feed</span><span data-lang="ar">بث المرحّل</span></a></div>
-      <div><span data-lang="en">Photographs by Mohamod Fasil (CC BY 2.0) and Zairon (CC BY 4.0), via Wikimedia Commons</span><span data-lang="ar">الصور لـ&#x2068;Mohamod Fasil&#x2069; (CC BY 2.0) و&#x2068;Zairon&#x2069; (CC BY 4.0) عبر ويكيميديا كومنز</span></div>
-      <div class="year">2026</div>
-    </div>
+    <ul>
+      <li><a href="demo/feed/latest.json"><span data-l="en">The register as JSON</span><span data-l="ar">السجل بصيغة JSON</span></a></li>
+      <li><a href="https://github.com/SiteQ8/QACyberWatch/blob/main/CHANGELOG.md"><span data-l="en">What changed</span><span data-l="ar">سجل التغييرات</span></a></li>
+      <li><a href="https://github.com/SiteQ8/QACyberWatch/blob/main/SECURITY.md"><span data-l="en">Security policy</span><span data-l="ar">سياسة الأمن</span></a></li>
+      <li><a href="https://github.3li.info"><span data-l="en">All the tools</span><span data-l="ar">كل الأدوات</span></a></li>
+    </ul>
   </div>
 </footer>
 
 <script>
-document.documentElement.classList.add('js');
-(function(){var n=document.querySelector('.nav'),last=false;window.addEventListener('scroll',function(){var s=window.scrollY>40;if(s!==last){n.classList.toggle('is-scrolled',s);last=s}},{passive:true})})();
 (function () {
-  var h = document.documentElement, en = document.getElementById('btnEn'), ar = document.getElementById('btnAr');
-  function set(l) {
-    var rtl = l === 'ar';
-    h.setAttribute('dir', rtl ? 'rtl' : 'ltr'); h.setAttribute('lang', l);
-    en.setAttribute('aria-pressed', String(!rtl)); ar.setAttribute('aria-pressed', String(rtl));
-    document.title = rtl ? 'QACyberWatch، سجل الشهادات الصادرة لأسماء قطر' : "QACyberWatch, the register of certificates issued for Qatar's names";
-    try { localStorage.setItem('qcw-lang', l); } catch (e) {}
+  'use strict';
+  var root = document.documentElement;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var two = function (en, ar) { return '<span data-l="en">' + en + '</span><span data-l="ar">' + ar + '</span>'; };
+  var ltr = function (s) { return '<bdi dir="ltr">' + esc(s) + '</bdi>'; };
+
+  /* language */
+  function dress() {
+    var ar = root.lang === 'ar';
+    document.querySelectorAll('a[href="about/"], a[href="about/en/"]').forEach(function (a) { a.setAttribute('href', ar ? 'about/' : 'about/en/'); });
+    document.title = ar ? 'QACyberWatch، رصد مبكر للنطاقات التي تقلد الجهات القطرية' : 'QACyberWatch, look-alike domains aimed at Qatar, seen early';
   }
-  en.onclick = function () { set('en'); }; ar.onclick = function () { set('ar'); };
-  var saved = null; try { saved = localStorage.getItem('qcw-lang'); } catch (e) {}
-  if (saved === 'ar' || (!saved && /^ar\b/.test(navigator.language || ''))) set('ar');
-})();
-</script>
-<script>
-(function () {
-  var LV = { clean: ['clean', 'نظيف'], low: ['low', 'منخفض'], medium: ['medium', 'متوسط'], high: ['high', 'مرتفع'], critical: ['critical', 'حرج'] };
-  var AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-  var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-  var EN_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  var EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
-  function num(n) { return Number(n || 0).toLocaleString('en-US'); }
-  function setAll(sel, html) { document.querySelectorAll(sel).forEach(function (el) { el.innerHTML = html; }); }
-  function dohaParts(iso) {
-    var d = new Date(iso); if (isNaN(d)) return null;
-    var t = new Date(d.getTime() + 3 * 3600 * 1000);
-    return { day: t.getUTCDay(), date: t.getUTCDate(), month: t.getUTCMonth(), year: t.getUTCFullYear(), hh: ('0' + t.getUTCHours()).slice(-2), mm: ('0' + t.getUTCMinutes()).slice(-2) };
-  }
-  function row(m, i) {
-    var p = dohaParts(m.ts), lv = LV[m.level] || LV.clean;
-    return '<li class="row lv-' + esc(m.level) + '" style="--i:' + i + '"><span class="t">' + (p ? p.hh + ':' + p.mm : '') + '</span><span class="h" dir="ltr">' + esc(m.domain) + '</span><span class="k" dir="ltr">' + esc((m.keywords || []).join(', ')) + '</span><span class="l">' + esc(m.log) + '</span><span class="i">' + esc(m.issuer) + '</span><span class="v"><span data-lang="en">' + lv[0] + '</span><span data-lang="ar">' + lv[1] + '</span></span></li>';
-  }
-  function fillTape(matches) {
-    var items = matches.slice(0, 40).map(function (m) { return '<li><b>' + esc((LV[m.level] || LV.clean)[0]) + '</b><span>' + esc(m.domain) + '</span></li>'; }).join('');
-    var tape = document.getElementById('tape'); if (tape) tape.innerHTML = items + items;
-  }
-  var reg = document.getElementById('latest');
-  // the static rows are the starting state; live rows replace them
-  var staticRows = Array.prototype.slice.call(document.querySelectorAll('#rows .row'));
-  staticRows.forEach(function (r, i) { r.style.setProperty('--i', i); });
-  fetch('demo/feed/latest.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    if (!d || !d.matches) return;
-    var list = d.matches.slice().sort(function (a, b) { return (b.ts || '').localeCompare(a.ts || ''); });
-    document.getElementById('rows').innerHTML = list.slice(0, 8).map(row).join('');
-    fillTape(list);
-    var logs = (d.logs || []).length; if (logs) setAll('[data-logs]', num(logs));
-    var p = dohaParts(d.generated_at);
-    if (p) {
-      setAll('[data-date-en]', EN_DAYS[p.day] + ' ' + p.date + ' ' + EN_MONTHS[p.month] + ' ' + p.year);
-      setAll('[data-date-ar]', AR_DAYS[p.day] + ' ' + p.date + ' ' + AR_MONTHS[p.month] + ' ' + p.year);
-    }
-    var mins = Math.round((d.window_seconds || 0) / 60);
-    setAll('[data-run-en]', '<span class="num">' + num(d.entries) + '</span> certificates read in <span class="num">' + num(mins) + '</span> minutes, <span class="num">' + num(list.length) + '</span> matched');
-    setAll('[data-run-ar]', 'قُرئت <span class="num">' + num(d.entries) + '</span> شهادة في <span class="num">' + num(mins) + '</span> دقيقة وطابقت منها <span class="num">' + num(list.length) + '</span>');
-    if (reg) reg.classList.add('is-in');
-  }).catch(function () { if (reg) reg.classList.add('is-in'); });
-  // the fortnight's figure and its series
-  var series = document.getElementById('series');
-  var fallbackDays = [{"date":"2026-10-23","matches":194},{"date":"2026-10-24","matches":306},{"date":"2026-10-25","matches":282},{"date":"2026-10-26","matches":226},{"date":"2026-10-27","matches":250},{"date":"2026-10-28","matches":148},{"date":"2026-10-29","matches":135},{"date":"2026-10-30","matches":188},{"date":"2026-10-31","matches":182},{"date":"2026-11-01","matches":263},{"date":"2026-11-02","matches":192},{"date":"2026-11-03","matches":115},{"date":"2026-11-04","matches":216},{"date":"2026-11-05","matches":137},{"date":"2026-11-06","matches":46}];
-  function drawSeries(days) {
-    if (!series) return;
-    var max = Math.max.apply(null, days.map(function (d) { return d.matches; }).concat([1]));
-    series.innerHTML = days.map(function (d, i) { return '<i style="--i:' + i + ';height:' + Math.max(4, Math.round(100 * d.matches / max)) + '%" title="' + esc(d.date) + ': ' + d.matches + '"' + (i === days.length - 1 ? ' class="today"' : '') + '></i>'; }).join('');
-  }
-  drawSeries(fallbackDays);
-  fetch('demo/feed/summary.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
-    if (!s || !s.matches) return;
-    setAll('[data-matches]', num(s.matches)); setAll('[data-medium]', num(s.medium_or_above));
-    if (s.days_series && s.days_series.length) { drawSeries(s.days_series); setAll('[data-issue]', num(s.days_series.length)); }
-    if (s.window && s.window.from && s.window.to) {
-      var a = s.window.from.split('-'), b = s.window.to.split('-');
-      var monA = EN_MONTHS[+a[1] - 1], monB = EN_MONTHS[+b[1] - 1];
-      setAll('[data-window-en]', monA === monB ? (+a[2]) + ' and ' + (+b[2]) + ' ' + monB + ' ' + b[0] : (+a[2]) + ' ' + monA + ' and ' + (+b[2]) + ' ' + monB + ' ' + b[0]);
-      var arA = AR_MONTHS[+a[1] - 1], arB = AR_MONTHS[+b[1] - 1];
-      setAll('[data-window-ar]', arA === arB ? (+a[2]) + ' و' + (+b[2]) + ' ' + arB + ' ' + b[0] : (+a[2]) + ' ' + arA + ' و' + (+b[2]) + ' ' + arB + ' ' + b[0]);
-    }
-  }).catch(function () {});
-  // reveals, once
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
-  var watched = Array.prototype.slice.call(document.querySelectorAll('[data-reveal], .stats, .method, .plate, .brands, .register'));
-  watched.forEach(function (el) { io.observe(el); });
-  function sweep() { var H = window.innerHeight; watched = watched.filter(function (el) { if (el.classList.contains('is-in')) return false; var r = el.getBoundingClientRect(); if (r.top < H * 0.96 && r.bottom > 0) { el.classList.add('is-in'); io.unobserve(el); return false; } return true; }); }
-  window.addEventListener('scroll', sweep, { passive: true }); window.addEventListener('resize', sweep); setTimeout(sweep, 400); setTimeout(sweep, 1500);
-  // the switch
-  var sw = document.getElementById('feedSwitch'), sc = document.getElementById('feed');
-  if (sw) sw.addEventListener('click', function () {
-    var live = sc.classList.toggle('is-live');
-    sw.setAttribute('aria-checked', String(live));
-    setAll('[data-state]', live ? 'live' : 'paused'); setAll('[data-state-ar]', live ? 'مباشر' : 'متوقف');
-    setAll('[data-val]', live ? 'Live' : 'Paused'); setAll('[data-val-ar]', live ? 'مباشر' : 'متوقف');
+  $('lang').addEventListener('click', function () {
+    var ar = root.lang !== 'ar';
+    root.lang = ar ? 'ar' : 'en'; root.dir = ar ? 'rtl' : 'ltr';
+    try { localStorage.setItem('qcw-lang', root.lang); } catch (e) { /* storage is off */ }
+    dress();
   });
-  // the panel's notes point at its parts
-  document.querySelectorAll('.features .note').forEach(function (n) {
-    var id = n.getAttribute('data-for');
-    function hot(on) { document.querySelectorAll('.panel [data-part="' + id + '"]').forEach(function (p) { p.classList.toggle('is-hot', on); }); }
-    n.addEventListener('mouseenter', function () { hot(true); }); n.addEventListener('mouseleave', function () { hot(false); });
-    n.addEventListener('click', function () { hot(true); setTimeout(function () { hot(false); }, 1600); });
-  });
-  document.querySelectorAll('[data-copy]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var t = b.getAttribute('data-copy'), old = b.textContent;
-      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = old; }, 1400); }, function () { prompt('Copy the indicator', t); });
-    });
-  });
-  // the lookup: the real engine, loaded when first needed
-  var form = document.getElementById('lookup'), q = document.getElementById('q'), out = document.getElementById('verdict'), engine = null, loading = null;
-  function script(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
-  function loadEngine() {
+  dress();
+
+  /* the check: the engine of the console, loaded when it is first needed */
+  var LEVEL = { critical: ['critical', 'حرج'], high: ['high', 'مرتفع'], medium: ['medium', 'متوسط'], low: ['low', 'منخفض'], clean: ['clean', 'سليم'] };
+  var RISK = { critical: ['critical risk', 'خطر حرج'], high: ['high risk', 'خطر مرتفع'], medium: ['medium risk', 'خطر متوسط'], low: ['low risk', 'خطر منخفض'], clean: ['no strong sign', 'لا علامة قوية'] };
+  var tail = function (i) { return (String(i.detail).split(/: | with /).pop() || '').replace(/^'|'$/g, ''); };
+  var quoted = function (i) { return (String(i.detail).match(/'([^']+)'/) || [0, ''])[1]; };
+  var SAY = {
+    phishing_keyword: function (i) { return ['Lure word: ' + esc(i.keyword), 'كلمة استدراج: ' + ltr(i.keyword)]; },
+    brand_combo: function (i) { return ['The name ' + esc(i.token) + ' joined to ' + esc(tail(i)), 'اسم ' + ltr(i.token) + ' مركب مع ' + ltr(tail(i))]; },
+    brand_typosquat: function (i) { return ['A misspelling of ' + esc(i.token), 'خطأ إملائي في اسم ' + ltr(i.token)]; },
+    brand_hyphenation: function (i) { return ['The name ' + esc(i.token) + ' split by hyphens', 'اسم ' + ltr(i.token) + ' مقطع بشرطات']; },
+    brand_keyword: function (i) { return ['The name ' + esc(i.token) + ' inside a longer word', 'اسم ' + ltr(i.token) + ' داخل كلمة أطول']; },
+    brand_tld_swap: function (i) { return ['The name ' + esc(i.token) + ' under another ending', 'اسم ' + ltr(i.token) + ' بنهاية أخرى']; },
+    brand_in_subdomain: function (i) { return ['The name ' + esc(i.token) + ' in front of another domain', 'اسم ' + ltr(i.token) + ' أمام نطاق آخر']; },
+    leet_brand: function (i) { return ['Digits in place of letters in ' + esc(i.token), 'أرقام بدل الحروف في ' + ltr(i.token)]; },
+    idn_homograph: function (i) { return ['Letters that look like ' + esc(i.token), 'حروف تشبه ' + ltr(i.token)]; },
+    brand_priority: function (i) { var c = /critical/.test(i.detail); return ['A protected name of ' + (c ? 'critical' : 'high') + ' priority', 'اسم محمي ذو أولوية ' + (c ? 'حرجة' : 'عالية')]; },
+    brand_lure_synergy: function () { return ['A protected name and a lure together', 'اجتماع اسم محمي وكلمة استدراج']; },
+    brand_on_risky_tld: function () { return ['A protected name on such an ending', 'اسم محمي على هذه النهاية']; },
+    medium_risk_tld: function (i) { return ['An ending that is often abused: ' + esc(tail(i)), 'نهاية يكثر استغلالها: ' + ltr(tail(i))]; },
+    high_risk_tld: function (i) { return ['An ending known for abuse: ' + esc(tail(i)), 'نهاية معروفة بالاستغلال: ' + ltr(tail(i))]; },
+    punycode_idn: function () { return ['Written with letters outside plain Latin', 'اسم فيه حروف غير لاتينية']; },
+    mixed_script: function () { return ['Letters of two alphabets in one name', 'حروف من أبجديتين في اسم واحد']; },
+    fake_official: function () { return ['Government wording outside gov.qa', 'عبارة حكومية خارج ' + ltr('gov.qa')]; },
+    embedded_tld_token: function (i) { return ['A country code or an ending inside the name: ' + esc(tail(i)), 'رمز دولة أو نهاية نطاق داخل الاسم: ' + ltr(tail(i))]; },
+    excessive_hyphens: function () { return ['Many hyphens in the name', 'شرطات كثيرة في الاسم']; },
+    excessive_subdomains: function () { return ['Many parts before the domain', 'أجزاء كثيرة قبل النطاق']; },
+    long_domain: function () { return ['An unusually long name', 'اسم أطول من المعتاد']; },
+    numeric_padding: function () { return ['Many digits in the name', 'أرقام كثيرة في الاسم']; },
+    high_entropy: function () { return ['Letters that look random', 'حروف تبدو عشوائية']; },
+    free_hosting_platform: function () { return ['On a free hosting platform', 'على منصة استضافة مجانية']; },
+    arabic_lure_keyword: function (i) { return ['An Arabic lure word: ' + '<bdi lang="ar">' + esc(quoted(i)) + '</bdi>', 'كلمة استدراج عربية: ' + esc(quoted(i))]; },
+    arabic_brand_keyword: function () { return ['A protected name in Arabic', 'اسم محمي بالعربية']; },
+    ip_address_host: function () { return ['An IP address instead of a name', 'عنوان IP بدل الاسم']; },
+    invalid_hostname: function () { return ['Characters a domain cannot have', 'رموز لا تصح في اسم نطاق']; },
+    protected_brand_domain: function () { return ['The official domain of a protected name', 'النطاق الرسمي لاسم محمي']; }
+  };
+  var engine = null, loading = null;
+  function script(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  function ready() {
     if (engine) return Promise.resolve(engine);
     if (!loading) loading = script('demo/engine-data.js').then(function () { return script('demo/engine.js'); }).then(function () { engine = window.QCW.createEngine({}); return engine; });
     return loading;
   }
-  q.addEventListener('focus', function () { loadEngine().catch(function () {}); }, { once: true });
-  function isAr() { return document.documentElement.getAttribute('dir') === 'rtl'; }
-  function tr(en, ar) { return '<span data-lang="en">' + en + '</span><span data-lang="ar">' + ar + '</span>'; }
-  function diffHtml(target, cand) {
-    // mark what the candidate adds beside the official name's letters, left to right
-    var tl = target.replace(/\.[^.]+$/, ''), ts = target.slice(tl.length), cl = cand.replace(/\.[^.]+$/, ''), cs = cand.slice(cl.length);
-    var i = cl.indexOf(tl);
-    var lab = i >= 0 ? (cl.slice(0, i) ? '<mark>' + esc(cl.slice(0, i)) + '</mark>' : '') + esc(tl) + (cl.slice(i + tl.length) ? '<mark>' + esc(cl.slice(i + tl.length)) + '</mark>' : '') : '<mark>' + esc(cl) + '</mark>';
-    var suf = cs === ts ? esc(cs) : '<mark>' + esc(cs) + '</mark>';
-    return '<div>' + esc(target) + '</div><div>' + lab + suf + '</div>';
-  }
-  form.addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    var v = (q.value || '').trim().replace(/^https?:\/\//i, '').replace(/[\/?#].*$/, '');
-    if (!v) { q.focus(); return; }
-    out.className = 'verdict is-on'; out.innerHTML = tr('Reading the engine', 'جارٍ تحميل المحرك');
-    loadEngine().then(function (e) {
-      var r = e.scan(v, {}, 'landing', false), p = r.phishing, lv = LV[p.risk_level] || LV.clean;
-      var inds = (p.indicators || []).slice(0, 6).map(function (x) { return '<li>' + esc(x.detail) + (x.weight ? ' <span class="num">+' + x.weight + '</span>' : '') + '</li>'; }).join('');
-      var brands = (p.matched_brands || []).join(', ');
-      var tgt = (r.domain_squatting && r.domain_squatting[0] && r.domain_squatting[0].target) || (r.brand_alerts && r.brand_alerts[0] && r.brand_alerts[0].evidence && r.brand_alerts[0].evidence.protected_domains && r.brand_alerts[0].evidence.protected_domains[0]);
-      var html = '<div class="head"><span class="dom" dir="ltr">' + esc(r.domain) + '</span><span class="lv">' + tr(lv[0], lv[1]) + ', <span class="num">' + p.risk_score + '</span> ' + tr('of 100', 'من 100') + '</span></div>'
-        + '<div class="bar" aria-hidden="true"><b style="width:' + p.risk_score + '%"></b></div>'
-        + (brands ? '<p>' + tr('Targets ' + esc(brands), 'يستهدف ' + esc(brands)) + '</p>' : '')
-        + (inds ? '<ul>' + inds + '</ul>' : '<p>' + tr('No indicator fired. The name is clean as far as the engine can tell.', 'لم يُطلق أي مؤشر، فالاسم نظيف بقدر ما يستطيع المحرك أن يحكم.') + '</p>')
-        + (tgt ? '<div class="diff">' + diffHtml(tgt, r.domain) + '</div>' : '')
-        + '<div class="next"><a class="btn inverse" href="demo/#scan=' + encodeURIComponent(r.domain) + '">' + tr('Open in the console', 'افتح في وحدة التحكم') + '</a><span>' + tr('An automated heuristic from public data, a candidate for review.', 'استدلال آلي من بيانات عامة يستحق المراجعة.') + '</span></div>';
-      out.innerHTML = html;
-      requestAnimationFrame(function () { var b = out.querySelector('.bar b'); if (b) b.style.width = p.risk_score + '%'; });
+  function show(name) {
+    ready().then(function (e) {
+      var r = e.scan(name, {}, 'site', false), p = r.phishing, lv = RISK[p.risk_level] || RISK.clean;
+      var seen = (p.parsed && p.parsed.unicode_hostname) || r.domain, hit = '';
+      p.indicators.forEach(function (i) { if (!hit && i.token && seen.indexOf(i.token) >= 0) hit = i.token; });
+      var at = hit ? seen.indexOf(hit) : -1;
+      var shown = at < 0 ? esc(seen) : esc(seen.slice(0, at)) + '<mark>' + esc(hit) + '</mark>' + esc(seen.slice(at + hit.length));
+      var rows = p.indicators.slice().sort(function (a, b) { return b.weight - a.weight; }).map(function (i) {
+        var w = SAY[i.type] ? SAY[i.type](i) : [esc(i.detail), ltr(i.detail)];
+        return '<li><span>' + two(w[0], w[1]) + '</span><span>' + (i.weight ? '+' + i.weight : '0') + '</span></li>';
+      }).join('');
+      $('found').innerHTML = '<p class="name"><bdi class="host" dir="ltr">' + shown + '</bdi></p><p class="score lv-' + esc(p.risk_level) + '"><b class="n" dir="ltr">' + Math.round(p.risk_score) + '</b> <span>' + two('of 100, <b>' + lv[0] + '</b>', 'من 100، <b>' + lv[1] + '</b>') + '</span></p>' + (rows ? '<ul class="why">' + rows + '</ul>' : '');
     }).catch(function () {
-      out.innerHTML = tr('The engine could not load here. <a class="link" href="demo/#page=scanner">Open the console\'s scanner</a> instead.', 'تعذّر تحميل المحرك هنا، <a class="link" href="demo/#page=scanner">فافتح فاحص وحدة التحكم</a> بدلاً من ذلك.');
+      $('found').innerHTML = '<p>' + two('The engine did not load. Use the scanner in the console.', 'لم يحمل المحرك، فاستخدم الفاحص داخل الأداة.') + '</p>';
     });
+  }
+  $('q').addEventListener('focus', function () { ready().catch(function () { /* shown on submit */ }); }, { once: true });
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('q').value.trim().replace(/^https?:\/\//i, '').replace(/[\/?#].*$/, '');
+    if (v) show(v); else $('q').focus();
   });
+  document.querySelectorAll('[data-try]').forEach(function (b) { b.addEventListener('click', function () { $('q').value = b.dataset.try; show(b.dataset.try); }); });
+
+  /* the register, from what the relay published last */
+  var EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var num = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  // the counted noun in Arabic follows the last two digits
+  var count = function (n, few, many, hundred) { var m = n % 100; return num(n) + ' ' + (m >= 3 && m <= 10 ? few : m >= 11 ? many : hundred); };
+  var names = function (n) { return count(n, 'أسماء', 'اسما', 'اسم'); };
+  var parts = function (d) { var t = d.split('-'); return { d: +t[2], m: +t[1] - 1, y: +t[0] }; };
+  function range(a, b) {
+    var x = parts(a), y = parts(b), same = x.m === y.m && x.y === y.y;
+    return ['From ' + x.d + (same ? '' : ' ' + EN[x.m]) + ' to ' + y.d + ' ' + EN[y.m] + ' ' + y.y, 'من ' + x.d + (same ? '' : ' ' + AR[x.m]) + ' إلى ' + y.d + ' ' + AR[y.m] + ' ' + y.y];
+  }
+  function doha(iso) {
+    var t = new Date(new Date(iso).getTime() + 3 * 3600 * 1000), p = function (n) { return ('0' + n).slice(-2); };
+    return { hm: p(t.getUTCHours()) + ':' + p(t.getUTCMinutes()), en: t.getUTCDate() + ' ' + EN[t.getUTCMonth()], ar: t.getUTCDate() + ' ' + AR[t.getUTCMonth()] };
+  }
+  var json = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+  json('demo/feed/latest.json').then(function (d) {
+    var list = d.matches.slice().sort(function (a, b) { return (b.ts || '').localeCompare(a.ts || ''); }), seen = {}, out = [];
+    // one line for each registered domain, so that a busy one does not fill the list
+    list.forEach(function (m) { var k = m.domain.split('.').slice(-2).join('.'); if (!seen[k] && out.length < 8) { seen[k] = 1; out.push(m); } });
+    $('rows').innerHTML = out.map(function (m) {
+      var t = doha(m.ts), lv = LEVEL[m.level] || LEVEL.clean;
+      return '<tr><td>' + two(t.en, t.ar) + ' <bdi dir="ltr">' + t.hm + '</bdi></td><td><bdi class="host" dir="ltr">' + esc(m.domain) + '</bdi></td><td class="x q"><bdi dir="ltr">' + esc((m.keywords || []).join(', ')) + '</bdi></td><td class="x q"><bdi dir="ltr">' + esc(m.issuer) + '</bdi></td><td class="lv-' + esc(m.level) + '"><b dir="ltr">' + Math.round(m.score) + '</b> ' + two(lv[0], lv[1]) + '</td></tr>';
+    }).join('');
+  }).catch(function () { $('rows').innerHTML = '<tr><td></td><td colspan="4">' + two('The register did not load.', 'لم يحمل السجل.') + '</td></tr>'; });
+  json('demo/feed/summary.json').then(function (s) {
+    var w = range(s.window.from, s.window.to), max = Math.max.apply(null, s.days_series.map(function (d) { return d.matches; }).concat([1]));
+    $('sum').innerHTML = two('Several times a day the tool reads the public logs for about 25 minutes and records the names that match its watch list. ' + w[0] + ' it recorded ' + num(s.matches) + ' names, and ' + num(s.medium_or_above) + ' of them scored medium or higher.',
+      'تقرأ الأداة السجلات العامة عدة مرات في اليوم، نحو 25 دقيقة في كل مرة، وتسجل الأسماء التي تطابق قائمة المراقبة، وقد سجلت ' + names(s.matches) + ' ' + w[1] + '، منها ' + names(s.medium_or_above) + ' بدرجة متوسطة أو أعلى.');
+    $('days').style.setProperty('--n', s.days_series.length);
+    $('days').innerHTML = s.days_series.map(function (d) { return '<i style="height:' + Math.round(100 * d.matches / max) + '%" title="' + esc(d.date) + ': ' + num(d.matches) + '"></i>'; }).join('');
+    var a = parts(s.window.from), b = parts(s.window.to), top = s.days_series.reduce(function (x, y) { return y.matches > x.matches ? y : x; }), t = parts(top.date);
+    $('ends').innerHTML = '<span>' + two(a.d + ' ' + EN[a.m], a.d + ' ' + AR[a.m]) + '</span><span>' + two('Most on ' + t.d + ' ' + EN[t.m] + ': ' + num(top.matches), 'أكثرها يوم ' + t.d + ' ' + AR[t.m] + ': ' + num(top.matches)) + '</span><span>' + two(b.d + ' ' + EN[b.m], b.d + ' ' + AR[b.m]) + '</span>';
+  }).catch(function () { $('days').parentNode.hidden = true; });
 })();
 </script>
+<!-- guide -->
+<dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
+  <div class="sq-in">
+    <img src="about/mark.svg" width="52" height="52" alt="">
+    <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
+    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">QACyberWatch عمل مستقل لعلي العنزي ولا يمثل أي جهة أو شركة في قطر، ونتائجه تقدير آلي من بيانات عامة، فالاسم الذي يظهر فيه مرشح للمراجعة وليس متهما، والأسماء المقلدة في الأمثلة مختلقة.</span><span data-l="en" lang="en" dir="ltr">QACyberWatch is independent work by Ali AlEnezi and represents no authority or company in Qatar. Its findings are automatic estimates from public data, so a name that appears in it is a candidate for review and not an accusation. The look-alikes in the examples are made up.</span></p>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
+      <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>
+    </div>
+  </div>
+</dialog>
+<dialog class="sq sq-tour" id="sq-tour" aria-label="جولة في الأداة | A tour of the tool">
+  <div class="sq-ring" aria-hidden="true"></div>
+  <div class="sq-card">
+    <p class="sq-n"></p>
+    <div aria-live="polite">
+      <div class="sq-step" data-at="#check" hidden><h2><span data-l="ar" lang="ar" dir="rtl">جرب المحرك</span><span data-l="en" lang="en" dir="ltr">Try the engine</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اكتب اسم نطاق أو اختر مثالا، ثم اقرأ درجته وسبب كل نقطة فيها.</span><span data-l="en" lang="en" dir="ltr">Type a domain or pick an example, then read its score and the reason for each point.</span></p></div>
+      <div class="sq-step" data-at="#register .split" hidden><h2><span data-l="ar" lang="ar" dir="rtl">سجل الأسماء الجديدة</span><span data-l="en" lang="en" dir="ltr">The register of new names</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هنا عدد ما سجلته الأداة في كل يوم، وتحته آخر الأسماء من السجلات العامة.</span><span data-l="en" lang="en" dir="ltr">How many names the tool recorded each day, with the latest ones from the public logs below.</span></p></div>
+      <div class="sq-step" data-at="#signs .signs" hidden><h2><span data-l="ar" lang="ar" dir="rtl">ما الذي يكشف الاسم</span><span data-l="en" lang="en" dir="ltr">What gives a name away</span></h2><p><span data-l="ar" lang="ar" dir="rtl">أربعة أمثلة تبين كيف يحكم المحرك على الاسم من شكله.</span><span data-l="en" lang="en" dir="ltr">Four examples show how the engine judges a name by the way it is written.</span></p></div>
+      <div class="sq-step" data-at="#names .rows" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأسماء المحمية</span><span data-l="en" lang="en" dir="ltr">The protected names</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هذه الأسماء التي تقارن بها الأداة، ولك أن تضيف أسماءك في الإعدادات.</span><span data-l="en" lang="en" dir="ltr">These are the names the tool compares with, and you can add your own in the settings.</span></p></div>
+      <div class="sq-step" data-at="#console .screen" hidden><h2><span data-l="ar" lang="ar" dir="rtl">شاشة المحلل</span><span data-l="en" lang="en" dir="ltr">The console</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اضغط الصورة لتفتح الأداة وتبدأ العمل على التنبيهات.</span><span data-l="en" lang="en" dir="ltr">Choose the picture to open the tool and start working on the alerts.</span></p></div>
+    </div>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-next><span class="more"><span data-l="ar" lang="ar" dir="rtl">التالي</span><span data-l="en" lang="en" dir="ltr">Next</span></span><span class="last"><span data-l="ar" lang="ar" dir="rtl">إنهاء</span><span data-l="en" lang="en" dir="ltr">Done</span></span></button>
+      <button type="button" class="sq-text" data-back><span data-l="ar" lang="ar" dir="rtl">السابق</span><span data-l="en" lang="en" dir="ltr">Back</span></button>
+      <button type="button" class="sq-text" data-end><span data-l="ar" lang="ar" dir="rtl">إنهاء الجولة</span><span data-l="en" lang="en" dir="ltr">End the tour</span></button>
+    </div>
+  </div>
+</dialog>
+<script src="about/guide.js" data-key="qacyberwatch-notice" defer></script>
+<!-- /guide -->
 </body>
 </html>

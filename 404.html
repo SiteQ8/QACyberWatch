@@ -2,30 +2,38 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Not found, QACyberWatch</title>
-<link rel="icon" id="fav" href="demo/icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found, QACyberWatch</title>
+<meta name="robots" content="noindex">
+<link rel="icon" id="fav" href="/demo/icon.svg" type="image/svg+xml">
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:Outfit,-apple-system,Segoe UI,sans-serif;background:#060a14;color:#e9eef7;text-align:center;padding:24px}
-h1{font-size:3rem;margin:0 0 8px;letter-spacing:-.03em}
-p{color:#8c9db8;margin:0 0 22px}
-a{display:inline-block;margin:4px;padding:12px 20px;border-radius:10px;background:linear-gradient(135deg,#00d4ff,#0090ff);color:#fff;font-weight:700;text-decoration:none}
-a.ghost{background:#101c30;border:1px solid #1c2f4d;color:#e9eef7}
+:root { color-scheme: light; --bg: #f2f1ee; --ink: #15110f; --soft: #4b413c; --maroon: #8a1538; --on: #ffffff; --edge: #978b85; --sans: 'Alexandria', system-ui, sans-serif; }
+html, body { overflow-x: clip; }
+body { display: grid; place-content: center; min-height: 100vh; margin: 0; padding: 24px; box-sizing: border-box; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.7 var(--sans); }
+img { display: block; width: 64px; height: 64px; }
+h1 { text-wrap: balance; margin: 24px 0 8px; font-size: 1.75rem; line-height: 1.35; }
+p { margin: 0; color: var(--soft); }
+nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 1px solid var(--maroon); border-radius: 3px; background: var(--maroon); color: var(--on); font-weight: 600; text-decoration: none; }
+a + a { background: none; border-color: var(--edge); color: var(--ink); }
+a:focus-visible { outline: 3px solid var(--maroon); outline-offset: 3px; }
 </style>
 </head>
 <body>
-<div>
-  <h1>404</h1>
-  <p>That page is not part of QACyberWatch.</p>
-  <a id="home" href="/">Project site</a>
-  <a class="ghost" id="console" href="/demo/">Open the console</a>
-</div>
+<main>
+  <img id="mark" src="/demo/icon.svg" width="64" height="64" alt="">
+  <h1>This page does not exist</h1>
+  <p>The address may have changed, or it was mistyped.</p>
+  <p lang="ar" dir="rtl">الصفحة غير موجودة، فربما تغير عنوانها أو كتب خطأ.</p>
+  <nav><a id="home" href="/">Home | الرئيسية</a><a id="console" href="/demo/">The console | الأداة</a></nav>
+</main>
 <script>
-  // Works both at https://siteq8.github.io/QACyberWatch/ and on the custom domain root.
-  var base = location.pathname.indexOf("/QACyberWatch/") === 0 ? "/QACyberWatch/" : "/";
-  document.getElementById("home").href = base;
-  document.getElementById("console").href = base + "demo/";
-  document.getElementById("fav").href = base + "demo/icon.svg";
+  // the site is also served from siteq8.github.io/QACyberWatch/
+  if (location.pathname.indexOf('/QACyberWatch/') === 0) {
+    document.getElementById('home').href = '/QACyberWatch/';
+    document.getElementById('console').href = '/QACyberWatch/demo/';
+    document.getElementById('fav').href = document.getElementById('mark').src = '/QACyberWatch/demo/icon.svg';
+  }
 </script>
 </body>
 </html>

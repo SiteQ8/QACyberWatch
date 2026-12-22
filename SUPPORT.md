@@ -3,9 +3,9 @@
 ## Getting Help with QACyberWatch
 
 ### Documentation
-- [README](README.md) — Setup, features, and usage guide
-- [CONTRIBUTING](CONTRIBUTING.md) — Development setup and guidelines
-- [CHANGELOG](CHANGELOG.md) — Version history
+- [README](README.md): Setup, features, and usage guide
+- [CONTRIBUTING](CONTRIBUTING.md): Development setup and guidelines
+- [CHANGELOG](CHANGELOG.md): Version history
 
 ### Community Support
 
@@ -28,10 +28,10 @@ For organizations in Qatar's financial or government sectors requiring priority 
 ### FAQ
 
 **Q: Can I add my own brand keywords for monitoring?**
-A: Yes — edit `config.yaml` to add custom keywords and protected brand domains.
+A: Yes, edit `config.yaml` to add custom keywords and protected brand domains.
 
 **Q: Does this work with commercial SIEM platforms?**
-A: Yes — use the webhook notification system to forward alerts to Splunk, QRadar, Sentinel, or any SIEM with webhook ingestion.
+A: Yes, use the webhook notification system to forward alerts to Splunk, QRadar, Sentinel, or any SIEM with webhook ingestion.
 
 **Q: Is there an API rate limit?**
 A: The default rate limit is 100 requests/hour. Configurable in `config.yaml`.

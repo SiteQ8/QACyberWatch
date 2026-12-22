@@ -1,0 +1,102 @@
+/* What the pages of the site share: colours, type, the header and the footer. The console has its own, demo/console.css. */
+@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('demo/fonts/alexandria-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('demo/fonts/alexandria-arabic-600.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('demo/fonts/alexandria-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('demo/fonts/alexandria-latin-600.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+:root {
+  color-scheme: light;
+  --maroon: #8a1538;
+  --maroon-deep: #6b0f2b;
+  --maroon-ink: #4a0a1e;
+  --on-maroon: #ffffff;
+  --rose: #f7e6ea;
+  --rose-line: #b0607a;
+  --rose-soft: #dfb3c0;
+  --bg: #f2f1ee;
+  --raised: #ffffff;
+  --line: #d6d1ca;
+  --edge: #978b85;
+  --ink: #15110f;
+  --soft: #4b413c;
+  --red: #b3261e;
+  --amber: #8a4a00;
+  --green: #17663f;
+  --sans: 'Alexandria', system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --margin: clamp(18px, 4vw, 40px);
+  --saw: 22px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); scroll-padding-top: 24px; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.65 var(--sans); }
+html[lang='ar'] body { line-height: 1.85; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, pre { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3 { font-weight: 600; text-wrap: balance; }
+h2 { font-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.125rem); line-height: 1.3; }
+h3 { font-size: 1.0625rem; line-height: 1.5; }
+html[lang='ar'] h2 { line-height: 1.5; }
+p { text-wrap: pretty; }
+a { color: var(--maroon); text-decoration-thickness: 1px; text-underline-offset: .3em; }
+code, pre, .host { font-family: var(--mono); }
+.host { direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid var(--maroon); outline-offset: 3px; }
+.top :focus-visible, .field :focus-visible, .foot :focus-visible { outline-color: var(--on-maroon); }
+::selection { background: var(--maroon); color: var(--on-maroon); }
+html:not([lang='ar']) [data-l='ar'], html[lang='ar'] [data-l='en'] { display: none !important; }
+.wrap { width: min(1200px, 100% - 2 * var(--margin)); margin-inline: auto; }
+.soft { color: var(--soft); }
+.skip { position: absolute; inset-inline-start: 12px; top: -80px; z-index: 5; padding: 10px 16px; background: var(--raised); color: var(--maroon); }
+.skip:focus { top: 12px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 22px; border: 1px solid var(--maroon); border-radius: 3px; background: var(--maroon); color: var(--on-maroon); font: 600 1rem/1.3 var(--sans); text-decoration: none; cursor: pointer; }
+.btn.line { background: transparent; color: var(--maroon); }
+.field .btn, .top .btn { background: var(--on-maroon); border-color: var(--on-maroon); color: var(--maroon); }
+.field .btn.line { background: transparent; color: var(--on-maroon); }
+.btn:active { opacity: .85; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: var(--maroon-deep); }
+  .btn.line:hover { background: var(--rose); }
+  .field .btn:hover, .top .btn:hover { background: var(--rose); }
+  .field .btn.line:hover { background: var(--maroon-deep); }
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+
+/* header */
+.top { background: var(--maroon-ink); }
+.top .wrap { display: flex; align-items: center; gap: 8px 28px; min-height: 76px; }
+.home { display: inline-flex; align-items: center; gap: 12px; color: var(--on-maroon); font-weight: 600; font-size: 1.125rem; line-height: 1.3; text-decoration: none; }
+.home img { width: 40px; height: 40px; border-radius: 9px; outline: 1px solid var(--rose-line); }
+.nav { display: flex; align-items: center; gap: 4px 22px; margin-inline-start: auto; }
+.nav a, .nav button, .lang { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--rose); font: 400 .9375rem/1.3 var(--sans); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.top .btn { min-height: 44px; padding-inline: 16px; font-size: .9375rem; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .nav a:hover, .nav button:hover, .lang:hover { color: var(--on-maroon); text-decoration: underline; text-underline-offset: .4em; } }
+
+/* the serrated edge of the flag, where maroon meets paper */
+.saw { height: var(--saw); background: var(--maroon) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'%3E%3Cpath d='M0 22L22 0L44 22Z' fill='%23f2f1ee'/%3E%3C/svg%3E") repeat-x center bottom / calc(2 * var(--saw)) var(--saw); }
+.saw.down { background-color: var(--bg); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'%3E%3Cpath d='M0 22L22 0L44 22Z' fill='%238a1538'/%3E%3C/svg%3E"); }
+
+/* footer */
+.foot { padding-block: 48px; background: var(--maroon-ink); color: var(--rose); }
+.foot .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 72px; align-items: start; }
+.foot h2 { margin-bottom: 8px; color: var(--on-maroon); font-size: 1.0625rem; line-height: 1.5; }
+.foot p { max-width: 68ch; font-size: .9375rem; }
+.foot p + p { margin-top: 8px; }
+.foot p a { color: var(--on-maroon); }
+.foot ul { display: grid; grid-template-columns: repeat(2, auto); gap: 0 32px; }
+.foot li a { display: inline-flex; align-items: center; min-height: 36px; color: var(--rose); font-size: .9375rem; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .foot li a:hover { color: var(--on-maroon); text-decoration: underline; } }
+
+@media (max-width: 1100px) { .nav .sec { display: none; } }
+@media (max-width: 760px) {
+  :root { --saw: 16px; }
+  body { font-size: 1rem; }
+  .top .wrap { flex-wrap: wrap; padding-block: 12px 4px; gap: 4px 16px; }
+  .home { font-size: 1rem; gap: 10px; }
+  .home img { width: 36px; height: 36px; }
+  .top .btn { order: 2; margin-inline-start: auto; padding-inline: 12px; font-size: .875rem; }
+  .nav { order: 3; flex-basis: 100%; margin: 0; }
+  .foot .wrap { grid-template-columns: minmax(0, 1fr); }
+}

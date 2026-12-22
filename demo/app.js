@@ -10,9 +10,9 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const fmtTime = (iso) => (iso ? String(iso).replace("T", " ").slice(0, 19) : "—");
+  const fmtTime = (iso) => (iso ? String(iso).replace("T", " ").slice(0, 19) : "");
   const ago = (iso) => {
-    if (!iso) return "—";
+    if (!iso) return "";
     const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
     if (s < 60) return Math.floor(s) + "s ago";
     if (s < 3600) return Math.floor(s / 60) + "m ago";
@@ -22,6 +22,7 @@
   const scoreColor = (v) => (v >= 80 ? "var(--red)" : v >= 60 ? "var(--orange)" : v >= 40 ? "var(--yellow)" : v > 0 ? "var(--text-dim)" : "var(--green)");
   const levelOf = (v) => QCW.scoreToLevel(v);
   const SEV_RANK = { critical: 4, high: 3, medium: 2, low: 1 };
+  const plain = (s) => String(s || "").replace(/_/g, " ");
   const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
   const emit = (name, detail) => { try { window.dispatchEvent(new CustomEvent("kcw:" + name, { detail })); } catch (e) { /* ignore */ } };
 
@@ -261,7 +262,7 @@
     if (!S.notifEnabled || typeof Notification === "undefined" || Notification.permission !== "granted") return;
     if ((SEV_RANK[alert.severity] || 0) < (SEV_RANK[S.notifMinSeverity] || 3)) return;
     try {
-      new Notification(`QACyberWatch: ${alert.severity.toUpperCase()} — ${alert.brand_short || alert.brand_name}`, { body: alert.description, tag: alert.alert_id });
+      new Notification(`QACyberWatch: ${alert.severity} alert for ${alert.brand_short || alert.brand_name}`, { body: alert.description, tag: alert.alert_id });
     } catch (e) { /* ignore */ }
   }
   async function upsertSighting(domain, brand, technique, ips) {
@@ -286,9 +287,8 @@
   // ------------------------------------------------------------------ //
   // UI chrome: icons, theme, mobile drawer, shortcuts
   // ------------------------------------------------------------------ //
-  const svg = (d, extra) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}${extra || ""}</svg>`;
+  const svg = (d, extra) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}${extra || ""}</svg>`;
   const ICONS = {
-    shield: svg('<path d="M12 2.5 4.5 5.6v6.2c0 4.7 3.2 9 7.5 10.2 4.3-1.2 7.5-5.5 7.5-10.2V5.6z"/><path d="m9 12 2 2 4-4"/>'),
     menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
     close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
     sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
@@ -324,13 +324,13 @@
     if (persist) { try { localStorage.setItem("qcw_theme", theme); } catch (e) { /* ignore */ } }
     document.querySelectorAll('[data-icon="theme"]').forEach((el) => { el.innerHTML = ICONS[theme === "light" ? "moon" : "sun"]; el.title = theme === "light" ? "Switch to dark theme" : "Switch to light theme"; });
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = theme === "light" ? "#eef2f8" : "#060a14";
+    if (meta) meta.content = getComputedStyle(document.querySelector(".topbar")).backgroundColor;
   }
   function toggleTheme() { applyTheme(currentTheme() === "light" ? "dark" : "light", true); }
   function initTheme() {
     let stored = null;
     try { stored = localStorage.getItem("qcw_theme"); } catch (e) { /* ignore */ }
-    applyTheme(stored === "light" ? "light" : "dark", false);
+    applyTheme(stored === "dark" ? "dark" : "light", false);
   }
   function toggleSidebar(force) {
     const sb = $("sidebar"), bd = $("backdrop");
@@ -344,10 +344,7 @@
     const D = window.QCW_DATA || {};
     setText("lsBrands", engine ? engine.brands.length : (D.brands || []).length);
     setText("lsKeywords", S.keywords.length);
-    const suf = D.suffixes || {};
-    setText("lsSuffixes", Object.values(suf).reduce((n, list) => n + list.length, 0));
-    setText("lsVersion", "v" + QCW.version + " · IDN / Arabic aware");
-    setText("sbVersion", "v" + QCW.version);
+    setText("lsVersion", "v" + QCW.version);
   }
   document.addEventListener("keydown", (e) => {
     const tag = (e.target.tagName || "").toLowerCase();
@@ -412,9 +409,9 @@
     const crit = open.filter((a) => a.severity === "critical").length;
     setText("alertCount", open.length);
     setText("statAlerts", open.length);
-    setText("statAlertsSub", `${crit} critical · ${alerts.length} total`);
+    setText("statAlertsSub", `${crit} critical, ${alerts.length} in all`);
     setText("statDomains", scans);
-    setText("statDomainsSub", `${sightings.length} live typosquats · ${S.allowlist.length} allowlisted`);
+    setText("statDomainsSub", `${sightings.length} look-alikes in use, ${S.allowlist.length} allowed`);
     setText("sightingCount", sightings.filter((s) => s.status === "new").length);
     setText("feedCount", certs);
     setText("matchedToday", certs);
@@ -427,31 +424,38 @@
     const phishing = scans.filter((s) => s.score >= 50).length + certs.filter((c) => c.score >= 50).length;
     setText("statPhishing", phishing);
     setText("statCerts", feed.stats.total.toLocaleString());
-    setText("statCertsSub", `${feed.state} · ${certs.length} keyword matches stored`);
+    setText("statCertsSub", `feed ${feed.state}, ${certs.length} matches kept`);
+    setText("statBrands", engine.brands.length);
     const rows = [
-      ...scans.map((s) => ({ domain: s.domain, signal: (s.categories || [])[0] || "scan", score: s.score, level: s.level, ts: s.ts })),
-      ...certs.map((c) => ({ domain: c.domain, signal: "ct: " + (c.keywords || []).join(","), score: c.score, level: levelOf(c.score), ts: c.ts })),
+      ...scans.map((s) => ({ domain: s.domain, signal: plain((s.categories || [])[0] || "scan"), score: s.score, level: s.level, ts: s.ts })),
+      ...certs.map((c) => ({ domain: c.domain, signal: (c.keywords || []).join(", "), score: c.score, level: levelOf(c.score), ts: c.ts })),
     ].filter((r) => r.score >= 40).sort((a, b) => b.score - a.score || (b.ts > a.ts ? 1 : -1)).slice(0, 8);
     $("recentThreats").innerHTML = rows.length
-      ? rows.map((r) => `<tr><td style="font-family:var(--font-mono);font-size:.75rem">${esc(r.domain)}</td><td><span class="badge ${esc(r.level)}">${esc(String(r.signal).replace(/_/g, " ").slice(0, 28))}</span></td><td><span style="font-family:var(--font-mono);font-weight:700;color:${scoreColor(r.score)}">${Math.round(r.score)}</span></td><td style="color:var(--text-dim);font-size:.75rem">${ago(r.ts)}</td></tr>`).join("")
-      : `<tr><td colspan="4"><div class="empty-state"><div class="ico">🔍</div><div class="title">Nothing risky yet</div><div class="sub">Scan a domain or wait for the live feed</div></div></td></tr>`;
+      ? rows.map((r) => `<tr class="history-row" onclick="quickScan('${esc(r.domain)}')"><td class="host">${esc(r.domain)}</td><td>${esc(String(r.signal).slice(0, 40))}</td><td class="num" style="color:${scoreColor(r.score)}">${Math.round(r.score)}</td><td class="when">${ago(r.ts)}</td></tr>`).join("")
+      : `<tr><td colspan="4"><div class="empty-state"><div class="title">Nothing risky yet</div><div class="sub">Scan a name or wait for the feed</div></div></td></tr>`;
     const cats = {};
     scans.forEach((s) => (s.categories || []).forEach((c) => { cats[c] = (cats[c] || 0) + 1; }));
     alerts.forEach((a) => { cats[a.alert_type] = (cats[a.alert_type] || 0) + 1; });
-    const palette = ["var(--red)", "var(--orange)", "var(--yellow)", "var(--cyan)", "var(--purple)", "var(--green)", "var(--text-dim)"];
-    const data = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, v], i) => ({ label: k.replace(/_/g, " "), val: v, color: palette[i] }));
-    renderBarChart("categoryChart", data, 180);
+    renderList("categoryChart", Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, v]) => ({ label: plain(k), val: v })));
     const hits = Object.entries(feed.stats.keywordHits).sort((a, b) => b[1] - a[1]).slice(0, 12);
     $("keywordHits").innerHTML = hits.length
-      ? hits.map(([k, v]) => `<div style="background:var(--bg-deep);padding:12px;border-radius:var(--radius-sm);text-align:center"><div style="font-family:var(--font-mono);font-weight:700;color:var(--cyan)">${v}</div><div style="font-size:.7rem;color:var(--text-dim)">${esc(k)}</div></div>`).join("")
-      : `<div style="color:var(--text-muted);font-size:.78rem;padding:8px">No keyword hits yet — the live feed is ${esc(feed.state)}.</div>`;
+      ? hits.map(([k, v]) => `<div><span>${esc(k)}</span><b>${v}</b></div>`).join("")
+      : `<p class="hint">None yet. The feed is ${esc(feed.state)}.</p>`;
   }
-  function renderBarChart(id, data, maxH) {
+  // bars that lie down, with the name on one side and the number on the other
+  function renderList(id, data) {
     const el = $(id);
     if (!el) return;
-    if (!data.length) { el.innerHTML = '<div style="color:var(--text-muted);font-size:.75rem;align-self:center;width:100%;text-align:center">No data yet</div>'; return; }
-    const maxVal = Math.max(...data.map((d) => d.val), 1);
-    el.innerHTML = data.map((d) => `<div class="chart-bar" style="height:${Math.max((d.val / maxVal) * maxH, 8)}px;background:${d.color}" data-label="${esc(String(d.label).split("\n")[0])}" title="${esc(d.label)}: ${d.val}"></div>`).join("");
+    if (!data.length) { el.innerHTML = '<p class="hint">Nothing to show yet</p>'; return; }
+    const max = Math.max(...data.map((d) => d.val), 1);
+    el.innerHTML = data.map((d) => `<div><span>${esc(d.label)}</span><i style="width:${(d.val / max) * 100}%"></i><b>${d.val}</b></div>`).join("");
+  }
+  // columns, for days and hours
+  function renderColumns(id, data) {
+    const el = $(id);
+    if (!el) return;
+    const max = Math.max(...data.map((d) => d.val), 1);
+    el.innerHTML = data.map((d) => `<div class="chart-bar${d.val ? "" : " zero"}" style="height:${d.val ? Math.max((d.val / max) * 100, 4) : 2}%" data-label="${esc(d.label)}" data-value="${d.val || ""}" title="${esc(d.title || d.label)}: ${d.val}"></div>`).join("");
   }
 
   // ------------------------------------------------------------------ //
@@ -474,10 +478,10 @@
       const dot = $("feedDot");
       if (dot) dot.style.background = colors[state] || "var(--text-dim)";
       const pill = $("feedPill");
-      if (pill) { pill.className = "feed-pill state-" + state; pill.style.borderColor = state === "live" ? "var(--green-dim)" : ""; }
-      setText("feedStatusText", ((S.feedSource || "ctlogs") === "ctlogs" ? "CT logs: " : "CertStream: ") + state + (detail ? " · " + detail : ""));
+      if (pill) pill.className = "feed-pill state-" + state;
+      setText("feedStatusText", ((S.feedSource || "ctlogs") === "ctlogs" ? "CT logs: " : "CertStream: ") + state + (detail ? ", " + detail : ""));
       setText("csStatus", state);
-      setText("csStatusSub", detail || (state === "live" ? this.keywords.length + " keywords" : "—"));
+      setText("csStatusSub", detail || (state === "live" ? this.keywords.length + " watch words" : ""));
     },
     connect() {
       this.keywords = S.keywords.map((k) => k.toLowerCase());
@@ -492,14 +496,14 @@
       this.setState(this.retry ? "reconnecting" : "connecting", this.retry ? `attempt ${this.retry + 1}` : S.certstreamUrl);
       try { this.ws = new WebSocket(S.certstreamUrl); } catch (e) { this.setState("offline", e.message); return; }
       if (!this.stats.startedAt) this.stats.startedAt = Date.now();
-      this.ws.onopen = () => { this.retry = 0; this.setState("live", this.keywords.length + " keywords"); this.startRate(); };
+      this.ws.onopen = () => { this.retry = 0; this.setState("live", this.keywords.length + " watch words"); this.startRate(); };
       this.ws.onmessage = (ev) => { try { this.handle(JSON.parse(ev.data)); } catch (e) { /* ignore malformed */ } };
       this.ws.onerror = () => { /* onclose follows */ };
       this.ws.onclose = () => {
         if (this.ws === null) return;
         this.ws = null;
         this.retry += 1;
-        if (this.retry > 6) { this.setState("offline", "cannot reach " + S.certstreamUrl + " — use Replay"); return; }
+        if (this.retry > 6) { this.setState("offline", "cannot reach " + S.certstreamUrl); return; }
         const delay = Math.min(30000, 2000 * 2 ** (this.retry - 1));
         this.setState("reconnecting", `retry in ${Math.round(delay / 1000)}s`);
         this.timer = setTimeout(() => this.connect(), delay);
@@ -557,7 +561,7 @@
         ruleHits.forEach((r) => hits.push("rule:" + r.name));
         if (!hits.length && S.feedDeepMatch) {
           const deep = this.deepMatch(host);
-          if (deep.length) { this.stats.deep += 1; deep.forEach((n) => hits.push("≈" + n)); }
+          if (deep.length) { this.stats.deep += 1; deep.forEach((n) => hits.push("like " + n)); }
         }
         if (!hits.length) continue;
         seen.add(host);
@@ -604,8 +608,7 @@
       const level = levelOf(row.score);
       const div = document.createElement("div");
       div.className = "feed-row";
-      div.style.borderLeftColor = row.score >= 60 ? "var(--red)" : row.score >= 40 ? "var(--orange)" : "transparent";
-      div.innerHTML = `<span class="feed-time">${esc(row.ts.slice(11, 19))}</span><span class="badge ${level}" style="font-size:.6rem">${synthetic ? "replay" : level}</span><span class="feed-domain" title="${esc(row.issuer)}">${esc(row.domain)}${row.brands.length ? ' <span style="color:var(--purple);font-size:.65rem">→ ' + esc(row.brands.join(", ")) + "</span>" : ""}</span><span class="feed-keywords">${esc(row.keywords.join(", "))}</span><span class="feed-score" style="color:${scoreColor(row.score)}">${Math.round(row.score)}</span>`;
+      div.innerHTML = `<span class="feed-time">${esc(row.ts.slice(11, 19))}</span><span class="badge ${level}">${synthetic ? "sample" : level}</span><span class="feed-domain" title="${esc(row.issuer)}">${esc(row.domain)}${row.brands.length ? ` <em>imitates ${esc(row.brands.join(", "))}</em>` : ""}</span><span class="feed-keywords">${esc(row.keywords.join(", "))}</span><span class="feed-score" style="color:${scoreColor(row.score)}">${Math.round(row.score)}</span>`;
       div.style.cursor = "pointer";
       div.onclick = () => quickScan(row.domain);
       el.insertBefore(div, el.firstChild);
@@ -615,8 +618,8 @@
   function toggleFeed() {
     feed.running = !feed.running;
     const btn = $("feedToggle");
-    if (feed.running) { btn.textContent = "⏸ Pause"; btn.style.borderColor = "var(--green)"; btn.style.color = "var(--green)"; }
-    else { btn.textContent = "▶ Resume"; btn.style.borderColor = "var(--orange)"; btn.style.color = "var(--orange)"; }
+    btn.textContent = feed.running ? "Pause" : "Resume";
+    btn.classList.toggle("on", !feed.running);
   }
   function reconnectFeed() { feed.retry = 0; feed.connect(); }
   async function replayFeed() {
@@ -624,14 +627,14 @@
     feed.replaying = true;
     const btn = $("replayBtn"); btn.disabled = true;
     const prevState = feed.state;
-    feed.setState("replay", "synthetic sample — not live data");
+    feed.setState("replay", "made up entries, not live data");
     for (const sans of REPLAY_SAMPLE) {
       await feed.handle({ message_type: "certificate_update", data: { source: { name: "replay" }, leaf_cert: { all_domains: sans, issuer: { O: "Let's Encrypt" } } } }, true);
       await new Promise((r) => setTimeout(r, 350));
     }
     feed.replaying = false; btn.disabled = false;
-    if (feed.ws) feed.setState("live", feed.keywords.length + " keywords"); else feed.setState(prevState === "replay" ? "offline" : prevState);
-    toast("Replay finished — rows marked REPLAY are synthetic", "ok");
+    if (feed.ws) feed.setState("live", feed.keywords.length + " watch words"); else feed.setState(prevState === "replay" ? "offline" : prevState);
+    toast("The sample has played. The rows marked sample are made up", "ok");
   }
   window.toggleFeed = toggleFeed; window.reconnectFeed = reconnectFeed; window.replayFeed = replayFeed;
 
@@ -643,11 +646,11 @@
     const base = (S.apiUrl || "").replace(/\/+$/, "");
     apiInfo = null;
     const el = $("apiStatus");
-    if (!base) { if (el) el.textContent = "API: not configured — scans run on the local engine"; return; }
+    if (!base) { if (el) el.textContent = "No backend set. Scans run in this browser."; return; }
     try {
       apiInfo = await fetchJSON(base + "/api/v1/health", { timeout: 4000 });
-      if (el) el.textContent = `API: connected (v${apiInfo.version}, monitor ${apiInfo.monitor}) — scans also run server-side`;
-    } catch (e) { if (el) el.textContent = "API: unreachable (" + e.message + ") — using the local engine"; }
+      if (el) el.textContent = `Connected to your backend, version ${apiInfo.version}, with its monitor ${apiInfo.monitor}. Scans still run in this browser.`;
+    } catch (e) { if (el) el.textContent = "The backend did not answer (" + e.message + "). Scans run in this browser."; }
   }
   window.checkApi = checkApi;
 
@@ -661,7 +664,7 @@
   async function scanDomain() {
     const input = $("scanInput").value.trim();
     if (!input) { toast("Enter a domain", "crit"); return; }
-    const btn = $("scanBtn"); btn.disabled = true; btn.textContent = "Scanning…";
+    const btn = $("scanBtn"); btn.disabled = true; btn.textContent = "Scanning";
     try {
       const result = engine.scan(input, {}, "scan", true);
       const rules = compileRules();
@@ -702,7 +705,7 @@
       await refreshCounts();
       renderRecentScans();
     } catch (e) { toast("Scan failed: " + e.message, "crit"); console.error(e); }
-    finally { btn.disabled = false; btn.textContent = "🔍 Analyze"; }
+    finally { btn.disabled = false; btn.textContent = "Scan"; }
   }
   window.scanDomain = scanDomain;
 
@@ -710,53 +713,55 @@
     opts = opts || {};
     const p = result.phishing, panel = $("scanResult"), sc = scoreColor(p.risk_score);
     const parsed = p.parsed || {};
-    const section = (title, body) => `<div style="margin-top:16px"><div style="font-size:.75rem;font-weight:600;color:var(--text-dim);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em">${title}</div>${body}</div>`;
-    let html = `<div class="card" style="border-left:4px solid ${sc}">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap">
-        <div><div style="font-size:.75rem;color:var(--text-dim);margin-bottom:4px">Scan result <span class="mode-badge live">ENGINE v${esc(QCW.version)}</span>${result.allowlisted ? '<span class="mode-badge demo">ALLOWLISTED</span>' : ""}</div>
-          <div style="font-family:var(--font-mono);font-size:1.1rem;font-weight:700">${esc(result.domain)}</div>
-          ${parsed.is_idn ? `<div style="font-family:var(--font-mono);font-size:.85rem;color:var(--purple)">${esc(parsed.unicode_hostname)}</div>` : ""}
-          <div style="font-size:.72rem;color:var(--text-muted);margin-top:4px">registrable <code>${esc(parsed.registrable)}</code> · suffix <code>${esc(parsed.suffix)}</code>${parsed.hosting_platform ? " · hosted on <code>" + esc(parsed.hosting_platform) + "</code>" : ""}</div></div>
-        <div class="gauge" style="--val:${Math.max(0, Math.min(100, p.risk_score))};--c:${sc}" title="${Math.round(p.risk_score)}/100 risk score"><div class="gauge-in"><span class="gauge-num">${Math.round(p.risk_score)}</span><span class="gauge-lbl">/ 100</span></div></div>
+    const section = (title, body) => `<h3 class="sec-title">${title}</h3>${body}`;
+    let html = `<div class="card">
+      <div class="verdict">
+        <div><div class="name">${esc(result.domain)}</div>
+          ${parsed.is_idn ? `<div class="hint">reads as <span class="host">${esc(parsed.unicode_hostname)}</span></div>` : ""}
+          <div class="hint">Registered as <code>${esc(parsed.registrable)}</code> under <code>${esc(parsed.suffix)}</code>${parsed.hosting_platform ? ` on the platform <code>${esc(parsed.hosting_platform)}</code>` : ""}${result.allowlisted ? ". It is on your allowlist" : ""}</div></div>
+        <div class="gauge" style="--c:${sc}"><span class="gauge-num">${Math.round(p.risk_score)}</span><span class="gauge-lbl">of 100, ${esc(p.risk_level)}</span></div>
       </div>
       <div class="risk-meter"><div class="risk-meter-fill" style="width:${p.risk_score}%;background:${sc}"></div></div>
-      <div style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap">
-        <span class="badge ${esc(p.risk_level)}" style="font-size:.8rem;padding:5px 14px">${esc(p.risk_level)}</span>
-        ${p.is_phishing ? '<span class="badge critical" style="font-size:.8rem;padding:5px 14px">⚠ PHISHING LIKELY</span>' : '<span class="badge clean" style="font-size:.8rem;padding:5px 14px">✓ No strong signal</span>'}
-        ${p.matched_brands.map((b) => `<span class="badge high" style="font-size:.75rem">targets ${esc(b)}</span>`).join("")}
-      </div>
-      ${p.categories.length ? `<div style="margin:8px 0">${p.categories.map((c) => `<span class="badge info" style="margin:2px">${esc(c)}</span>`).join("")}</div>` : ""}
-      <div style="font-size:.8rem;color:var(--text-dim);margin-top:6px">${esc(p.explanation)}</div>`;
-    if (p.indicators.length) html += section(`Indicators (${p.indicators.length})`, `<ul class="indicator-list">${p.indicators.map((i) => `<li class="${i.weight >= 15 ? "high-weight" : i.weight >= 10 ? "med-weight" : "low-weight"}"><strong>${esc(i.type)}</strong><span class="ind-detail">${esc(i.detail)}</span><span class="ind-w">+${i.weight}</span></li>`).join("")}</ul>`);
-    if (result.brand_alerts.length) html += section(`Brand alerts (${result.brand_alerts.length})`, result.brand_alerts.map((a) => `<div style="padding:8px 10px;border-left:3px solid var(--red);background:var(--bg-deep);border-radius:var(--radius-sm);margin-bottom:6px;font-size:.8rem"><span class="badge ${esc(a.severity)}">${esc(a.severity)}</span> <strong>${esc(a.brand_name)}</strong> — ${esc(a.alert_type.replace(/_/g, " "))}<div style="color:var(--text-dim);font-size:.7rem;margin-top:3px">${esc(a.description)}</div></div>`).join(""));
-    if (result.domain_squatting.length) html += section("Squatting analysis", result.domain_squatting.map((s) => `<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:.78rem;flex-wrap:wrap"><span class="badge ${esc(s.risk_level)}">${esc(s.risk_level)}</span><span style="font-family:var(--font-mono)">${esc(s.target)}</span><span style="color:var(--text-dim)">${esc(s.attack_types.join(", "))}</span><span style="margin-left:auto;font-family:var(--font-mono);color:var(--text-muted);font-size:.7rem">similarity ${Math.round(s.similarity * 100)}% · confidence ${Math.round(s.confidence * 100)}%</span></div>`).join(""));
+      <div class="tools">
+        ${p.is_phishing ? '<span class="badge critical">Likely phishing</span>' : '<span class="badge clean">No strong sign of phishing</span>'}
+        ${p.matched_brands.map((b) => `<span class="badge high">imitates ${esc(b)}</span>`).join("")}
+        ${p.categories.map((c) => `<span class="badge">${esc(plain(c))}</span>`).join("")}
+      </div>`;
+    if (p.indicators.length) html += section("What it was scored for", `<ul class="indicator-list">${p.indicators.slice().sort((a, b) => b.weight - a.weight).map((i) => `<li class="${i.weight >= 15 ? "high-weight" : i.weight >= 10 ? "med-weight" : "low-weight"}"><strong>${esc(plain(i.type))}</strong><span class="ind-detail">${esc(i.detail)}</span><span class="ind-w">+${i.weight}</span></li>`).join("")}</ul>`);
+    if (result.brand_alerts.length) html += section("Brand alerts", result.brand_alerts.map((a) => `<div class="rel"><span class="badge ${esc(a.severity)}">${esc(a.severity)}</span><strong>${esc(a.brand_name)}</strong><span class="card-sub">${esc(a.description)}</span></div>`).join(""));
+    if (result.domain_squatting.length) html += section("Likeness to protected names", result.domain_squatting.map((s) => `<div class="rel"><span class="badge ${esc(s.risk_level)}">${esc(s.risk_level)}</span><span class="host">${esc(s.target)}</span><span class="card-sub">${esc(s.attack_types.map(plain).join(", "))}</span><span class="card-sub" style="margin-left:auto">${Math.round(s.similarity * 100)}% alike, ${Math.round(s.confidence * 100)}% sure</span></div>`).join(""));
     const live = opts.live;
     if (live) {
       if (live.dns) {
         const lines = Object.entries(live.dns).flatMap(([t, recs]) => recs.map((r) => `<div class="record-line"><span class="record-type">${t}</span><span class="record-val">${esc(r.data)}</span><span class="record-ttl">TTL ${r.ttl}</span></div>`));
-        html += section("DNS records (Google DoH)", `<div class="record-list">${lines.join("") || '<div style="color:var(--text-muted);font-size:.7rem">No DNS records — the domain does not resolve</div>'}</div>`);
+        html += section("DNS records", `<div class="record-list">${lines.join("") || '<div class="record-line"><span class="record-val">No records. The domain does not resolve</span></div>'}</div>`);
       }
-      if (live.rdap) {
-        const rd = live.rdap;
-        html += section("Registration (RDAP)", `<dl class="kv-grid"><dt>Registrar</dt><dd class="wrap">${esc(rd.registrar || "—")}</dd><dt>Created</dt><dd>${esc((rd.created || "").slice(0, 10) || "—")}${rd.age_days !== null ? ` <span style="color:${rd.age_days < 30 ? "var(--red)" : "var(--text-dim)"}">(${rd.age_days} days ago)</span>` : ""}</dd><dt>Expires</dt><dd>${esc((rd.expires || "").slice(0, 10) || "—")}</dd><dt>Nameservers</dt><dd>${rd.nameservers.map(esc).join("<br>") || "—"}</dd><dt>Abuse contact</dt><dd class="wrap">${esc(rd.abuse || "—")}</dd><dt>Status</dt><dd class="wrap">${rd.status.map((s) => `<span class="badge info" style="margin:2px">${esc(s)}</span>`).join("") || "—"}</dd></dl>`);
-      }
-      if (live.certs && live.certs.length) html += section(`Certificate Transparency (${live.certs.length})`, live.certs.slice(0, 5).map((c) => `<div class="cert-card"><div class="cert-cn">${esc(c.common_name || c.name_value || "(no CN)")}</div><div class="cert-meta">Logged ${esc((c.entry_timestamp || "").slice(0, 10))} · valid ${esc((c.not_before || "").slice(0, 10))} → ${esc((c.not_after || "").slice(0, 10))}</div><div class="cert-issuer">${esc(c.issuer_name || "")}</div></div>`).join("") + (live.certs.length > 5 ? `<div style="font-size:.7rem;color:var(--text-muted);margin-top:6px">+${live.certs.length - 5} more in the CT Log Explorer</div>` : ""));
-      if (live.errors.length) html += `<div style="margin-top:12px;padding:10px;background:rgba(255,140,0,.08);border:1px solid var(--orange-dim);border-radius:var(--radius-sm);font-size:.7rem;color:var(--orange)">⚠ Partial enrichment: ${live.errors.map(esc).join(" · ")}</div>`;
+      if (live.rdap) html += section("Registration", rdapList(live.rdap));
+      if (live.certs && live.certs.length) html += section(`Certificates logged, ${live.certs.length}`, live.certs.slice(0, 5).map(certCard).join("") + (live.certs.length > 5 ? `<p class="hint" style="margin-top:8px">${live.certs.length - 5} more in the CT log explorer</p>` : ""));
+      if (live.errors.length) html += `<div class="warn">Some lookups failed: ${live.errors.map(esc).join(", ")}</div>`;
     }
-    if (opts.pending) html += `<div class="scan-progress" style="margin-top:12px"><div class="scan-step running"><span class="step-ico">⏳</span><span>Live enrichment: DNS-over-HTTPS · crt.sh · RDAP</span><span class="step-meta">running…</span></div></div>`;
-    html += `<div style="margin-top:16px;padding:12px;background:var(--bg-deep);border-radius:var(--radius-sm);font-size:.85rem"><strong>Recommendation:</strong> ${esc(p.recommendation)}</div>
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn-sm" onclick="quickIntel('${esc(result.domain)}')">🧠 Investigate</button><button class="btn-sm" onclick="quickSquat('${esc(parsed.registrable || result.domain)}')">🧬 Hunt look-alikes</button><button class="btn-sm" onclick="addAllowlistDomain('${esc(result.domain)}')">✅ Allowlist</button></div></div>`;
+    if (opts.pending) html += `<div class="scan-progress"><div class="scan-step running"><span>Looking up DNS, crt.sh and RDAP</span></div></div>`;
+    html += `<div class="advice"><strong>What to do:</strong> ${esc(p.recommendation)}</div>
+      <div class="tools" style="margin-top:14px"><button class="btn-sm" onclick="quickIntel('${esc(result.domain)}')">Investigate</button><button class="btn-sm" onclick="quickSquat('${esc(parsed.registrable || result.domain)}')">Hunt look-alikes</button><button class="btn-sm" onclick="addAllowlistDomain('${esc(result.domain)}')">Allow this name</button></div></div>`;
     panel.innerHTML = html;
     panel.classList.add("show");
     emit("scan", { result, opts });
   }
+  function rdapList(rd) {
+    const none = "not given", day = (s) => esc((s || "").slice(0, 10) || none);
+    return `<dl class="kv-grid"><dt>Registrar</dt><dd class="wrap">${esc(rd.registrar || none)}</dd><dt>Created</dt><dd>${day(rd.created)}${rd.age_days !== null ? ` <span style="color:${rd.age_days < 30 ? "var(--red)" : "var(--text-dim)"}">(${rd.age_days} days ago)</span>` : ""}</dd><dt>Expires</dt><dd>${day(rd.expires)}</dd><dt>Last changed</dt><dd>${day(rd.changed)}</dd><dt>Name servers</dt><dd>${rd.nameservers.map(esc).join("<br>") || none}</dd><dt>Abuse contact</dt><dd class="wrap">${esc(rd.abuse || none)}</dd><dt>Status</dt><dd class="wrap">${esc(rd.status.join(", ") || none)}</dd></dl>`;
+  }
+  function certCard(c) {
+    const names = String(c.name_value || "").split("\n").filter((n) => n && n !== c.common_name).slice(0, 4).join(", ");
+    return `<div class="cert-card"><div class="cert-cn">${esc(c.common_name || c.name_value || "no common name")}</div>${names ? `<div class="cert-meta">${esc(names)}</div>` : ""}<div class="cert-meta">Logged ${esc((c.entry_timestamp || "").slice(0, 10))}, valid from ${esc((c.not_before || "").slice(0, 10))} to ${esc((c.not_after || "").slice(0, 10))}</div><div class="cert-issuer">${esc(c.issuer_name || "")}</div></div>`;
+  }
+  const flags = (list, n) => esc((list || []).slice(0, n || 9).map(plain).join(", "));
   async function renderRecentScans() {
     const scans = (await dbAll("scans")).sort((a, b) => (b.ts > a.ts ? 1 : -1)).slice(0, 12);
     const tb = $("recentScans");
-    tb.innerHTML = scans.length ? scans.map((s) => `<tr class="history-row" onclick="quickScan('${esc(s.domain)}')"><td style="font-family:var(--font-mono);font-size:.75rem">${esc(s.domain)}</td><td><span style="font-family:var(--font-mono);font-weight:700;color:${scoreColor(s.score)}">${Math.round(s.score)}/100</span></td><td><span class="badge ${esc(s.level)}">${esc(s.level)}</span></td><td>${(s.categories || []).map((c) => `<span class="badge info" style="margin:1px 2px;font-size:.6rem">${esc(c)}</span>`).join("") || '<span style="color:var(--green)">—</span>'}</td><td style="color:var(--text-dim);font-size:.75rem">${ago(s.ts)}</td></tr>`).join("")
-      : `<tr><td colspan="5"><div class="empty-state"><div class="ico">🔍</div><div class="title">No scans yet</div></div></td></tr>`;
+    tb.innerHTML = scans.length ? scans.map((s) => `<tr class="history-row" onclick="quickScan('${esc(s.domain)}')"><td class="host">${esc(s.domain)}</td><td class="num" style="color:${scoreColor(s.score)}">${Math.round(s.score)}</td><td><span class="badge ${esc(s.level)}">${esc(s.level)}</span></td><td>${flags(s.categories)}</td><td class="when">${ago(s.ts)}</td></tr>`).join("")
+      : `<tr><td colspan="5"><div class="empty-state"><div class="title">Nothing scanned yet</div></div></td></tr>`;
   }
-
   // ------------------------------------------------------------------ //
   // Bulk
   // ------------------------------------------------------------------ //
@@ -768,26 +773,26 @@
     const lines = Array.from(new Set($("bulkInput").value.split("\n").map((l) => l.trim().toLowerCase()).filter(Boolean)));
     if (!lines.length) { toast("Enter at least one domain", "crit"); return; }
     const doDns = $("bulkDns").checked, btn = $("bulkBtn"), progress = $("bulkProgress"), tb = $("bulkResults");
-    btn.disabled = true; btn.textContent = "Scanning…"; progress.style.display = "block"; tb.innerHTML = ""; BULK = [];
+    btn.disabled = true; btn.textContent = "Scanning"; progress.style.display = "block"; tb.innerHTML = ""; BULK = [];
     let done = 0;
     for (const d of lines) {
-      progress.innerHTML = `<div class="scan-step running"><span class="step-ico">⏳</span><span>Scanning ${esc(d)}</span><span class="step-meta">${done + 1}/${lines.length}</span></div>`;
+      progress.innerHTML = `<div class="scan-step running"><span>Scanning ${esc(d)}</span><span class="step-meta">${done + 1} of ${lines.length}</span></div>`;
       let result;
       try { result = engine.scan(d, {}, "bulk", true); } catch (e) { done++; continue; }
       const p = result.phishing;
       let dns = null;
       if (doDns) dns = await resolveQuick(result.domain);
       BULK.push({ domain: result.domain, score: p.risk_score, level: p.risk_level, categories: p.categories, brands: p.matched_brands, alerts: result.brand_alerts.length, dns: dns ? dns.resolves : null, ips: dns ? dns.ips : [] });
-      const dnsCell = dns === null ? '<span style="color:var(--text-muted)">—</span>' : dns.resolves === true ? `<span class="sev-crit" title="${esc(dns.ips.join(", "))}">● LIVE</span>` : dns.resolves === false ? '<span style="color:var(--text-muted)">○ NX</span>' : '<span style="color:var(--orange)">? err</span>';
-      tb.insertAdjacentHTML("beforeend", `<tr class="history-row" onclick="quickScan('${esc(result.domain)}')"><td style="font-family:var(--font-mono);font-size:.75rem">${esc(result.domain)}</td><td><span style="font-family:var(--font-mono);font-weight:700;color:${scoreColor(p.risk_score)}">${Math.round(p.risk_score)}</span></td><td><span class="badge ${esc(p.risk_level)}">${esc(p.risk_level)}</span></td><td style="font-size:.72rem">${esc(p.matched_brands.join(", ")) || '<span style="color:var(--text-muted)">—</span>'}</td><td>${p.categories.slice(0, 3).map((c) => `<span class="badge info" style="margin:1px;font-size:.6rem">${esc(c)}</span>`).join("")}</td><td>${dnsCell}</td></tr>`);
+      const dnsCell = dns === null ? "" : dns.resolves === true ? `<span class="sev-crit" title="${esc(dns.ips.join(", "))}">resolves</span>` : dns.resolves === false ? "no record" : "failed";
+      tb.insertAdjacentHTML("beforeend", `<tr class="history-row" onclick="quickScan('${esc(result.domain)}')"><td class="host">${esc(result.domain)}</td><td class="num" style="color:${scoreColor(p.risk_score)}">${Math.round(p.risk_score)}</td><td><span class="badge ${esc(p.risk_level)}">${esc(p.risk_level)}</span></td><td>${esc(p.matched_brands.join(", "))}</td><td>${flags(p.categories, 3)}</td><td>${dnsCell}</td></tr>`);
       await dbAdd("scans", { domain: result.domain, ts: new Date().toISOString(), score: p.risk_score, level: p.risk_level, categories: p.categories, brands: p.matched_brands, indicators: p.indicators.length, result });
       if (result.brand_alerts.length) await persistBrandAlerts(result.brand_alerts, "bulk", { risk_score: p.risk_score });
       done++;
     }
-    progress.innerHTML = `<div class="scan-step done"><span class="step-ico">✓</span><span>Complete</span><span class="step-meta">${done} scanned</span></div>`;
+    progress.innerHTML = `<div class="scan-step done"><span>Done</span><span class="step-meta">${done} scanned</span></div>`;
     setTimeout(() => (progress.style.display = "none"), 2500);
-    setText("bulkResultCount", `${BULK.length} scanned · ${BULK.filter((r) => r.score >= 60).length} high-risk · ${BULK.filter((r) => r.dns === true).length} resolving`);
-    $("bulkExport").disabled = false; btn.disabled = false; btn.textContent = "▶ Scan All";
+    setText("bulkResultCount", `${BULK.length} scanned, ${BULK.filter((r) => r.score >= 60).length} high risk, ${BULK.filter((r) => r.dns === true).length} resolve`);
+    $("bulkExport").disabled = false; btn.disabled = false; btn.textContent = "Scan all";
     await refreshCounts();
     toast(`Scanned ${done} domains`, "ok");
   }
@@ -807,21 +812,21 @@
     const limit = Math.max(10, Math.min(3000, parseInt($("squatLimit").value, 10) || 400));
     const perms = engine.analyzer.generatePermutationsDetailed(brand, { tlds: tlds.length ? tlds : undefined, includeCombos: $("squatCombos").checked, includeHomoglyphs: $("squatHomo").checked, maxResults: limit }).filter((p) => !engine.analyzer.isLegitimate(p.domain));
     const btn = $("squatBtn"), progress = $("squatProgress");
-    btn.disabled = true; btn.textContent = "Working…"; progress.style.display = "block";
+    btn.disabled = true; btn.textContent = "Working"; progress.style.display = "block";
     $("squatStats").style.display = "grid"; $("squatResults").style.display = "block";
     SQUATS = perms.map((p) => Object.assign({ status: "pending", ips: [], unicode: p.label.startsWith("xn--") ? QCW.toUnicode(p.domain) : "" }, p));
     setText("sqsGen", SQUATS.length); setText("sqsReg", 0); setText("sqsAvail", 0); setText("sqsUnk", 0);
     renderSquatList();
     if (!$("squatResolve").checked) {
       SQUATS.forEach((p) => (p.status = "unknown"));
-      progress.innerHTML = `<div class="scan-step done"><span class="step-ico">✓</span><span>Generated ${SQUATS.length} permutations (DNS resolution disabled)</span></div>`;
-      renderSquatList(); btn.disabled = false; btn.textContent = "Generate & Resolve"; return;
+      progress.innerHTML = `<div class="scan-step done"><span>${SQUATS.length} names generated, without looking them up in DNS</span></div>`;
+      renderSquatList(); btn.disabled = false; btn.textContent = "Generate and resolve"; return;
     }
     let reg = 0, avail = 0, unk = 0, newSightings = 0;
     const BATCH = 8;
     for (let i = 0; i < SQUATS.length; i += BATCH) {
       const batch = SQUATS.slice(i, i + BATCH);
-      progress.innerHTML = `<div class="scan-step running"><span class="step-ico">⏳</span><span>Resolving via DNS-over-HTTPS</span><span class="step-meta">${i}/${SQUATS.length} · ${reg} registered</span></div>`;
+      progress.innerHTML = `<div class="scan-step running"><span>Looking the names up in DNS</span><span class="step-meta">${i} of ${SQUATS.length}, ${reg} resolve</span></div>`;
       await Promise.all(batch.map(async (p) => {
         const r = await resolveQuick(p.domain);
         p.ips = r.ips;
@@ -833,16 +838,17 @@
       renderSquatList();
     }
     await saveSetting("lastSquatRun", new Date().toISOString());
-    progress.innerHTML = `<div class="scan-step done"><span class="step-ico">✓</span><span>Complete — ${reg} registered (${newSightings} new sightings), ${avail} not resolving, ${unk} unknown</span></div>`;
+    progress.innerHTML = `<div class="scan-step done"><span>Done: ${reg} resolve (${newSightings} new sightings), ${avail} do not, ${unk} not known</span></div>`;
     setTimeout(() => (progress.style.display = "none"), 6000);
-    btn.disabled = false; btn.textContent = "Generate & Resolve";
+    btn.disabled = false; btn.textContent = "Generate and resolve";
     await refreshCounts();
-    if (reg) toast(`⚠ ${reg} look-alike domain(s) of ${brand} resolve`, "crit"); else toast("No resolving look-alikes found", "ok");
+    if (reg) toast(`${reg} look-alikes of ${brand} resolve`, "crit"); else toast("No look-alike resolves", "ok");
   }
   function filterSquat(f) { SQUAT_FILTER = f; renderSquatList(); }
   function renderSquatList() {
     const rows = SQUAT_FILTER === "all" ? SQUATS : SQUATS.filter((p) => p.status === SQUAT_FILTER);
-    $("squatList").innerHTML = rows.slice(0, 1500).map((p) => `<div class="perm-card ${esc(p.status)}" onclick="quickScan('${esc(p.domain)}')" style="cursor:pointer"><span class="perm-domain" title="${esc(p.unicode)}">${esc(p.domain)}${p.unicode ? ` <span style="color:var(--purple)">${esc(p.unicode)}</span>` : ""}</span><span class="perm-type">${esc(p.technique.replace(/_/g, " "))}${p.ips.length ? " · " + esc(p.ips[0]) : ""}</span><span class="perm-status ${esc(p.status)}">${esc(p.status)}</span></div>`).join("") || '<div class="empty-state"><div class="sub">No permutations match the filter</div></div>';
+    const word = { registered: "resolves", available: "no record", unknown: "not known", pending: "waiting" };
+    $("squatList").innerHTML = rows.slice(0, 1500).map((p) => `<div class="perm-card" onclick="quickScan('${esc(p.domain)}')" style="cursor:pointer"><span class="perm-domain">${esc(p.unicode || p.domain)}</span><span class="perm-type">${esc(plain(p.technique))}</span><span class="perm-status ${esc(p.status)}" title="${esc(p.ips.join(", "))}">${word[p.status] || esc(p.status)}</span></div>`).join("") || '<p class="hint">No name matches</p>';
   }
   function exportSquatCSV() { downloadCSV(SQUATS.map((p) => ({ domain: p.domain, unicode: p.unicode, technique: p.technique, tld: p.tld, status: p.status, ips: p.ips.join("|") })), "qacyberwatch_permutations.csv"); }
   Object.assign(window, { runSquatGen, filterSquat, exportSquatCSV });
@@ -853,21 +859,22 @@
     const counts = { new: 0, monitoring: 0 };
     rows.forEach((r) => { if (r.status in counts) counts[r.status]++; });
     setText("sgNew", counts.new); setText("sgMonitoring", counts.monitoring); setText("sgTotal", rows.length);
-    setText("sgLastRun", S.lastSquatRun ? fmtTime(S.lastSquatRun).slice(0, 16) : "—");
+    setText("sgLastRun", S.lastSquatRun ? fmtTime(S.lastSquatRun).slice(0, 16) : "none yet");
     if (status) rows = rows.filter((r) => r.status === status);
     const tb = $("sightingTable");
-    if (!rows.length) { tb.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="ico">🎯</div><div class="title">No sightings yet</div><div class="sub">Run the Typosquat Hunter for a brand</div></div></td></tr>`; return; }
+    if (!rows.length) { tb.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="title">No sightings yet</div><div class="sub">Run the typosquat hunter for a brand</div></div></td></tr>`; return; }
     const badge = (s) => (s === "new" ? "critical" : s === "monitoring" ? "high" : s === "takedown_requested" ? "medium" : s === "benign" ? "clean" : "low");
     const act = (d, st, label) => `<button class="act-btn" onclick="sightingAction('${esc(d)}','${st}')">${label}</button>`;
-    tb.innerHTML = rows.map((r) => `<tr><td style="font-family:var(--font-mono);font-size:.75rem;cursor:pointer" onclick="quickScan('${esc(r.domain)}')">${esc(r.domain)}</td><td>${esc(r.brand)}</td><td><span class="badge info" style="font-size:.6rem">${esc((r.technique || "").replace(/_/g, " "))}</span></td><td style="font-family:var(--font-mono);font-size:.7rem">${esc((r.ips || []).join(", ")) || "—"}</td><td style="color:var(--text-dim);font-size:.72rem">${fmtTime(r.first_seen)}</td><td style="font-family:var(--font-mono);font-size:.72rem">${r.seen_count || 1}×</td><td><span class="badge ${badge(r.status)}">${esc(r.status.replace(/_/g, " "))}</span></td><td style="white-space:nowrap">${r.status !== "monitoring" ? act(r.domain, "monitoring", "Monitor") : ""}${r.status !== "takedown_requested" ? act(r.domain, "takedown_requested", "Takedown") : ""}${r.status !== "resolved" ? act(r.domain, "resolved", "Resolved") : ""}${r.status !== "benign" ? act(r.domain, "benign", "Benign") : ""}<button class="act-btn danger" onclick="sightingDelete('${esc(r.domain)}')">✕</button></td></tr>`).join("");
+    const word = { new: "new", monitoring: "being watched", takedown_requested: "takedown requested", resolved: "resolved", benign: "harmless" };
+    tb.innerHTML = rows.map((r) => `<tr><td class="host" style="cursor:pointer" onclick="quickScan('${esc(r.domain)}')">${esc(r.domain)}</td><td>${esc(r.brand)}</td><td>${esc(plain(r.technique))}</td><td class="host">${esc((r.ips || []).join(", "))}</td><td class="when">${fmtTime(r.first_seen)}</td><td class="num">${r.seen_count || 1}</td><td><span class="badge ${badge(r.status)}">${esc(word[r.status] || plain(r.status))}</span></td><td style="white-space:nowrap">${r.status !== "monitoring" ? act(r.domain, "monitoring", "Watch") : ""}${r.status !== "takedown_requested" ? act(r.domain, "takedown_requested", "Takedown") : ""}${r.status !== "resolved" ? act(r.domain, "resolved", "Resolved") : ""}${r.status !== "benign" ? act(r.domain, "benign", "Harmless") : ""}<button class="act-btn danger" onclick="sightingDelete('${esc(r.domain)}')">Delete</button></td></tr>`).join("");
   }
-  async function sightingAction(domain, status) { const row = await dbGet("sightings", domain); if (!row) return; row.status = status; row.triaged_by = S.analyst; await dbPut("sightings", row); toast(`${domain} → ${status.replace("_", " ")}`, "ok"); renderSightings(); refreshCounts(); }
+  async function sightingAction(domain, status) { const row = await dbGet("sightings", domain); if (!row) return; row.status = status; row.triaged_by = S.analyst; await dbPut("sightings", row); toast(`${domain} is now marked ${plain(status)}`, "ok"); renderSightings(); refreshCounts(); }
   async function sightingDelete(domain) { await dbDel("sightings", domain); renderSightings(); refreshCounts(); }
   async function recheckSightings() {
     const rows = await dbAll("sightings");
     let live = 0;
     for (const r of rows) { const res = await resolveQuick(r.domain); if (res.resolves === true) { live++; r.ips = res.ips; r.last_seen = new Date().toISOString(); r.seen_count = (r.seen_count || 1) + 1; } else if (res.resolves === false) { r.last_checked_nx = new Date().toISOString(); } await dbPut("sightings", r); }
-    toast(`Re-resolved ${rows.length} sightings — ${live} still live`, "ok");
+    toast(`${rows.length} checked again, ${live} still resolve`, "ok");
     renderSightings();
   }
   async function exportSightingsCSV() { downloadCSV((await dbAll("sightings")).map((r) => ({ domain: r.domain, brand: r.brand, technique: r.technique, ips: (r.ips || []).join("|"), status: r.status, first_seen: r.first_seen, last_seen: r.last_seen, seen_count: r.seen_count })), "qacyberwatch_sightings.csv"); }
@@ -886,23 +893,26 @@
     const sevFilter = $("alertSeverityFilter").value;
     const rows = all.filter((a) => (!statuses.length || statuses.includes(a.status)) && (!sevFilter || a.severity === sevFilter)).slice(0, 300);
     const tb = $("alertTable");
-    if (!rows.length) { tb.innerHTML = `<tr><td colspan="10"><div class="empty-state"><div class="ico">🚨</div><div class="title">No alerts</div><div class="sub">Scan a look-alike domain or let the live feed run</div></div></td></tr>`; return; }
+    if (!rows.length) { tb.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="title">No alerts</div><div class="sub">Scan a look-alike name or let the feed run</div></div></td></tr>`; return; }
     const badge = (s) => (s === "open" ? "high" : s === "investigating" ? "info" : s === "false_positive" ? "clean" : "low");
     if (window.alertSelectionChanged) setTimeout(alertSelectionChanged, 0);
-    tb.innerHTML = rows.map((a) => `<tr data-alert="${esc(a.alert_id)}">
-      <td onclick="event.stopPropagation()"><input type="checkbox" class="al-sel" value="${esc(a.alert_id)}" onchange="window.alertSelectionChanged&&alertSelectionChanged()"></td>
-      <td style="font-family:var(--font-mono);font-size:.7rem;color:var(--cyan);cursor:pointer" title="Open alert" onclick="openAlert('${esc(a.alert_id)}')">${esc(a.alert_id)}</td>
+    tb.innerHTML = rows.map((a) => {
+      const id = esc(a.alert_id), ev = a.evidence || {}, open = `onclick="openAlert('${id}')" style="cursor:pointer"`;
+      const extra = [a.occurrences > 1 ? `seen ${a.occurrences} times` : "", ev.newly_registered ? "registered less than 30 days ago" : "", ev.ips && ev.ips.length ? ev.ips[0] : ""].filter(Boolean).join(", ");
+      return `<tr data-alert="${id}">
+      <td onclick="event.stopPropagation()"><input type="checkbox" class="al-sel" value="${id}" aria-label="Select ${id}" onchange="window.alertSelectionChanged&&alertSelectionChanged()"></td>
+      <td style="white-space:nowrap"><button class="linklike" onclick="openAlert('${id}')">${id}</button></td>
       <td><span class="badge ${esc(a.severity)}">${esc(a.severity)}</span></td>
-      <td style="cursor:pointer" onclick="openAlert('${esc(a.alert_id)}')"><strong>${esc(a.brand_short || a.brand_name)}</strong></td>
-      <td style="font-family:var(--font-mono);font-size:.75rem;cursor:pointer" onclick="quickScan('${esc(a.domain)}')">${esc(a.domain)}${a.occurrences > 1 ? ` <span class="badge info" style="font-size:.55rem" title="${esc((a.evidence && a.evidence.hosts || []).join(", "))}">×${a.occurrences}</span>` : ""}${a.evidence && a.evidence.newly_registered ? ' <span class="badge critical" style="font-size:.55rem" title="registered less than 30 days ago">new</span>' : ""}${a.evidence && a.evidence.ips && a.evidence.ips.length ? `<div style="font-size:.62rem;color:var(--text-muted)">${esc(a.evidence.ips[0])}</div>` : ""}</td>
-      <td>${esc((a.alert_type || "").replace(/_/g, " "))}</td>
-      <td style="font-size:.7rem;color:var(--text-dim)">${esc(a.source || "")}</td>
-      <td style="color:var(--text-dim);font-size:.72rem">${ago(a.detected_at)}</td>
-      <td><span class="badge ${badge(a.status)}">${esc(a.status.replace("_", " "))}</span>${a.assignee ? `<div style="font-size:.62rem;color:var(--text-muted)">${esc(a.assignee)}</div>` : ""}</td>
+      <td ${open}><strong>${esc(a.brand_short || a.brand_name)}</strong></td>
+      <td class="host" ${open}>${esc(a.domain)}${extra ? `<div class="card-sub">${esc(extra)}</div>` : ""}</td>
+      <td>${esc(plain(a.alert_type))}${a.source ? `<div class="card-sub">${esc(a.source)}</div>` : ""}</td>
+      <td class="when" style="white-space:nowrap">${ago(a.detected_at)}</td>
+      <td><span class="badge ${badge(a.status)}">${esc(plain(a.status))}</span>${a.assignee ? `<div class="card-sub">${esc(a.assignee)}</div>` : ""}</td>
       <td style="white-space:nowrap">
-        ${a.status === "open" ? `<button class="act-btn" onclick="alertAction('${esc(a.alert_id)}','investigating')">Investigate</button>` : ""}
-        ${a.status === "open" || a.status === "investigating" ? `<button class="act-btn" onclick="alertAction('${esc(a.alert_id)}','resolved')">Resolve</button><button class="act-btn danger" onclick="alertAction('${esc(a.alert_id)}','false_positive',true)">FP + allowlist</button>` : `<button class="act-btn" onclick="alertAction('${esc(a.alert_id)}','open')">Reopen</button>`}
-      </td></tr>`).join("");
+        ${a.status === "open" ? `<button class="act-btn" onclick="alertAction('${id}','investigating')">Investigate</button>` : ""}
+        ${a.status === "open" || a.status === "investigating" ? `<button class="act-btn" onclick="alertAction('${id}','resolved')">Resolve</button><button class="act-btn danger" onclick="alertAction('${id}','false_positive',true)" title="Mark as a false positive and put it on the allowlist">False alarm</button>` : `<button class="act-btn" onclick="alertAction('${id}','open')">Reopen</button>`}
+      </td></tr>`;
+    }).join("");
   }
   async function alertAction(id, status, allowlist, quiet) {
     const a = await dbGet("alerts", id);
@@ -912,7 +922,7 @@
     a.history = (a.history || []).concat([{ at: a.updated_at, by: S.analyst, status }]);
     await dbPut("alerts", a);
     if (allowlist) await addAllowlistDomain(a.domain, true);
-    if (!quiet) toast(`${id} → ${status.replace("_", " ")}`, "ok");
+    if (!quiet) toast(`${id} is now marked ${plain(status)}`, "ok");
     emit("alert-updated", { alert: a });
     if (!quiet) { renderAlerts(); refreshCounts(); }
   }
@@ -994,38 +1004,39 @@
     const domain = QCW.normalizeDomain($("intelInput").value);
     if (!domain) { toast("Enter a domain", "crit"); return; }
     const btn = $("intelBtn"), panel = $("intelResult");
-    btn.disabled = true; btn.textContent = "Working…";
-    panel.innerHTML = `<div class="card"><div class="scan-progress"><div class="scan-step running"><span class="step-ico">⏳</span><span>DoH · crt.sh · RDAP · URLhaus for ${esc(domain)}</span></div></div></div>`; panel.classList.add("show");
+    btn.disabled = true; btn.textContent = "Working";
+    panel.innerHTML = `<div class="card"><div class="scan-step running"><span>Looking ${esc(domain)} up in DNS, crt.sh, RDAP and URLhaus</span></div></div>`; panel.classList.add("show");
     try {
       const r = await investigate(domain);
-      const v = r.verdict, rd = r.rdap;
-      panel.innerHTML = `<div class="card" style="border-left:4px solid ${scoreColor(v.score)}">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div><div style="font-family:var(--font-mono);font-size:1.1rem;font-weight:700">${esc(domain)}</div><div style="font-size:.75rem;color:var(--text-dim)">engine ${esc(v.local_level)}${v.brands.length ? " · targets " + esc(v.brands.join(", ")) : ""}${v.notes.length ? " · " + esc(v.notes.join(" · ")) : ""}</div></div><div style="text-align:right"><div style="font-family:var(--font-mono);font-size:2.2rem;font-weight:800;color:${scoreColor(v.score)}">${Math.round(v.score)}</div><span class="badge ${esc(v.level)}">${esc(v.level)}</span></div></div>
+      const v = r.verdict, rd = r.rdap, notes = v.notes.concat(v.brands.length ? ["imitates " + v.brands.join(", ")] : []);
+      panel.innerHTML = `<div class="card">
+        <div class="verdict"><div><div class="name">${esc(domain)}</div><div class="hint">${esc(notes.join(", ") || "Nothing stands out")}</div></div><div class="gauge" style="--c:${scoreColor(v.score)}"><span class="gauge-num">${Math.round(v.score)}</span><span class="gauge-lbl">of 100, ${esc(v.level)}</span></div></div>
         <dl class="kv-grid" style="margin-top:14px">
-          <dt>Resolves</dt><dd>${r.resolves === true ? "yes — " + esc(r.ips.join(", ")) : r.resolves === false ? "no (NXDOMAIN)" : "unknown"}</dd>
-          <dt>CT certificates</dt><dd>${r.ct_count === null ? "lookup failed" : r.ct_count + (r.ct_first ? " · first logged " + esc(String(r.ct_first).slice(0, 10)) : "")}</dd>
-          <dt>Registered</dt><dd>${r.registered === true ? "yes" : r.registered === false ? "no RDAP record" : "unknown"}${rd && rd.created ? " · " + esc(rd.created.slice(0, 10)) + (rd.age_days !== null ? ` (${rd.age_days} days)` : "") : ""}</dd>
-          <dt>Registrar</dt><dd class="wrap">${esc((rd && rd.registrar) || "—")}${rd && rd.abuse ? " · abuse: " + esc(rd.abuse) : ""}</dd>
-          <dt>Nameservers</dt><dd class="wrap">${rd && rd.nameservers.length ? rd.nameservers.map(esc).join(", ") : "—"}</dd>
-          <dt>URLhaus</dt><dd>${r.urlhaus.error ? "unavailable (" + esc(r.urlhaus.error) + ")" : r.urlhaus.listed ? `<span style="color:var(--red)">listed — ${r.urlhaus.url_count} URL(s)</span>` : "not listed"}</dd>
+          <dt>Resolves</dt><dd>${r.resolves === true ? "yes, " + esc(r.ips.join(", ")) : r.resolves === false ? "no" : "not known"}</dd>
+          <dt>Certificates</dt><dd>${r.ct_count === null ? "lookup failed" : r.ct_count + (r.ct_first ? ", first logged " + esc(String(r.ct_first).slice(0, 10)) : "")}</dd>
+          <dt>Registered</dt><dd>${r.registered === true ? "yes" : r.registered === false ? "no RDAP record" : "not known"}${rd && rd.created ? ", " + esc(rd.created.slice(0, 10)) + (rd.age_days !== null ? ` (${rd.age_days} days ago)` : "") : ""}</dd>
+          <dt>Registrar</dt><dd class="wrap">${esc((rd && rd.registrar) || "not given")}</dd>
+          <dt>Abuse contact</dt><dd class="wrap">${esc((rd && rd.abuse) || "not given")}</dd>
+          <dt>Name servers</dt><dd>${rd && rd.nameservers.length ? rd.nameservers.map(esc).join(", ") : "not given"}</dd>
+          <dt>URLhaus</dt><dd>${r.urlhaus.error ? "no answer (" + esc(r.urlhaus.error) + ")" : r.urlhaus.listed ? `<span style="color:var(--red)">listed with ${r.urlhaus.url_count} addresses</span>` : "not listed"}</dd>
         </dl>
-        ${r.errors.length ? `<div style="margin-top:10px;font-size:.7rem;color:var(--orange)">⚠ ${esc(r.errors.join(" · "))}</div>` : ""}
-        <div style="display:flex;gap:8px;margin-top:12px"><button class="btn-sm" onclick="quickScan('${esc(domain)}')">🔍 Full scan</button><button class="btn-sm" onclick="$('ctInput').value='${esc(domain)}';showPage('ctlog');runCTLookup()">📜 CT history</button></div></div>`;
+        ${r.errors.length ? `<div class="warn">Some lookups failed: ${esc(r.errors.join(", "))}</div>` : ""}
+        <div class="tools" style="margin-top:14px"><button class="btn-sm" onclick="quickScan('${esc(domain)}')">Full scan</button><button class="btn-sm" onclick="$('ctInput').value='${esc(domain)}';showPage('ctlog');runCTLookup()">Certificate history</button></div></div>`;
       renderIntelTable();
-    } catch (e) { panel.innerHTML = `<div class="card" style="color:var(--red)">Investigation failed: ${esc(e.message)}</div>`; }
-    finally { btn.disabled = false; btn.textContent = "🧠 Investigate"; }
+    } catch (e) { panel.innerHTML = `<div class="card"><p class="warn">The investigation failed: ${esc(e.message)}</p></div>`; }
+    finally { btn.disabled = false; btn.textContent = "Investigate"; }
   }
   async function renderIntelTable() {
     const rows = (await dbAll("intel")).sort((a, b) => (b.ts > a.ts ? 1 : -1)).slice(0, 50);
     const tb = $("tiTable");
     if (!rows.length) return;
-    tb.innerHTML = rows.map((r) => `<tr><td style="font-family:var(--font-mono);font-size:.75rem;cursor:pointer" onclick="quickIntel('${esc(r.domain)}')">${esc(r.domain)}</td><td>${r.resolves === true ? '<span class="sev-crit">● yes</span>' : r.resolves === false ? "no" : "?"}</td><td>${r.ct_count === null ? "?" : r.ct_count}</td><td>${r.registered === true ? "yes" : r.registered === false ? "no" : "?"}</td><td>${r.rdap && r.rdap.age_days !== null ? r.rdap.age_days + "d" : "—"}</td><td>${r.urlhaus.error ? "n/a" : r.urlhaus.listed ? '<span style="color:var(--red)">listed</span>' : "clean"}</td><td><span class="badge ${esc(r.verdict.level)}">${Math.round(r.verdict.score)}</span></td><td style="color:var(--text-dim);font-size:.72rem">${ago(r.ts)}</td></tr>`).join("");
+    tb.innerHTML = rows.map((r) => `<tr class="history-row" onclick="quickIntel('${esc(r.domain)}')"><td class="host">${esc(r.domain)}</td><td>${r.resolves === true ? '<span class="sev-crit">yes</span>' : r.resolves === false ? "no" : "not known"}</td><td class="num">${r.ct_count === null ? "" : r.ct_count}</td><td>${r.registered === true ? "yes" : r.registered === false ? "no" : "not known"}</td><td>${r.rdap && r.rdap.age_days !== null ? r.rdap.age_days + " days" : ""}</td><td>${r.urlhaus.error ? "no answer" : r.urlhaus.listed ? '<span class="sev-crit">listed</span>' : "not listed"}</td><td class="num" style="color:${scoreColor(r.verdict.score)}">${Math.round(r.verdict.score)}</td><td class="when">${ago(r.ts)}</td></tr>`).join("");
   }
   async function intelOpenAlerts() {
     const open = (await dbAll("alerts")).filter((a) => a.status === "open").map((a) => a.domain);
     const uniq = Array.from(new Set(open)).slice(0, 15);
     if (!uniq.length) { toast("No open alerts", "crit"); return; }
-    toast(`Investigating ${uniq.length} domain(s)…`, "ok");
+    toast(`Investigating ${uniq.length} ${uniq.length === 1 ? "name" : "names"}`, "ok");
     for (const d of uniq) { try { await investigate(d); } catch (e) { /* continue */ } renderIntelTable(); }
     toast("Done", "ok");
   }
@@ -1039,42 +1050,42 @@
     if (!q) return;
     const panel = $("ctResult"), btn = $("ctBtn");
     btn.disabled = true; panel.classList.add("show");
-    panel.innerHTML = `<div class="card"><div class="scan-step running"><span class="step-ico">⏳</span><span>Querying crt.sh for ${esc(q)}</span></div></div>`;
+    panel.innerHTML = `<div class="card"><div class="scan-step running"><span>Asking crt.sh about ${esc(q)}</span></div></div>`;
     try {
       const certs = await fetchCrtSh(q);
       const issuers = {};
       certs.forEach((c) => { issuers[c.issuer_name] = (issuers[c.issuer_name] || 0) + 1; });
       const names = new Set(); certs.forEach((c) => String(c.name_value || "").split("\n").forEach((n) => names.add(n.trim())));
-      panel.innerHTML = `<div class="card"><div class="card-header"><span class="card-title">${certs.length} certificates · ${names.size} distinct names</span><button class="btn-sm" onclick="downloadCSV(window.__ct||[],'crtsh_${esc(q.replace(/[^a-z0-9.]/gi, "_"))}.csv')">↧ CSV</button></div>
-        <div style="font-size:.72rem;color:var(--text-dim);margin-bottom:10px">Issuers: ${Object.entries(issuers).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => esc(k) + " (" + v + ")").join(" · ") || "—"}</div>
-        ${certs.slice(0, 60).sort((a, b) => (b.entry_timestamp > a.entry_timestamp ? 1 : -1)).map((c) => `<div class="cert-card"><div class="cert-cn">${esc(c.common_name || "(no CN)")}</div><div class="cert-meta">${esc(String(c.name_value || "").split("\n").slice(0, 4).join(", "))}</div><div class="cert-meta">Logged ${esc((c.entry_timestamp || "").slice(0, 16))} · valid ${esc((c.not_before || "").slice(0, 10))} → ${esc((c.not_after || "").slice(0, 10))}</div><div class="cert-issuer">${esc(c.issuer_name || "")}</div></div>`).join("") || '<div class="empty-state"><div class="title">No certificates logged</div></div>'}
-        ${certs.length > 60 ? `<div style="font-size:.7rem;color:var(--text-muted)">Showing 60 of ${certs.length}</div>` : ""}</div>`;
+      panel.innerHTML = `<div class="card"><div class="card-header"><span class="card-title">${certs.length} certificates for ${names.size} names</span><button class="btn-sm" onclick="downloadCSV(window.__ct||[],'crtsh_${esc(q.replace(/[^a-z0-9.]/gi, "_"))}.csv')">Export CSV</button></div>
+        <p class="hint">${Object.entries(issuers).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => esc(k) + " (" + v + ")").join("<br>")}</p>
+        ${certs.slice(0, 60).sort((a, b) => (b.entry_timestamp > a.entry_timestamp ? 1 : -1)).map(certCard).join("") || '<div class="empty-state"><div class="title">No certificate was logged</div></div>'}
+        ${certs.length > 60 ? `<p class="hint" style="margin-top:10px">The first 60 of ${certs.length}. Export the list to see them all.</p>` : ""}</div>`;
       window.__ct = certs.map((c) => ({ id: c.id, common_name: c.common_name, names: String(c.name_value || "").replace(/\n/g, "|"), issuer: c.issuer_name, logged: c.entry_timestamp, not_before: c.not_before, not_after: c.not_after }));
-    } catch (e) { panel.innerHTML = `<div class="card" style="color:var(--red)">crt.sh lookup failed: ${esc(e.message)} (crt.sh rate-limits heavily; try again in a minute)</div>`; }
+    } catch (e) { panel.innerHTML = `<div class="card"><p class="warn">crt.sh did not answer: ${esc(e.message)}. It limits how often it can be asked, so try again in a minute.</p></div>`; }
     finally { btn.disabled = false; }
   }
   async function runDnsLookup() {
     const d = QCW.normalizeDomain($("dnsInput").value);
     if (!d) return;
     const panel = $("dnsResult"); panel.classList.add("show");
-    panel.innerHTML = `<div class="card"><div class="scan-step running"><span class="step-ico">⏳</span><span>Resolving ${esc(d)} via dns.google</span></div></div>`;
+    panel.innerHTML = `<div class="card"><div class="scan-step running"><span>Asking Google DNS about ${esc(d)}</span></div></div>`;
     try {
       const recs = await dohAll(d);
       const lines = Object.entries(recs).flatMap(([t, rs]) => rs.map((r) => `<div class="record-line"><span class="record-type">${t}</span><span class="record-val">${esc(r.data)}</span><span class="record-ttl">TTL ${r.ttl}</span></div>`));
-      panel.innerHTML = `<div class="card"><div class="card-header"><span class="card-title">${esc(d)}</span><span class="card-sub">${lines.length} record(s)</span></div><div class="record-list">${lines.join("") || '<div style="color:var(--text-muted)">No records — NXDOMAIN or unresolvable</div>'}</div></div>`;
-    } catch (e) { panel.innerHTML = `<div class="card" style="color:var(--red)">DNS lookup failed: ${esc(e.message)}</div>`; }
+      panel.innerHTML = `<div class="card"><div class="card-header"><span class="card-title">${esc(d)}</span><span class="card-sub">${lines.length} ${lines.length === 1 ? "record" : "records"}</span></div><div class="record-list">${lines.join("") || '<div class="record-line"><span class="record-val">No records. The domain does not resolve</span></div>'}</div></div>`;
+    } catch (e) { panel.innerHTML = `<div class="card"><p class="warn">The DNS lookup failed: ${esc(e.message)}</p></div>`; }
   }
   async function runRdap() {
     const d = QCW.normalizeDomain($("rdapInput").value);
     if (!d) return;
     const panel = $("rdapResult"); panel.classList.add("show");
-    panel.innerHTML = `<div class="card"><div class="scan-step running"><span class="step-ico">⏳</span><span>RDAP lookup for ${esc(d)}</span></div></div>`;
+    panel.innerHTML = `<div class="card"><div class="scan-step running"><span>Asking the registry about ${esc(d)}</span></div></div>`;
     try {
       const raw = await fetchRDAP(d), rd = parseRDAP(raw);
-      panel.innerHTML = `<div class="card"><div class="card-header"><span class="card-title">${esc(raw.ldhName || d)}</span><span class="card-sub">${rd.dnssec ? "DNSSEC signed" : "no DNSSEC"}</span></div>
-        <dl class="kv-grid"><dt>Registrar</dt><dd class="wrap">${esc(rd.registrar || "—")}</dd><dt>Created</dt><dd>${esc((rd.created || "").slice(0, 10) || "—")}${rd.age_days !== null ? ` (${rd.age_days} days ago)` : ""}</dd><dt>Expires</dt><dd>${esc((rd.expires || "").slice(0, 10) || "—")}</dd><dt>Last changed</dt><dd>${esc((rd.changed || "").slice(0, 10) || "—")}</dd><dt>Nameservers</dt><dd>${rd.nameservers.map(esc).join("<br>") || "—"}</dd><dt>Abuse contact</dt><dd class="wrap">${esc(rd.abuse || "—")}</dd><dt>Status</dt><dd class="wrap">${rd.status.map((s) => `<span class="badge info" style="margin:2px">${esc(s)}</span>`).join("") || "—"}</dd></dl>
-        <details style="margin-top:12px;font-size:.7rem;color:var(--text-dim)"><summary>Raw RDAP JSON</summary><pre style="white-space:pre-wrap;max-height:300px;overflow:auto">${esc(JSON.stringify(raw, null, 1))}</pre></details></div>`;
-    } catch (e) { panel.innerHTML = `<div class="card" style="color:var(--red)">${e.status === 404 ? esc(d) + " has no RDAP record (not registered, or the registry has no RDAP service)" : "RDAP lookup failed: " + esc(e.message)}</div>`; }
+      panel.innerHTML = `<div class="card"><div class="card-header"><span class="card-title host">${esc(raw.ldhName || d)}</span><span class="card-sub">${rd.dnssec ? "signed with DNSSEC" : "no DNSSEC"}</span></div>
+        ${rdapList(rd)}
+        <details class="hint" style="margin-top:14px"><summary>The full answer in JSON</summary><pre style="max-height:300px;margin-top:8px;overflow:auto;font-family:var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere">${esc(JSON.stringify(raw, null, 1))}</pre></details></div>`;
+    } catch (e) { panel.innerHTML = `<div class="card"><p class="warn">${e.status === 404 ? esc(d) + " has no RDAP record. It is not registered, or its registry offers no RDAP" : "The RDAP lookup failed: " + esc(e.message)}</p></div>`; }
   }
   Object.assign(window, { runCTLookup, runDnsLookup, runRdap });
 
@@ -1084,8 +1095,8 @@
   async function renderHistory() {
     const scans = (await dbAll("scans")).sort((a, b) => (b.ts > a.ts ? 1 : -1));
     const tb = $("historyTable");
-    tb.innerHTML = scans.length ? scans.slice(0, 500).map((s) => `<tr class="history-row" onclick="quickScan('${esc(s.domain)}')"><td style="font-family:var(--font-mono);font-size:.75rem">${esc(s.domain)}</td><td><span style="font-family:var(--font-mono);font-weight:700;color:${scoreColor(s.score)}">${Math.round(s.score)}</span></td><td><span class="badge ${esc(s.level)}">${esc(s.level)}</span></td><td style="font-size:.72rem">${esc((s.brands || []).join(", "))}</td><td>${(s.categories || []).slice(0, 3).map((c) => `<span class="badge info" style="margin:1px;font-size:.6rem">${esc(c)}</span>`).join("")}</td><td style="color:var(--text-dim);font-size:.7rem;font-family:var(--font-mono)">${fmtTime(s.ts)}</td></tr>`).join("")
-      : `<tr><td colspan="6"><div class="empty-state"><div class="ico">📚</div><div class="title">No scans yet</div></div></td></tr>`;
+    tb.innerHTML = scans.length ? scans.slice(0, 500).map((s) => `<tr class="history-row" onclick="quickScan('${esc(s.domain)}')"><td class="host">${esc(s.domain)}</td><td class="num" style="color:${scoreColor(s.score)}">${Math.round(s.score)}</td><td><span class="badge ${esc(s.level)}">${esc(s.level)}</span></td><td>${esc((s.brands || []).join(", "))}</td><td>${flags(s.categories, 3)}</td><td class="when">${fmtTime(s.ts)}</td></tr>`).join("")
+      : `<tr><td colspan="6"><div class="empty-state"><div class="title">Nothing scanned yet</div></div></td></tr>`;
   }
   async function clearHistory() { if (!confirm("Delete all scan history?")) return; await dbClear("scans"); renderHistory(); refreshCounts(); }
   async function exportHistoryJSON() { downloadJSON(await dbAll("scans"), "qacyberwatch_history.json"); }
@@ -1096,7 +1107,7 @@
     const alerts = await dbAll("alerts");
     const counts = {};
     alerts.forEach((a) => { counts[a.brand_name] = (counts[a.brand_name] || 0) + 1; });
-    $("brandTable").innerHTML = engine.brands.map((b) => `<tr><td><strong>${esc(b.name)}</strong></td><td style="font-family:var(--font-mono);font-size:.72rem">${esc(b.domains.join(", "))}</td><td style="font-size:.7rem;color:var(--text-dim)">${esc(b.alias_labels.slice(0, 4).join(", "))}${b.arabic_keywords.length ? ' <span style="color:var(--purple)">' + esc(b.arabic_keywords.slice(0, 2).join(" · ")) + "</span>" : ""}</td><td>${esc(b.industry)}</td><td><span class="badge ${esc(b.priority)}">${esc(b.priority)}</span></td><td style="font-family:var(--font-mono);font-weight:700;color:${counts[b.name] ? "var(--red)" : "var(--green)"}">${counts[b.name] || 0}</td><td><button class="act-btn" onclick="quickSquat('${esc(b.domains[0])}')">🧬 hunt</button></td></tr>`).join("");
+    $("brandTable").innerHTML = engine.brands.map((b) => `<tr><td><strong>${esc(b.name)}</strong></td><td class="host">${esc(b.domains.join(", "))}</td><td>${esc(b.alias_labels.slice(0, 4).join(", "))}${b.arabic_keywords.length ? `<div lang="ar" dir="rtl" style="text-align:left">${esc(b.arabic_keywords.slice(0, 2).join("، "))}</div>` : ""}</td><td>${esc(plain(b.industry))}</td><td><span class="badge ${esc(b.priority)}">${esc(b.priority)}</span></td><td class="num">${counts[b.name] || 0}</td><td><button class="act-btn" onclick="quickSquat('${esc(b.domains[0])}')">Hunt</button></td></tr>`).join("");
   }
   window.renderBrandTable = renderBrandTable;
 
@@ -1106,20 +1117,19 @@
     const recent = (rows, key) => rows.filter((r) => new Date(r[key]).getTime() >= since);
     setText("anScans", recent(scans, "ts").length); setText("anAlerts", recent(alerts, "detected_at").length); setText("anCerts", recent(certs, "ts").length);
     const triaged = alerts.filter((a) => a.status === "resolved" || a.status === "false_positive").length;
-    setText("anFpRate", triaged ? Math.round((100 * alerts.filter((a) => a.status === "false_positive").length) / triaged) + "%" : "—");
+    setText("anFpRate", triaged ? Math.round((100 * alerts.filter((a) => a.status === "false_positive").length) / triaged) + "%" : "0%");
     const days = [];
     for (let i = 6; i >= 0; i--) { const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10); days.push(d); }
     const per = (rows, key) => days.map((d) => rows.filter((r) => String(r[key]).slice(0, 10) === d).length);
     const sc = per(scans, "ts"), al = per(alerts, "detected_at");
-    renderBarChart("weeklyChart", days.map((d, i) => ({ label: d.slice(5), val: sc[i] + al[i], color: al[i] ? "var(--red)" : "var(--cyan)" })), 170);
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    renderColumns("weeklyChart", days.map((d, i) => ({ label: Number(d.slice(8)) + " " + MONTHS[Number(d.slice(5, 7)) - 1], val: sc[i] + al[i], title: `${d}, ${sc[i]} scans and ${al[i]} alerts` })));
     const byBrand = {};
     alerts.forEach((a) => { const k = a.brand_short || a.brand_name; byBrand[k] = (byBrand[k] || 0) + 1; });
-    const palette = ["var(--red)", "var(--orange)", "var(--yellow)", "var(--cyan)", "var(--purple)", "var(--green)"];
-    renderBarChart("brandChart", Object.entries(byBrand).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v], i) => ({ label: k, val: v, color: palette[i] })), 170);
+    renderList("brandChart", Object.entries(byBrand).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, v]) => ({ label: k, val: v })));
     const hours = new Array(24).fill(0);
     certs.forEach((c) => { hours[new Date(c.ts).getUTCHours()]++; });
-    const max = Math.max(...hours, 1);
-    $("hourlyChart").innerHTML = hours.map((v, i) => `<div class="chart-bar" style="height:${Math.max((v / max) * 100, 4)}%;background:${v > max * 0.66 ? "var(--red)" : v > max * 0.33 ? "var(--orange)" : "var(--cyan)"};width:16px" data-label="${i}h" title="${i}:00 UTC — ${v}"></div>`).join("");
+    renderColumns("hourlyChart", hours.map((v, i) => ({ label: String(i).padStart(2, "0"), val: v, title: `${i}:00 UTC` })));
   }
   window.renderAnalytics = renderAnalytics;
 
@@ -1127,7 +1137,7 @@
     $("notifEnabled").checked = !!S.notifEnabled;
     $("notifMinSeverity").value = S.notifMinSeverity;
     const perm = typeof Notification === "undefined" ? "unsupported" : Notification.permission;
-    setText("notifStatus", "Permission: " + perm + (S.notifEnabled ? " · enabled for " + S.notifMinSeverity + "+" : " · disabled"));
+    setText("notifStatus", (perm === "granted" ? "The browser allows them" : perm === "denied" ? "The browser refuses them" : perm === "unsupported" ? "This browser has none" : "The browser has not been asked yet") + (S.notifEnabled ? `, and they are on for ${S.notifMinSeverity} alerts and above` : ", and they are off"));
     const last = (await dbAll("alerts")).sort((a, b) => (b.detected_at > a.detected_at ? 1 : -1))[0];
     if (last) $("webhookPreview").textContent = JSON.stringify({ title: `Brand Alert: ${last.brand_name}`, message: last.description, severity: last.severity, domain: last.domain, alert_type: last.alert_type, details: last.evidence, timestamp: last.detected_at }, null, 2);
   }
@@ -1143,23 +1153,23 @@
   Object.assign(window, { renderNotifications, toggleNotifications, testNotification });
 
   function renderKeywords() {
-    $("keywordList").innerHTML = S.keywords.map((k) => `<span style="display:inline-block;padding:3px 10px;margin:3px;background:var(--cyan-glow);border:1px solid var(--cyan-dim);border-radius:99px;color:var(--cyan)">${esc(k)} <a href="#" onclick="removeKeyword('${esc(k)}');return false" style="color:var(--text-muted);margin-left:4px">✕</a></span>`).join("");
+    $("keywordList").innerHTML = S.keywords.map((k) => `<span>${esc(k)} <button type="button" onclick="removeKeyword('${esc(k)}')" aria-label="Remove ${esc(k)}">&times;</button></span>`).join("");
   }
-  async function addKeyword() { const k = $("newKeyword").value.trim().toLowerCase(); if (!k || S.keywords.includes(k)) return; await saveSetting("keywords", S.keywords.concat([k])); $("newKeyword").value = ""; toast("Keyword added — applies to new certificates", "ok"); }
+  async function addKeyword() { const k = $("newKeyword").value.trim().toLowerCase(); if (!k || S.keywords.includes(k)) return; await saveSetting("keywords", S.keywords.concat([k])); $("newKeyword").value = ""; toast("Added. It applies to certificates from now on", "ok"); }
   async function removeKeyword(k) { await saveSetting("keywords", S.keywords.filter((x) => x !== k)); }
   async function resetKeywords() { await saveSetting("keywords", DEFAULTS.keywords.slice()); }
-  function renderAllowlist() { $("allowlistList").innerHTML = S.allowlist.length ? S.allowlist.map((d) => `<span style="display:inline-block;padding:3px 10px;margin:3px;background:rgba(0,230,118,.1);border:1px solid var(--green-dim);border-radius:99px;color:var(--green)">${esc(d)} <a href="#" onclick="removeAllowlistDomain('${esc(d)}');return false" style="color:var(--text-muted);margin-left:4px">✕</a></span>`).join("") : '<span style="color:var(--text-muted)">Empty — false positives you allowlist appear here.</span>'; }
+  function renderAllowlist() { $("allowlistList").innerHTML = S.allowlist.length ? S.allowlist.map((d) => `<span>${esc(d)} <button type="button" onclick="removeAllowlistDomain('${esc(d)}')" aria-label="Remove ${esc(d)}">&times;</button></span>`).join("") : '<p class="hint">Empty. The names you allow appear here.</p>'; }
   async function addAllowlist() { const d = QCW.normalizeDomain($("newAllow").value); if (!d) return; await addAllowlistDomain(d); $("newAllow").value = ""; }
-  async function addAllowlistDomain(domain, quiet) { const d = QCW.normalizeDomain(domain); if (!d) return; if (!S.allowlist.includes(d)) await saveSetting("allowlist", S.allowlist.concat([d])); renderAllowlist(); if (!quiet) toast(d + " allowlisted", "ok"); refreshCounts(); }
+  async function addAllowlistDomain(domain, quiet) { const d = QCW.normalizeDomain(domain); if (!d) return; if (!S.allowlist.includes(d)) await saveSetting("allowlist", S.allowlist.concat([d])); renderAllowlist(); if (!quiet) toast(d + " is on the allowlist", "ok"); refreshCounts(); }
   async function removeAllowlistDomain(d) { await saveSetting("allowlist", S.allowlist.filter((x) => x !== d)); renderAllowlist(); refreshCounts(); }
-  function renderCustomBrands() { $("customBrandList").innerHTML = S.customBrands.length ? S.customBrands.map((b, i) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span><strong>${esc(b.name)}</strong> <span style="color:var(--text-dim)">${esc(b.domains.join(", "))}</span> <span class="badge ${esc(b.priority)}">${esc(b.priority)}</span></span><button class="act-btn danger" onclick="removeCustomBrand(${i})">✕</button></div>`).join("") : '<span style="color:var(--text-muted)">No custom profiles.</span>'; }
+  function renderCustomBrands() { $("customBrandList").innerHTML = S.customBrands.length ? S.customBrands.map((b, i) => `<div class="rel"><strong>${esc(b.name)}</strong><span class="host" style="flex:1">${esc(b.domains.join(", "))}</span><span class="badge ${esc(b.priority)}">${esc(b.priority)}</span><button class="act-btn danger" onclick="removeCustomBrand(${i})">Remove</button></div>`).join("") : "None added yet."; }
   async function addCustomBrand() {
     const name = $("cbName").value.trim(), domains = $("cbDomains").value.split(",").map((s) => QCW.normalizeDomain(s)).filter(Boolean);
     if (!name || !domains.length) { toast("Name and at least one domain are required", "crit"); return; }
     const b = { name, short: $("cbShort").value.trim(), domains, keywords: $("cbKeywords").value.split(",").map((s) => s.trim()).filter(Boolean), arabic: $("cbArabic").value.split(",").map((s) => s.trim()).filter(Boolean), priority: $("cbPriority").value };
     await saveSetting("customBrands", S.customBrands.filter((x) => x.name !== name).concat([b]));
     ["cbName", "cbShort", "cbDomains", "cbKeywords", "cbArabic"].forEach((id) => ($(id).value = ""));
-    renderCustomBrands(); toast(`Profile "${name}" added to the engine`, "ok");
+    renderCustomBrands(); toast(`The engine now protects ${name}`, "ok");
   }
   async function removeCustomBrand(i) { const next = S.customBrands.slice(); next.splice(i, 1); await saveSetting("customBrands", next); renderCustomBrands(); }
   function renderSettings() {
@@ -1173,22 +1183,22 @@
     const ru = $("setRelayUrl"); if (ru) ru.value = S.relayUrl || "";
     $("setFeedMinScore").value = S.feedMinScore; $("setFeedAlertSeverity").value = S.feedAlertSeverity; $("setCertstreamUrl").value = S.certstreamUrl; $("setApiUrl").value = S.apiUrl;
     checkApi();
-    $("aboutText").innerHTML = `QACyberWatch v${esc(QCW.version)} · browser engine with ${engine.brands.length} brand profiles, ${QCW.data.phishing_keywords.length} lure keywords, ${Object.keys(QCW.data.confusables).length} confusable characters and ${QCW.data.suffixes.free_hosting.length} free-hosting suffixes.<br>Source: <a href="https://github.com/SiteQ8/QACyberWatch" target="_blank" rel="noopener">github.com/SiteQ8/QACyberWatch</a> · by Ali AlEnezi (@SiteQ8).`;
+    $("aboutText").innerHTML = `QACyberWatch ${esc(QCW.version)}, by Ali AlEnezi. The engine in this browser knows ${engine.brands.length} brand profiles, ${QCW.data.phishing_keywords.length} lure words, ${Object.keys(QCW.data.confusables).length} look-alike characters and ${QCW.data.suffixes.free_hosting.length} free hosting platforms. The code is on <a href="https://github.com/SiteQ8/QACyberWatch" target="_blank" rel="noopener">GitHub</a>.`;
   }
   function renderRules() {
     const el = $("ruleList");
     if (!el) return;
-    el.innerHTML = (S.rules || []).length ? S.rules.map((r, i) => `<div class="rule-row"><label class="toggle" style="margin:0;transform:scale(.8)"><input type="checkbox" ${r.enabled !== false ? "checked" : ""} onchange="toggleRule(${i},this.checked)"><span class="toggle-slider"></span></label><span class="badge ${esc(r.severity || "medium")}" style="font-size:.55rem">${esc(r.severity || "medium")}</span><strong style="font-size:.78rem">${esc(r.name)}</strong><code style="flex:1;font-size:.7rem;word-break:break-all">/${esc(r.pattern)}/${esc(r.flags || "i")}</code><button class="act-btn danger" onclick="removeRule(${i})">✕</button></div>`).join("")
-      : '<div style="font-size:.74rem;color:var(--text-muted)">No custom rules yet. Rules are regular expressions tested against every certificate hostname in the live feed and every scanned domain.</div>';
+    el.innerHTML = (S.rules || []).length ? S.rules.map((r, i) => `<div class="rule-row"><label class="toggle"><input type="checkbox" aria-label="${esc(r.name)}" ${r.enabled !== false ? "checked" : ""} onchange="toggleRule(${i},this.checked)"><span class="toggle-slider"></span></label><strong>${esc(r.name)}</strong><code style="flex:1">/${esc(r.pattern)}/${esc(r.flags || "i")}</code><span class="badge ${esc(r.severity || "medium")}">${esc(r.severity || "medium")}</span><button class="act-btn danger" onclick="removeRule(${i})">Remove</button></div>`).join("")
+      : '<p class="hint">No rules yet.</p>';
   }
   async function addRule() {
     const name = $("ruleName").value.trim(), pattern = $("rulePattern").value.trim(), severity = $("ruleSeverity").value;
-    if (!name || !pattern) { toast("Rule needs a name and a pattern", "crit"); return; }
-    try { new RegExp(pattern, "i"); } catch (e) { toast("Invalid regular expression: " + e.message, "crit"); return; }
+    if (!name || !pattern) { toast("A rule needs a name and a pattern", "crit"); return; }
+    try { new RegExp(pattern, "i"); } catch (e) { toast("The pattern is not a valid regular expression: " + e.message, "crit"); return; }
     const rules = (S.rules || []).concat([{ id: "r" + Date.now().toString(36), name, pattern, flags: "i", severity, enabled: true, created_at: new Date().toISOString() }]);
     await saveSetting("rules", rules);
     $("ruleName").value = ""; $("rulePattern").value = "";
-    renderRules(); feed.rules = compileRules(); toast(`Rule "${name}" added`, "ok");
+    renderRules(); feed.rules = compileRules(); toast(`Rule ${name} added`, "ok");
   }
   async function removeRule(i) { const rules = (S.rules || []).slice(); rules.splice(i, 1); await saveSetting("rules", rules); renderRules(); feed.rules = compileRules(); }
   async function toggleRule(i, on) { const rules = (S.rules || []).slice(); rules[i] = Object.assign({}, rules[i], { enabled: !!on }); await saveSetting("rules", rules); feed.rules = compileRules(); }
@@ -1197,7 +1207,7 @@
     const out = $("ruleTestResult");
     if (!host) { out.textContent = ""; return; }
     const hits = compileRules().filter((r) => r.re.test(host));
-    out.innerHTML = hits.length ? hits.map((r) => `<span class="badge ${esc(r.severity)}" style="margin:2px">${esc(r.name)}</span>`).join("") : '<span style="color:var(--text-muted)">no rule matches</span>';
+    out.innerHTML = hits.length ? hits.map((r) => `<span class="badge ${esc(r.severity)}">${esc(r.name)}</span>`).join(" ") : "no rule matches";
   }
   Object.assign(window, { renderRules, addRule, removeRule, toggleRule, testRules });
   async function exportAllData() {
@@ -1214,7 +1224,7 @@
     } catch (e) { toast("Restore failed: " + e.message, "crit"); }
   }
   async function clearAllData() {
-    if (!confirm("Delete ALL local data (scans, alerts, feed matches, sightings, settings)?")) return;
+    if (!confirm("Delete the scans, alerts, feed matches, sightings and settings kept in this browser?")) return;
     for (const s of ["scans", "alerts", "certs", "sightings", "intel", "settings"]) await dbClear(s);
     Object.assign(S, JSON.parse(JSON.stringify(DEFAULTS))); buildEngine(); renderSettings(); refreshCounts(); renderDashboard(); toast("Local data cleared", "ok");
   }
@@ -1246,7 +1256,7 @@
     fillLandingStats();
     if (S.analyst) $("analystName").value = S.analyst;
     if (location.protocol !== "file:") {
-      fetchJSON("/api/v1/health", { timeout: 2500 }).then((info) => { const el = $("apiHint"); el.style.display = "block"; el.innerHTML = `This page is served by the QACyberWatch API v${esc(info.version)} — configure it under Settings → Backend API to send scans server-side.`; if (!S.apiUrl) S.apiUrl = ""; }).catch(() => { /* static hosting */ });
+      fetchJSON("/api/v1/health", { timeout: 2500 }).then((info) => { const el = $("apiHint"); el.style.display = "block"; el.innerHTML = `This page comes from your own QACyberWatch backend, version ${esc(info.version)}. Scans still run in this browser.`; if (!S.apiUrl) S.apiUrl = ""; }).catch(() => { /* static hosting */ });
     }
     let reopen = false;
     try { reopen = sessionStorage.getItem("qcw_open") === "1"; } catch (e) { /* ignore */ }
