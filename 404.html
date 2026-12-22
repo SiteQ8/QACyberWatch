@@ -1,14 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found, QACyberWatch</title>
 <meta name="robots" content="noindex">
 <link rel="icon" id="fav" href="/demo/icon.svg" type="image/svg+xml">
+<script>
+  // the language of the last visit, or the browser's own
+  (function () {
+    var l = ''; try { l = localStorage.getItem('qcw-lang') || ''; } catch (e) { /* storage is off */ }
+    if (l === 'ar' || (!l && /^ar\b/.test(navigator.language || ''))) { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; document.title = 'الصفحة غير موجودة، QACyberWatch'; }
+  })();
+</script>
 <style>
+@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('/demo/fonts/alexandria-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('/demo/fonts/alexandria-arabic-600.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('/demo/fonts/alexandria-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('/demo/fonts/alexandria-latin-600.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
 :root { color-scheme: light; --bg: #f2f1ee; --ink: #15110f; --soft: #4b413c; --maroon: #8a1538; --on: #ffffff; --edge: #978b85; --sans: 'Alexandria', system-ui, sans-serif; }
 html, body { overflow-x: clip; }
+html:not([lang='ar']) [data-l='ar'], html[lang='ar'] [data-l='en'] { display: none; }
+html[lang='ar'] body { line-height: 1.85; }
 body { display: grid; place-content: center; min-height: 100vh; margin: 0; padding: 24px; box-sizing: border-box; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.7 var(--sans); }
 img { display: block; width: 64px; height: 64px; }
 h1 { text-wrap: balance; margin: 24px 0 8px; font-size: 1.75rem; line-height: 1.35; }
@@ -22,10 +35,9 @@ a:focus-visible { outline: 3px solid var(--maroon); outline-offset: 3px; }
 <body>
 <main>
   <img id="mark" src="/demo/icon.svg" width="64" height="64" alt="">
-  <h1>This page does not exist</h1>
-  <p>The address may have changed, or it was mistyped.</p>
-  <p lang="ar" dir="rtl">الصفحة غير موجودة، فربما تغير عنوانها أو كتب خطأ.</p>
-  <nav><a id="home" href="/">Home | الرئيسية</a><a id="console" href="/demo/">The console | الأداة</a></nav>
+  <h1><span data-l="en">This page does not exist</span><span data-l="ar">الصفحة غير موجودة</span></h1>
+  <p><span data-l="en">The address may have changed, or it was mistyped.</span><span data-l="ar">ربما تغير عنوانها، أو كتب العنوان خطأ.</span></p>
+  <nav><a id="home" href="/"><span data-l="en">Home</span><span data-l="ar">الصفحة الرئيسية</span></a><a id="console" href="/demo/"><span data-l="en">The console</span><span data-l="ar">شاشة المحلل</span></a></nav>
 </main>
 <script>
   // the site is also served from siteq8.github.io/QACyberWatch/

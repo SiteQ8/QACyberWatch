@@ -27,14 +27,14 @@
     <section>
       <h1>Phishing detection and brand protection for Qatar</h1>
       <p class="lede">The console reads the public certificate logs from your browser, looks for names that imitate the brands you protect, and keeps the alerts for you to work through.</p>
-      <p class="demo-note" role="note"><strong>Sample data:</strong> the example domains and the replay feed in this console are hardcoded samples that only show how the tool works, and none of them is a report about a real site. Scans, DNS, crt.sh, RDAP and URLhaus lookups and the CT feed are live. The brand names say what the tool protects and belong to their owners.</p>
+      <p class="demo-note" role="note"><strong>Demo data:</strong> the example domains and the sample feed in this console are hardcoded samples that only show how the tool works, and none of them is a report about a real site. The scans, the lookups and the certificate feed are live. The brand names say what the tool protects and belong to their owners.</p>
     </section>
     <section class="entry-card">
       <h2>Open the console</h2>
       <p>Your work stays in this browser.</p>
       <div class="form-group">
         <label for="analystName">Your name</label>
-        <input type="text" id="analystName" placeholder="Shown on alerts you handle" autocomplete="off" onkeydown="if(event.key==='Enter')enterDashboard()">
+        <input type="text" id="analystName" dir="auto" placeholder="Shown on alerts you handle" autocomplete="off" onkeydown="if(event.key==='Enter')enterDashboard()">
       </div>
       <button class="login-btn" onclick="enterDashboard()" id="enterBtn">Open the console</button>
       <div class="login-error" id="loginError"></div>
@@ -108,7 +108,7 @@
     </nav>
 
     <div class="main">
-      <p class="demo-note" role="note"><strong>Sample data:</strong> the example domains and the replay feed are hardcoded samples that only show how the tool works. The lookups and the CT feed are real, and a flagged name is a candidate for review, not an accusation.</p>
+      <p class="demo-note" role="note"><strong>Demo data:</strong> the example domains and the sample feed are hardcoded samples that only show how the tool works. The lookups and the certificate feed are real, and a flagged name is a candidate for review, not an accusation.</p>
 
       <!-- dashboard -->
       <div id="page-dashboard" class="page active">
@@ -124,7 +124,7 @@
         <div class="grid-2">
           <div class="card">
             <div class="card-header"><span class="card-title">Riskiest names</span><span class="card-sub" id="recentThreatsSub">from your scans and the feed</span></div>
-            <div class="table-wrap"><table><thead><tr><th>Name</th><th>Flagged for</th><th>Score</th><th>When</th></tr></thead><tbody id="recentThreats"></tbody></table></div>
+            <div class="table-wrap"><table class="stack names"><thead><tr><th>Name</th><th>Flagged for</th><th>Score</th><th>When</th></tr></thead><tbody id="recentThreats"></tbody></table></div>
           </div>
           <div>
             <div class="card">
@@ -158,7 +158,7 @@
               <label class="checkbox"><input type="checkbox" id="feedSound" onchange="setSound(this.checked)"> Sound on a critical alert</label>
               <button class="btn-sm" onclick="toggleFeed()" id="feedToggle">Pause</button>
               <button class="btn-sm" onclick="reconnectFeed()">Reconnect</button>
-              <button class="btn-sm" onclick="replayFeed()" id="replayBtn" title="Plays made up entries when the live feed cannot be reached">Replay the sample</button>
+              <button class="btn-sm" onclick="replayFeed()" id="replayBtn" title="Plays made-up entries when the live feed cannot be reached">Replay the sample</button>
             </div>
           </div>
           <div class="feed-container" id="liveFeed"><div class="wait">Waiting for the first matching certificate</div></div>
@@ -198,7 +198,7 @@
         <div class="result-panel" id="scanResult"></div>
         <div class="card">
           <div class="card-header"><span class="card-title">Recent scans</span></div>
-          <div class="table-wrap"><table><thead><tr><th>Name</th><th>Score</th><th>Level</th><th>Flagged for</th><th>Scanned</th></tr></thead><tbody id="recentScans"></tbody></table></div>
+          <div class="table-wrap"><table class="stack names"><thead><tr><th>Name</th><th>Score</th><th>Level</th><th>Flagged for</th><th>Scanned</th></tr></thead><tbody id="recentScans"></tbody></table></div>
         </div>
       </div>
 
@@ -207,7 +207,7 @@
         <h2 class="page-title">Bulk scanner</h2>
         <p class="page-desc">Paste a list of names. Each one goes through the whole engine, and DNS can be looked up for each.</p>
         <div class="card">
-          <div class="card-header"><span class="card-title">Names</span><span class="card-sub" id="bulkCount">0 domains</span></div>
+          <div class="card-header"><span class="card-title">Names</span><span class="card-sub" id="bulkCount">0 names</span></div>
           <textarea class="bulk-textarea" id="bulkInput" aria-label="One name on each line" placeholder="One name on each line&#10;qnb-secure-login.xyz&#10;qib-verify.top&#10;vodafone-rewards.club" oninput="updateBulkCount()"></textarea>
           <div class="tools" style="margin-top:14px">
             <button class="btn" onclick="runBulkScan()" id="bulkBtn">Scan all</button>
@@ -221,7 +221,7 @@
         </div>
         <div class="card">
           <div class="card-header"><span class="card-title">Results</span><span class="card-sub" id="bulkResultCount"></span></div>
-          <div class="table-wrap"><table><thead><tr><th>Name</th><th>Score</th><th>Level</th><th>Brands</th><th>Flagged for</th><th>DNS</th></tr></thead>
+          <div class="table-wrap"><table class="stack names"><thead><tr><th>Name</th><th>Score</th><th>Level</th><th>Brands</th><th>Flagged for</th><th>DNS</th></tr></thead>
             <tbody id="bulkResults"><tr><td colspan="6"><div class="empty-state"><div class="title">Nothing scanned yet</div><div class="sub">Paste names above and choose Scan all</div></div></td></tr></tbody></table></div>
         </div>
       </div>
@@ -316,7 +316,7 @@
           <div class="card-header"><span class="card-title">Your scans</span>
             <div class="tools"><button class="btn-sm" onclick="exportHistoryJSON()">Export JSON</button><button class="btn-sm" onclick="exportHistoryCSV()">Export CSV</button><button class="btn-sm danger" onclick="clearHistory()">Clear</button></div>
           </div>
-          <div class="table-wrap"><table class="sortable"><thead><tr><th>Name</th><th>Score</th><th>Level</th><th>Brands</th><th>Flagged for</th><th>Time</th></tr></thead>
+          <div class="table-wrap"><table class="sortable stack names"><thead><tr><th>Name</th><th>Score</th><th>Level</th><th>Brands</th><th>Flagged for</th><th>Time</th></tr></thead>
             <tbody id="historyTable"></tbody></table></div>
         </div>
       </div>
@@ -331,7 +331,7 @@
       <!-- alerts -->
       <div id="page-alerts" class="page">
         <h2 class="page-title">Alerts</h2>
-        <p class="page-desc">Raised by your scans and by the live feed. Work through them here, and put a false alarm on the allowlist in one step.</p>
+        <p class="page-desc">Raised by your scans and by the live feed. Work through them here, and put a false positive on the allowlist in one step.</p>
         <div class="stats-grid">
           <div class="stat-card"><div class="stat-label">Critical</div><div class="stat-value red" id="alertCritical">0</div></div>
           <div class="stat-card"><div class="stat-label">High</div><div class="stat-value orange" id="alertHigh">0</div></div>
@@ -349,7 +349,7 @@
             </div>
           </div>
           <div class="bulk-bar" id="alertBulkBar"><span id="alertBulkCount">0 selected</span><button class="act-btn" onclick="bulkAlerts('investigating')">Investigate</button><button class="act-btn" onclick="bulkAlerts('resolved')">Resolve</button><button class="act-btn danger" onclick="bulkAlerts('false_positive')">False positive</button><button class="act-btn danger" onclick="bulkAlerts('false_positive',true)">False positive and allowlist</button><button class="act-btn" onclick="bulkAlertsExport()">Export STIX</button><button class="act-btn" onclick="clearAlertSelection()">Clear</button></div>
-          <div class="table-wrap"><table class="sortable"><thead><tr><th class="nosort" style="width:28px"><input type="checkbox" id="alertSelectAll" onchange="toggleAllAlerts(this.checked)" aria-label="Select all"></th><th>Number</th><th>Severity</th><th>Brand</th><th>Name</th><th>Type</th><th>Seen</th><th>Status</th><th class="nosort">Actions</th></tr></thead><tbody id="alertTable"></tbody></table></div>
+          <div class="table-wrap"><table class="sortable stack"><thead><tr><th class="nosort" style="width:28px"><input type="checkbox" id="alertSelectAll" onchange="toggleAllAlerts(this.checked)" aria-label="Select all"></th><th>Number</th><th>Severity</th><th>Brand</th><th>Name</th><th>Type</th><th>Seen</th><th>Status</th><th class="nosort">Actions</th></tr></thead><tbody id="alertTable"></tbody></table></div>
         </div>
       </div>
 
@@ -377,7 +377,7 @@
               <button class="btn-sm" onclick="recheckSightings()">Check all again</button><button class="btn-sm" onclick="exportSightingsCSV()">Export CSV</button>
             </div>
           </div>
-          <div class="table-wrap"><table><thead><tr><th>Name</th><th>Brand</th><th>How it imitates</th><th>Addresses</th><th>First seen</th><th>Seen</th><th>Status</th><th>Actions</th></tr></thead>
+          <div class="table-wrap"><table class="stack"><thead><tr><th>Name</th><th>Brand</th><th>How it imitates</th><th>Addresses</th><th>First seen</th><th>Seen</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody id="sightingTable"></tbody></table></div>
         </div>
       </div>
@@ -433,8 +433,8 @@
             <div class="card">
               <div class="card-header"><span class="card-title">Watch words</span><button class="btn-sm" onclick="resetKeywords()">Back to the defaults</button></div>
               <div id="keywordList" class="tags"></div>
-              <div class="tools" style="margin-top:14px"><input class="api-select" id="newKeyword" aria-label="New watch word" placeholder="New watch word" style="flex:1" onkeydown="if(event.key==='Enter')addKeyword()"><button class="btn-sm" onclick="addKeyword()">Add</button></div>
-              <p class="hint" style="margin-top:10px">A word of two letters only matches as a whole part of the name, so <code>qa</code> does not match <code>hawkwind</code>.</p>
+              <div class="tools" style="margin-top:14px"><input class="api-select" id="newKeyword" dir="auto" aria-label="New watch word" placeholder="New watch word" style="flex:1" onkeydown="if(event.key==='Enter')addKeyword()"><button class="btn-sm" onclick="addKeyword()">Add</button></div>
+              <p class="hint" style="margin-top:10px">A word of two letters only matches as a whole part of the name, so <code>qa</code> does not match <code>aqaba</code>.</p>
             </div>
             <div class="card">
               <div class="card-header"><span class="card-title">Allowlist</span></div>
@@ -443,11 +443,11 @@
             </div>
             <div class="card">
               <div class="card-header"><span class="card-title">Your own brand</span></div>
-              <div class="notif-field"><label for="cbName">Name</label><input id="cbName" placeholder="My Bank"></div>
+              <div class="notif-field"><label for="cbName">Name</label><input id="cbName" dir="auto" placeholder="My Bank"></div>
               <div class="notif-field"><label for="cbShort">Short name</label><input id="cbShort" placeholder="MYB"></div>
               <div class="notif-field"><label for="cbDomains">Domains, separated by commas</label><input id="cbDomains" placeholder="mybank.com.qa, mybank.com"></div>
               <div class="notif-field"><label for="cbKeywords">Other names</label><input id="cbKeywords" placeholder="mybank, my bank qatar"></div>
-              <div class="notif-field"><label for="cbArabic">Names in Arabic</label><input id="cbArabic" placeholder="بنكي"></div>
+              <div class="notif-field"><label for="cbArabic">Names in Arabic</label><input id="cbArabic" lang="ar" dir="rtl" placeholder="بنكي"></div>
               <div class="notif-field"><label for="cbPriority">Priority</label><select class="api-select" id="cbPriority"><option>critical</option><option selected>high</option><option>medium</option></select></div>
               <button class="btn-sm" onclick="addCustomBrand()">Add the brand</button>
               <div id="customBrandList" class="hint" style="margin-top:12px"></div>
@@ -456,7 +456,7 @@
               <div class="card-header"><span class="card-title">Detection rules</span></div>
               <div id="ruleList" class="rule-list"></div>
               <div class="tools" style="margin-top:14px">
-                <input class="api-select" id="ruleName" aria-label="Name of the rule" placeholder="Name, such as Qatar ID lure" style="flex:1 1 160px">
+                <input class="api-select" id="ruleName" aria-label="Name of the rule" placeholder="Name of the rule" style="flex:1 1 160px">
                 <input class="api-select" id="rulePattern" aria-label="Pattern" placeholder="(civil|ncsa).*(id|qa)" style="flex:2 1 220px" onkeydown="if(event.key==='Enter')addRule()">
                 <select class="api-select" id="ruleSeverity" aria-label="Severity"><option value="critical">critical</option><option value="high" selected>high</option><option value="medium">medium</option><option value="low">low</option></select>
                 <button class="btn-sm" onclick="addRule()">Add</button>
@@ -512,7 +512,7 @@
 <!-- search and commands -->
 <div class="overlay" id="paletteOverlay" onclick="if(event.target===this)closePalette()">
   <div class="palette" role="dialog" aria-label="Search and commands">
-    <div class="palette-input"><span data-icon="scanner" class="search-ico"></span><input id="paletteInput" aria-label="Search" placeholder="A name to scan, a brand or a page" autocomplete="off" spellcheck="false"><span class="kbd">Esc</span></div>
+    <div class="palette-input"><span data-icon="scanner" class="search-ico"></span><input id="paletteInput" aria-label="Search" placeholder="A name, a brand or a page" autocomplete="off" spellcheck="false"><span class="kbd">Esc</span></div>
     <div class="palette-list" id="paletteList"></div>
     <div class="palette-foot"><span>Arrow keys to move</span><span>Enter to run</span><span>Tab to hunt look-alikes</span></div>
   </div>

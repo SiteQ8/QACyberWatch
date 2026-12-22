@@ -221,7 +221,7 @@ class PhishingDetector:
         allow_hit = matches_any(parsed.hostname, self.allowlist)
         if allow_hit:
             ind = [_indicator("allowlisted", f"Allowlisted via {allow_hit}", 0)]
-            return self._verdict(domain, parsed, ind, set(), [], "Domain is allowlisted.")
+            return self._verdict(domain, parsed, ind, set(), [], "The domain is on the allowlist.")
         brand_hit = matches_any(parsed.hostname, self.protected_domains)
         if brand_hit:
             ind = [_indicator("protected_brand_domain", f"Official domain of {brand_hit}", 0)]
@@ -692,17 +692,17 @@ class PhishingDetector:
     def _generate_recommendation(
         level: str, categories: Iterable[str], brands: Optional[List[str]] = None
     ) -> str:
-        brand_note = f" Notify {brands[0]} security team." if brands else ""
+        brand_note = f" Tell the security team of {brands[0]} too." if brands else ""
         recs = {
-            "critical": "IMMEDIATE ACTION: Block domain, issue takedown request, notify SOC team."
-            + brand_note,
-            "high": "HIGH PRIORITY: Add to blocklist, investigate registration details, monitor for "
-            "active phishing." + brand_note,
-            "medium": "MONITOR: Add to watchlist, verify with threat intelligence feeds.",
-            "low": "LOW RISK: Log for reference, no immediate action required.",
-            "clean": "No threats detected. Domain appears legitimate.",
+            "critical": "Verify it now, then block the domain, ask for a takedown and tell the "
+            "security operations team." + brand_note,
+            "high": "Verify it, then put it on the blocklist, look into its registration and watch "
+            "for a page going live." + brand_note,
+            "medium": "Keep it on the watchlist and check it against the threat feeds.",
+            "low": "Note it. Nothing needs to be done now.",
+            "clean": "Nothing in the name points to phishing.",
         }
-        return recs.get(level, "Review manually.")
+        return recs.get(level, "Review it by hand.")
 
 
 __all__ = [

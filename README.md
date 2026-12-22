@@ -48,7 +48,7 @@ Open <https://qacyberwatch.3li.info/demo/>. It reads the logs from your browser,
 
 ## The register
 
-A scheduled job on GitHub Actions runs the tailer several times a day for about 25 minutes and publishes the names that matched to `demo/feed/latest.json`, with 14 days of history in `demo/feed/archive/` and the totals in `demo/feed/summary.json`. The website and the console read these files. An entry is an observation of public data and a candidate for review, and most entries score low.
+A scheduled job on GitHub Actions runs the tailer several times a day for about 25 minutes and publishes the names that matched to `demo/feed/latest.json`, with 14 days of history in `demo/feed/archive/` and the totals in `demo/feed/summary.json`. The website and the console read these files. The run of 22 December 2026 opened 603,967 certificates from 52 logs. An entry is an observation of public data and a candidate for review, and most entries score low.
 
 ## Run it on a server
 
@@ -112,7 +112,11 @@ The engine exists in Python (`src/core`) and in JavaScript (`demo/engine.js`), a
 
 ## Limits
 
-The findings are automatic estimates from public data. A flagged name is a candidate for review, not an accusation, and honest sites do appear among the results. The tool does not visit the sites and does not confirm that a page is phishing. Verify before you block, report or name anyone, and take what looks like a live campaign to the owner of the name and to the National Cyber Security Agency before you publish it. The full terms are in [DISCLAIMER.md](DISCLAIMER.md).
+The findings are automatic estimates from public data. A flagged name is a candidate for review, not an accusation, and honest sites do appear among the results. The tool does not visit the sites and does not confirm that a page is phishing. Verify before you block, report or name anyone, and take what looks like a live campaign to the owner of the name and to the National Cyber Security Agency before you publish it.
+
+A reading does not cover every certificate. When the logs grow faster than it can read, the tailer skips entries to keep up with the new ones, and both the console and `demo/feed/latest.json` show the share that was read (`coverage`, 12.6% on 22 December 2026). A name that was not flagged has not been cleared.
+
+The full terms are in [DISCLAIMER.md](DISCLAIMER.md).
 
 <div dir="rtl">
 

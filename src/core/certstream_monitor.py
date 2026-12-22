@@ -9,7 +9,7 @@ hostnames are scored, de-duplicated per certificate (a certificate with
 registered callbacks.
 
 Short keywords such as ``qa`` or ``974`` only match whole tokens or the TLD
-so ``hawkwind.com`` is not reported for ``qa``. Statistics are persisted to
+so ``aqaba.com`` is not reported for ``qa``. Statistics are persisted to
 the database heartbeat so the API can show live monitor status even though
 the monitor runs in another process.
 """

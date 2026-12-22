@@ -7,9 +7,14 @@ All notable changes to QACyberWatch are documented in this file. The format foll
 ### Changed
 - The website is laid out again around the register, with a check that runs the engine in the page, in Arabic and English. There is an About page, a notice on the first visit and a tour, and the tool has a new mark.
 - The console takes the paper and maroon of the website, in a light and a dark theme, and its words are plainer.
+- On a phone the tables of the console are read from top to bottom, with the name and the score first, and the search shows what each command does.
+- The console and its reports use one word for one thing (sample, feed, false positive), write numbers and nouns that agree, and say "not known" where a lookup gave no answer. The advice under a scan is in plain sentences.
+- The website says how much of the logs the last reading covered.
 
 ### Fixed
 - The index of the feed archive listed itself as a day.
+- Arabic typed into the fields of the console lost the dots and tails of its letters.
+- The typosquat hunter counted no name as "not known" when DNS was switched off, although every row said so.
 
 ### Security
 - **Placeholder credentials are no longer honoured.** The API used to start with the admin login `admin` / `admin`, the analyst login `analyst` / `analyst` and the token signing key `change-me-in-production`, and only logged a warning, so a deployment left on its defaults accepted a public password and tokens anyone could forge. Now an account whose password is empty or a published placeholder cannot sign in, and a missing or placeholder signing key is replaced by a random key that lasts for one process. `config.yaml` and `docker-compose.yml` ship with no credentials. Set `QCW_ADMIN_PASSWORD`, `QCW_ANALYST_PASSWORD` and `QCW_API_SECRET` to enable the logins and keep tokens across restarts.

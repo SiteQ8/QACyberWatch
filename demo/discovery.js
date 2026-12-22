@@ -16,7 +16,7 @@
   "use strict";
   const A = window.QCW_APP;
   if (!A) return;
-  const { esc, setText, db } = A;
+  const { esc, setText, db, many } = A;
   const S = A.settings;
   const $ = (id) => document.getElementById(id);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -371,7 +371,7 @@
       const el = $("relayStatus");
       if (!el) return;
       const age = this.generatedAt ? Math.round((Date.now() - Date.parse(this.generatedAt)) / 60000) : null;
-      el.textContent = this.state === "live" ? `relay feed ${this.rows} matches${age === null ? "" : `, ${age} minutes old`}` : this.state === "unavailable" ? "relay feed on the hosted site only" : `relay feed ${this.state}`;
+      el.textContent = this.state === "live" ? `relay feed ${many(this.rows, "match", "matches")}${age === null ? "" : `, ${age < 90 ? many(age, "minute", "minutes") : many(Math.round(age / 60), "hour", "hours")} old`}` : this.state === "unavailable" ? "relay feed on the hosted site only" : `relay feed ${this.state}`;
     },
   };
   const origStart = CT.start.bind(CT), origStop = CT.stop.bind(CT);
@@ -439,7 +439,7 @@
       this.last = Date.now(); this.lastFound = found; this.lastChecked = checked;
       this.sweeping = false;
       A.saveSetting("lastWatchtower", new Date(this.last).toISOString());
-      if (found) toast(`Watchtower found ${found} ${found === 1 ? "look-alike" : "look-alikes"} in use, with ${newAlerts} new alerts`, "crit"); else if (checked) toast(`Watchtower checked ${checked} look-alikes and none resolves`, "ok");
+      if (found) toast(`Watchtower found ${many(found, "look-alike", "look-alikes")} in use, with ${many(newAlerts, "new alert", "new alerts")}`, "crit"); else if (checked) toast(`Watchtower checked ${many(checked, "name", "names")} and none is in use`, "ok");
       A.refreshCounts();
       if ($("page-sightings") && $("page-sightings").classList.contains("active")) A.renderSightings();
       this.render();
@@ -452,7 +452,7 @@
       let text;
       if (this.sweeping) text = `Sweeping now. ${progress || ""}`;
       else if (!S.watchtowerEnabled) text = "Off. Turn it on to check the look-alikes of your brands on a schedule";
-      else if (this.next) { const left = this.next - Date.now(); text = `Next sweep ${left < 60000 ? "in under a minute" : "in " + mins(left) + " minutes"}` + (this.last ? `. The last one checked ${this.lastChecked} names and ${this.lastFound} resolve` : ""); }
+      else if (this.next) { const left = this.next - Date.now(); text = `Next sweep ${left < 60000 ? "in under a minute" : "in " + many(mins(left), "minute", "minutes")}` + (this.last ? `. The last one checked ${many(this.lastChecked, "name", "names")} and found ${this.lastFound} in use` : ""); }
       else text = "Waiting";
       el.textContent = text;
       const t = $("wtToggle"); if (t) t.checked = !!S.watchtowerEnabled;

@@ -38,7 +38,7 @@ html[lang='ar'] .lead { line-height: 1.95; }
 .sheet :focus-visible { outline-color: var(--maroon); }
 .bar { display: flex; margin-top: 16px; border: 2px solid var(--ink); }
 .bar:focus-within { outline: 3px solid var(--maroon); outline-offset: 2px; }
-.bar input { flex: 1; min-width: 0; min-height: 52px; padding: 8px 16px; border: 0; border-radius: 0; background: none; color: var(--ink); font: 400 1.125rem/1.4 var(--mono); direction: ltr; text-align: left; }
+.bar input { flex: 1; min-width: 0; min-height: 52px; padding: 8px 16px; border: 0; border-radius: 0; background: none; color: var(--ink); font: 400 1.125rem/1.85 var(--mono); direction: ltr; text-align: left; }
 .bar input:focus { outline: 0; }
 .sheet .bar button { padding: 8px 22px; border: 0; background: var(--maroon); color: var(--on-maroon); font: 600 1rem/1.3 var(--sans); cursor: pointer; }
 .try { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 8px; }
@@ -168,7 +168,7 @@ pre i { color: var(--rose-soft); font-style: normal; }
       </div>
 
       <div class="sheet" id="check">
-        <h2><span data-l="en">Try the engine on a name</span><span data-l="ar">جرب المحرك على اسم</span></h2>
+        <h2><span data-l="en">Check a domain name</span><span data-l="ar">افحص اسم نطاق</span></h2>
         <form class="bar" id="form">
           <input id="q" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" value="sadad-pay-qa.top" aria-label="Domain name | اسم النطاق">
           <button type="submit"><span data-l="en">Check</span><span data-l="ar">افحص</span></button>
@@ -202,6 +202,7 @@ pre i { color: var(--rose-soft); font-style: normal; }
           <h2><span data-l="en">A register of new names</span><span data-l="ar">سجل الأسماء الجديدة</span></h2>
           <p id="sum"><span data-l="en">Several times a day the tool reads the public logs for about 25 minutes and records the names that match its watch list. From 8 to 22 December 2026 it recorded 2,175 names, and 298 of them scored medium or higher.</span><span data-l="ar">تقرأ الأداة السجلات العامة عدة مرات في اليوم، نحو 25 دقيقة في كل مرة، وتسجل الأسماء التي تطابق قائمة المراقبة، وقد سجلت 2,175 اسما من 8 إلى 22 ديسمبر 2026، منها 298 اسما بدرجة متوسطة أو أعلى.</span></p>
           <p><span data-l="en">Most names score low. A name in the register is a candidate for review, not an accusation.</span><span data-l="ar">ومعظم الأسماء درجتها منخفضة، وورود الاسم في السجل يعني أنه مرشح للمراجعة وليس متهما.</span></p>
+          <p id="part"><span data-l="en">A reading opens a part of the new certificates and not all of them. The last one opened 603,967 from 52 logs, which was 12.6% of what they took in meanwhile.</span><span data-l="ar">وتفتح كل قراءة جزءا من الشهادات الجديدة لا كلها، فقد فتحت آخر قراءة 603,967 شهادة من 52 سجلا، وهي 12.6% مما دخل السجلات في تلك المدة.</span></p>
         </div>
         <figure>
           <figcaption><span data-l="en">Names recorded each day</span><span data-l="ar">الأسماء المسجلة في كل يوم</span></figcaption>
@@ -230,7 +231,7 @@ pre i { color: var(--rose-soft); font-style: normal; }
       <ul class="signs">
         <li><bdi class="host" dir="ltr"><mark>hukoomi</mark>-qa-renewal.online</bdi><p><b><span data-l="en">A government name outside gov.qa</span><span data-l="ar">اسم جهة حكومية خارج <bdi>gov.qa</bdi></span></b><span data-l="en">A word that hurries the reader was added, on an ending that is often abused.</span><span data-l="ar">أضيفت إليه كلمة تستعجل القارئ، على نهاية يكثر استغلالها.</span></p><div class="pts lv-critical"><b>100</b><span data-l="en">critical</span><span data-l="ar">حرج</span></div></li>
         <li><bdi class="host" dir="ltr">qn<mark>ь</mark>.com</bdi><p><b><span data-l="en">One letter from another alphabet</span><span data-l="ar">حرف واحد من أبجدية أخرى</span></b><span data-l="en">The last letter is Cyrillic, and the engine turns it back into the b it imitates.</span><span data-l="ar">الحرف الأخير سيريلي، فيرده المحرك إلى حرف <bdi>b</bdi> الذي يقلده.</span></p><div class="pts lv-critical"><b>80</b><span data-l="en">critical</span><span data-l="ar">حرج</span></div></li>
-        <li><bdi class="host" dir="ltr"><mark>sadad</mark>-pay-qa.top</bdi><p><b><span data-l="en">Words joined to a real name</span><span data-l="ar">كلمات ملحقة باسم حقيقي</span></b><span data-l="en">The payment service is real, but it lives at sadad.qa.</span><span data-l="ar">خدمة الدفع حقيقية، لكن <bdi>sadad.qa</bdi> هو موقعها.</span></p><div class="pts lv-high"><b>73</b><span data-l="en">high</span><span data-l="ar">مرتفع</span></div></li>
+        <li><bdi class="host" dir="ltr"><mark>sadad</mark>-pay-qa.top</bdi><p><b><span data-l="en">Words joined to a real name</span><span data-l="ar">كلمات ملحقة باسم حقيقي</span></b><span data-l="en">The payment service is real, but it lives at sadad.qa.</span><span data-l="ar">خدمة الدفع حقيقية، لكن موقعها <bdi>sadad.qa</bdi>.</span></p><div class="pts lv-high"><b>73</b><span data-l="en">high</span><span data-l="ar">مرتفع</span></div></li>
         <li><bdi class="host" dir="ltr">الريان-<mark>تحديث</mark>.com</bdi><p><b><span data-l="en">An Arabic name with a lure</span><span data-l="ar">اسم عربي معه كلمة استدراج</span></b><span data-l="en">The bank’s name in Arabic beside the word for update.</span><span data-l="ar">اسم المصرف بالعربية وبجواره كلمة «تحديث».</span></p><div class="pts lv-medium"><b>55</b><span data-l="en">medium</span><span data-l="ar">متوسط</span></div></li>
       </ul>
     </div>
@@ -239,7 +240,7 @@ pre i { color: var(--rose-soft); font-style: normal; }
   <section class="band" id="names">
     <div class="wrap">
       <h2><span data-l="en">The names it protects</span><span data-l="ar">الأسماء التي تحميها الأداة</span></h2>
-      <p><span data-l="en">There are 34 profiles, each with its official domains, its other names in Latin and Arabic letters, and a priority. You add your own in the settings. The names say what the tool protects. They belong to their owners, who have no part in this project.</span><span data-l="ar">في الأداة 34 ملفا، وفي كل ملف النطاقات الرسمية والأسماء الأخرى بالحروف اللاتينية والعربية ودرجة الأولوية، ولك أن تضيف أسماءك في الإعدادات، والأسماء مذكورة هنا لبيان ما تحميه الأداة فقط، وهي ملك لأصحابها ولا صلة لهم بهذا المشروع.</span></p>
+      <p><span data-l="en">The tool protects 34 organisations and services, each with its official domains, its other names in Latin and Arabic letters, and a priority. You add your own in the settings. The names say what the tool protects. They belong to their owners, who have no part in this project.</span><span data-l="ar">تحمي الأداة 34 جهة وخدمة، ولكل منها نطاقاتها الرسمية وأسماؤها الأخرى بالحروف اللاتينية والعربية ودرجة أولويتها، ولك أن تضيف أسماءك في الإعدادات، والأسماء مذكورة هنا لبيان ما تحميه الأداة فقط، وهي ملك لأصحابها ولا صلة لهم بهذا المشروع.</span></p>
       <div class="names">
         <figure class="place">
           <img src="assets/islamicartmuseumdohaskyline.jpg" width="1000" height="675" loading="lazy" alt="Doha at dusk: the Museum of Islamic Art and the towers of West Bay across the water | الدوحة عند الغروب، وفيها متحف الفن الإسلامي وأبراج الخليج الغربي عبر الماء">
@@ -262,13 +263,13 @@ pre i { color: var(--rose-soft); font-style: normal; }
   <section class="band field" id="console">
     <div class="wrap">
       <h2><span data-l="en">The console</span><span data-l="ar">شاشة المحلل</span></h2>
-      <p><span data-l="en">It opens in your browser with no account. It reads the same logs from there, scores the names on your device, and keeps each alert until you close it.</span><span data-l="ar">تفتح في متصفحك بلا حساب، فتقرأ منه السجلات نفسها وتقيم الأسماء على جهازك، ويبقى كل تنبيه حتى تغلقه.</span></p>
+      <p><span data-l="en">It opens in your browser with no account. It reads the same logs from there, scores the names on your device, and keeps each alert until you close it.</span><span data-l="ar">صفحة واحدة بالإنجليزية تفتح في متصفحك بلا حساب، فتقرأ السجلات نفسها منه وتقيم الأسماء على جهازك، ويبقى كل تنبيه حتى تغلقه.</span></p>
       <a class="screen" href="demo/"><img src="docs/screenshots/02-dashboard.png" width="1400" height="900" alt="The dashboard of the console with sample data | شاشة المحلل وفيها بيانات تجريبية" loading="lazy"></a>
       <dl class="points">
         <div><dt><span data-l="en">Live feed</span><span data-l="ar">البث الحي</span></dt><dd><span data-l="en">New certificates for Qatari names, and everything issued under .qa.</span><span data-l="ar">الشهادات الجديدة لأسماء قطرية، وكل ما يصدر تحت <bdi dir="ltr">.qa</bdi> من شهادات.</span></dd></div>
         <div><dt><span data-l="en">Typosquat hunter</span><span data-l="ar">صائد الأسماء المشابهة</span></dt><dd><span data-l="en">The likely imitations of a name, and which of them are in use.</span><span data-l="ar">ما يحتمل من صور تقليد الاسم، وأيها مستخدم فعلا.</span></dd></div>
         <div><dt><span data-l="en">Evidence</span><span data-l="ar">الأدلة</span></dt><dd><span data-l="en">The name beside the original letter by letter, with its DNS records and its age.</span><span data-l="ar">الاسم بجوار الأصل حرفا بحرف، ومعه سجلات DNS وعمر تسجيله.</span></dd></div>
-        <div><dt><span data-l="en">Hand over</span><span data-l="ar">التسليم</span></dt><dd><span data-l="en">STIX 2.1, CSV or a report for the team that will act on it.</span><span data-l="ar">ملف STIX 2.1 أو CSV أو تقرير للفريق الذي سيتخذ الإجراء.</span></dd></div>
+        <div><dt><span data-l="en">Hand over</span><span data-l="ar">التسليم</span></dt><dd><span data-l="en">STIX 2.1, CSV or a report for the team that will act on it.</span><span data-l="ar">ملف <bdi class="nb">STIX 2.1</bdi> أو CSV أو تقرير للفريق الذي سيتخذ الإجراء.</span></dd></div>
       </dl>
     </div>
   </section>
@@ -414,7 +415,7 @@ docker compose up -d</pre>
       }).join('');
       $('found').innerHTML = '<p class="name"><bdi class="host" dir="ltr">' + shown + '</bdi></p><p class="score lv-' + esc(p.risk_level) + '"><b class="n" dir="ltr">' + Math.round(p.risk_score) + '</b> <span>' + two('of 100, <b>' + lv[0] + '</b>', 'من 100، <b>' + lv[1] + '</b>') + '</span></p>' + (rows ? '<ul class="why">' + rows + '</ul>' : '');
     }).catch(function () {
-      $('found').innerHTML = '<p>' + two('The engine did not load. Use the scanner in the console.', 'لم يحمل المحرك، فاستخدم الفاحص داخل الأداة.') + '</p>';
+      $('found').innerHTML = '<p>' + two('The engine did not load. Use the scanner in the console.', 'تعذر تحميل المحرك، فاستخدم الفاحص داخل الأداة.') + '</p>';
     });
   }
   $('q').addEventListener('focus', function () { ready().catch(function () { /* shown on submit */ }); }, { once: true });
@@ -443,6 +444,8 @@ docker compose up -d</pre>
   }
   var json = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
   json('demo/feed/latest.json').then(function (d) {
+    $('part').innerHTML = two('A reading opens a part of the new certificates and not all of them. The last one opened ' + num(d.entries) + ' from ' + d.logs.length + ' logs, which was ' + d.coverage + '% of what they took in meanwhile.',
+      'وتفتح كل قراءة جزءا من الشهادات الجديدة لا كلها، فقد فتحت آخر قراءة ' + count(d.entries, 'شهادات', 'شهادة', 'شهادة') + ' من ' + count(d.logs.length, 'سجلات', 'سجلا', 'سجل') + '، وهي ' + d.coverage + '% مما دخل السجلات في تلك المدة.');
     var list = d.matches.slice().sort(function (a, b) { return (b.ts || '').localeCompare(a.ts || ''); }), seen = {}, out = [];
     // one line for each registered domain, so that a busy one does not fill the list
     list.forEach(function (m) { var k = m.domain.split('.').slice(-2).join('.'); if (!seen[k] && out.length < 8) { seen[k] = 1; out.push(m); } });
@@ -450,7 +453,7 @@ docker compose up -d</pre>
       var t = doha(m.ts), lv = LEVEL[m.level] || LEVEL.clean;
       return '<tr><td>' + two(t.en, t.ar) + ' <bdi dir="ltr">' + t.hm + '</bdi></td><td><bdi class="host" dir="ltr">' + esc(m.domain) + '</bdi></td><td class="x q"><bdi dir="ltr">' + esc((m.keywords || []).join(', ')) + '</bdi></td><td class="x q"><bdi dir="ltr">' + esc(m.issuer) + '</bdi></td><td class="lv-' + esc(m.level) + '"><b dir="ltr">' + Math.round(m.score) + '</b> ' + two(lv[0], lv[1]) + '</td></tr>';
     }).join('');
-  }).catch(function () { $('rows').innerHTML = '<tr><td></td><td colspan="4">' + two('The register did not load.', 'لم يحمل السجل.') + '</td></tr>'; });
+  }).catch(function () { $('rows').innerHTML = '<tr><td></td><td colspan="4">' + two('The register did not load.', 'تعذر تحميل السجل.') + '</td></tr>'; });
   json('demo/feed/summary.json').then(function (s) {
     var w = range(s.window.from, s.window.to), max = Math.max.apply(null, s.days_series.map(function (d) { return d.matches; }).concat([1]));
     $('sum').innerHTML = two('Several times a day the tool reads the public logs for about 25 minutes and records the names that match its watch list. ' + w[0] + ' it recorded ' + num(s.matches) + ' names, and ' + num(s.medium_or_above) + ' of them scored medium or higher.',
@@ -458,7 +461,7 @@ docker compose up -d</pre>
     $('days').style.setProperty('--n', s.days_series.length);
     $('days').innerHTML = s.days_series.map(function (d) { return '<i style="height:' + Math.round(100 * d.matches / max) + '%" title="' + esc(d.date) + ': ' + num(d.matches) + '"></i>'; }).join('');
     var a = parts(s.window.from), b = parts(s.window.to), top = s.days_series.reduce(function (x, y) { return y.matches > x.matches ? y : x; }), t = parts(top.date);
-    $('ends').innerHTML = '<span>' + two(a.d + ' ' + EN[a.m], a.d + ' ' + AR[a.m]) + '</span><span>' + two('Most on ' + t.d + ' ' + EN[t.m] + ': ' + num(top.matches), 'أكثرها يوم ' + t.d + ' ' + AR[t.m] + ': ' + num(top.matches)) + '</span><span>' + two(b.d + ' ' + EN[b.m], b.d + ' ' + AR[b.m]) + '</span>';
+    $('ends').innerHTML = '<span>' + two(a.d + ' ' + EN[a.m].slice(0, 3), a.d + ' ' + AR[a.m]) + '</span><span>' + two('Most on ' + t.d + ' ' + EN[t.m].slice(0, 3) + ': ' + num(top.matches), 'أكثرها يوم ' + t.d + ' ' + AR[t.m] + ': ' + num(top.matches)) + '</span><span>' + two(b.d + ' ' + EN[b.m].slice(0, 3), b.d + ' ' + AR[b.m]) + '</span>';
   }).catch(function () { $('days').parentNode.hidden = true; });
 })();
 </script>
@@ -479,7 +482,7 @@ docker compose up -d</pre>
   <div class="sq-card">
     <p class="sq-n"></p>
     <div aria-live="polite">
-      <div class="sq-step" data-at="#check" hidden><h2><span data-l="ar" lang="ar" dir="rtl">جرب المحرك</span><span data-l="en" lang="en" dir="ltr">Try the engine</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اكتب اسم نطاق أو اختر مثالا، ثم اقرأ درجته وسبب كل نقطة فيها.</span><span data-l="en" lang="en" dir="ltr">Type a domain or pick an example, then read its score and the reason for each point.</span></p></div>
+      <div class="sq-step" data-at="#check" hidden><h2><span data-l="ar" lang="ar" dir="rtl">افحص اسم نطاق</span><span data-l="en" lang="en" dir="ltr">Check a domain name</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اكتب اسم نطاق أو اختر مثالا، ثم اقرأ درجته وسبب كل نقطة فيها.</span><span data-l="en" lang="en" dir="ltr">Type a domain or pick an example, then read its score and the reason for each point.</span></p></div>
       <div class="sq-step" data-at="#register .split" hidden><h2><span data-l="ar" lang="ar" dir="rtl">سجل الأسماء الجديدة</span><span data-l="en" lang="en" dir="ltr">The register of new names</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هنا عدد ما سجلته الأداة في كل يوم، وتحته آخر الأسماء من السجلات العامة.</span><span data-l="en" lang="en" dir="ltr">How many names the tool recorded each day, with the latest ones from the public logs below.</span></p></div>
       <div class="sq-step" data-at="#signs .signs" hidden><h2><span data-l="ar" lang="ar" dir="rtl">ما الذي يكشف الاسم</span><span data-l="en" lang="en" dir="ltr">What gives a name away</span></h2><p><span data-l="ar" lang="ar" dir="rtl">أربعة أمثلة تبين كيف يحكم المحرك على الاسم من شكله.</span><span data-l="en" lang="en" dir="ltr">Four examples show how the engine judges a name by the way it is written.</span></p></div>
       <div class="sq-step" data-at="#names .rows" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأسماء المحمية</span><span data-l="en" lang="en" dir="ltr">The protected names</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هذه الأسماء التي تقارن بها الأداة، ولك أن تضيف أسماءك في الإعدادات.</span><span data-l="en" lang="en" dir="ltr">These are the names the tool compares with, and you can add your own in the settings.</span></p></div>
