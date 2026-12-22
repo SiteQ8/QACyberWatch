@@ -151,7 +151,7 @@ def _archive(
     for old in archive_dir.glob("*.json"):
         if old.stem < cutoff:
             old.unlink()
-    index = sorted(p.stem for p in archive_dir.glob("*.json"))
+    index = sorted(p.stem for p in archive_dir.glob("????-??-??.json"))
     (archive_dir / "index.json").write_text(json.dumps(index))
 
 
