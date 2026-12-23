@@ -140,6 +140,11 @@ class TestPersistence:
         name = "بنك-قطر.com".encode("idna").decode()
         assert name.startswith("xn--") and monitor.match_keywords(name) == ["قطر"]
 
+    def test_word_with_a_letter_of_another_alphabet_is_found(self):
+        monitor = CertStreamMonitor(CertStreamConfig(keywords=["qatar"]))
+        name = "qаtar-login.com".encode("idna").decode()  # the first a is Cyrillic
+        assert name.startswith("xn--") and monitor.match_keywords(name) == ["qatar"]
+
     def test_short_word_between_two_others_is_not_a_match(self):
         monitor = CertStreamMonitor(CertStreamConfig(keywords=["sadad"]))
         assert monitor.match_keywords("sadadpay.example") == ["sadad"]

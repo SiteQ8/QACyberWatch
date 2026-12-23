@@ -18,7 +18,7 @@ All notable changes to QACyberWatch are documented in this file. The format foll
 
 ### Fixed
 - An everyday word was taken for a slip of a world brand, "finance" for Binance and "apply" for Apple. World brands are now matched closely and everyday words are left alone.
-- `main.py monitor` and the published feed never found an Arabic watch word, because a certificate writes an Arabic name in its `xn--` form. The console did find it.
+- `main.py monitor` and the published feed never found an Arabic watch word, because a certificate writes an Arabic name in its `xn--` form. The console did find it. A word with a letter of another alphabet in it, such as a Cyrillic а, is found in both now.
 - A watch word of five letters counts only at the start or the end of a word, as shorter ones did, so `casadadonna` is no longer taken for `sadad`.
 - The addresses that the large clouds give to their own machines are left out of the feed and of the register.
 - An address under gov.qa, edu.qa or mil.qa is no longer taken for an imitation of another official body.

@@ -25,7 +25,7 @@ from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional
 
 from src.core.constants import CLOUD_SUFFIXES, tld_risk
-from src.utils.domain import parse_domain, shannon_entropy, to_unicode
+from src.utils.domain import confusable_skeleton, parse_domain, shannon_entropy, to_unicode
 
 try:  # pragma: no cover - optional runtime dependency
     import certstream
@@ -118,8 +118,11 @@ class CertStreamMonitor:
     def match_keywords(self, domain: str) -> List[str]:
         """Keywords that match ``domain`` (token match for short keywords)."""
         lowered = domain.lower()
-        tokens = set(t for t in _TOKEN_SPLIT.split(lowered) if t)
         shown = to_unicode(lowered)
+        if shown != lowered:
+            # a name in other letters is compared as it reads, with a Cyrillic a taken for the Latin one
+            lowered = confusable_skeleton(shown)
+        tokens = set(t for t in _TOKEN_SPLIT.split(lowered) if t)
         hits: List[str] = []
         for kw in self.keywords:
             if not kw.isascii():
