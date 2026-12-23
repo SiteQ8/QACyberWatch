@@ -62,7 +62,9 @@ def test_two_changes_to_one_alert_are_both_kept():
     app = (ROOT / "demo" / "app.js").read_text(encoding="utf-8")
     helpers = re.search(r"  const DB_NAME = [\s\S]*?  const dbChange = [^\n]*\n", app)
     assert helpers, "the storage helpers of the console have moved"
-    out = subprocess.run([NODE, "-e", STAND_IN + helpers.group(0) + RUN], capture_output=True, text=True, timeout=30)
+    out = subprocess.run(
+        [NODE, "-e", STAND_IN + helpers.group(0) + RUN], capture_output=True, text=True, timeout=30
+    )
     assert out.returncode == 0, out.stderr
     kept = {"alert_id": "A", "evidence": {"registrar": "Example Registrar"}, "occurrences": 2}
     assert json.loads(out.stdout) == [kept]
@@ -72,4 +74,6 @@ def test_alerts_are_changed_in_one_transaction():
     for name in ("app.js", "features.js"):
         code = (ROOT / "demo" / name).read_text(encoding="utf-8")
         writes = re.findall(r"(?:dbPut|db\.put)\(\"alerts\", (\w+)\)", code)
-        assert set(writes) <= {"a"} and len(writes) <= 1, f"{name} writes an alert back whole: {writes}"
+        assert (
+            set(writes) <= {"a"} and len(writes) <= 1
+        ), f"{name} writes an alert back whole: {writes}"
