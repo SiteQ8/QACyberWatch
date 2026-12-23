@@ -14,11 +14,11 @@
   })();
 </script>
 <style>
-@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('/demo/fonts/alexandria-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
-@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('/demo/fonts/alexandria-arabic-600.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
-@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('/demo/fonts/alexandria-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
-@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('/demo/fonts/alexandria-latin-600.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
-:root { color-scheme: light; --bg: #f2f1ee; --ink: #15110f; --soft: #4b413c; --maroon: #8a1538; --on: #ffffff; --edge: #978b85; --sans: 'Alexandria', system-ui, sans-serif; }
+@font-face { font-family: 'Fira Sans'; font-weight: 400; font-display: swap; src: url('/demo/fonts/fira-sans-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Fira Sans'; font-weight: 600; font-display: swap; src: url('/demo/fonts/fira-sans-latin-600.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Noto Sans Arabic'; font-weight: 400; font-display: swap; src: url('/demo/fonts/noto-sans-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF, U+200C-200F; }
+@font-face { font-family: 'Noto Sans Arabic'; font-weight: 600; font-display: swap; src: url('/demo/fonts/noto-sans-arabic-600.woff2') format('woff2'); unicode-range: U+0600-06FF, U+200C-200F; }
+:root { color-scheme: light; --bg: #f6f5f3; --ink: #161211; --soft: #4a423e; --accent: #6a1228; --on: #ffffff; --edge: #968c85; --sans: 'Fira Sans', 'Noto Sans Arabic', system-ui, sans-serif; }
 html, body { overflow-x: clip; }
 html:not([lang='ar']) [data-l='ar'], html[lang='ar'] [data-l='en'] { display: none; }
 html[lang='ar'] body { line-height: 1.85; }
@@ -27,9 +27,9 @@ img { display: block; width: 64px; height: 64px; }
 h1 { text-wrap: balance; margin: 24px 0 8px; font-size: 1.75rem; line-height: 1.35; }
 p { margin: 0; color: var(--soft); }
 nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 1px solid var(--maroon); border-radius: 3px; background: var(--maroon); color: var(--on); font-weight: 600; text-decoration: none; }
+a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 1px solid var(--accent); background: var(--accent); color: var(--on); font-weight: 600; text-decoration: none; }
 a + a { background: none; border-color: var(--edge); color: var(--ink); }
-a:focus-visible { outline: 3px solid var(--maroon); outline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 </style>
 </head>
 <body>

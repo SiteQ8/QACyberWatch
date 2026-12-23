@@ -5,8 +5,10 @@ All notable changes to QACyberWatch are documented in this file. The format foll
 ## [Unreleased]
 
 ### Changed
-- The website is laid out again around the register, with a check that runs the engine in the page, in Arabic and English. There is an About page, a notice on the first visit and a tour, and the tool has a new mark.
-- The console takes the paper and maroon of the website, in a light and a dark theme, and its words are plainer.
+- The website is laid out again around the register, with a check that runs the engine in the page, in Arabic and English. The check stands first, under one line of text. There is a notice on the first visit and a tour, and the tool has a new mark.
+- A page follows one alert from the certificate log to the takedown request, on an invented bank, with a ten second film of the console. The film opens the README as well.
+- The website and the console are set in Fira Sans, Noto Sans Arabic and Fira Mono, served from the site itself.
+- The website, the console and the page about the tool share deep garnet, white and paper. The console has a light theme and a neutral dark one, and its words are plainer.
 - On a phone the tables of the console are read from top to bottom, with the name and the score first, and the search shows what each command does.
 - The console and its reports use one word for one thing (sample, feed, false positive), write numbers and nouns that agree, and say "not known" where a lookup gave no answer. The advice under a scan is in plain sentences.
 - The website says how much of the logs the last reading covered.
