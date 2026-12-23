@@ -393,8 +393,8 @@ ORDINARY_WORDS: FrozenSet[str] = frozenset(
     }
 )
 
-#: Addresses that the large clouds give to their own machines, such as a data store or a message queue.
-#: The letters in them are drawn at random and nobody can choose one, so none of them imitates anybody.
+#: Addresses that large providers give to their own machines, such as a data store or a message queue.
+#: Most of their letters are drawn at random, so a watched word in one of them means nothing.
 CLOUD_SUFFIXES: Tuple[str, ...] = (
     ".amazonaws.com",
     ".amazonaws.com.cn",
@@ -408,6 +408,12 @@ CLOUD_SUFFIXES: Tuple[str, ...] = (
     ".cloudflarestorage.com",
     ".cloudflaressl.com",
     ".microsoft-int.com",
+    ".oc-test.com",
+    ".oraclecloud21.com",
+    ".sfdc.net",
+    ".snowflake.app",
+    ".snowflake.com",
+    ".snowflakecomputing.com",
 )
 
 #: Arabic-script lure words (normalised with ``normalize_arabic``).

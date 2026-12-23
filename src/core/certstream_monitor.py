@@ -25,7 +25,7 @@ from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional
 
 from src.core.constants import CLOUD_SUFFIXES, tld_risk
-from src.utils.domain import parse_domain, shannon_entropy
+from src.utils.domain import parse_domain, shannon_entropy, to_unicode
 
 try:  # pragma: no cover - optional runtime dependency
     import certstream
@@ -36,6 +36,7 @@ logger = logging.getLogger("qacyberwatch.certstream")
 
 STATE_KEY = "certstream.monitor"
 _TOKEN_SPLIT = re.compile(r"[^a-z0-9]+")
+COUNTRY = "qatar"
 
 
 @dataclass
@@ -118,8 +119,14 @@ class CertStreamMonitor:
         """Keywords that match ``domain`` (token match for short keywords)."""
         lowered = domain.lower()
         tokens = set(t for t in _TOKEN_SPLIT.split(lowered) if t)
+        shown = to_unicode(lowered)
         hits: List[str] = []
         for kw in self.keywords:
+            if not kw.isascii():
+                # an Arabic name stands in a certificate in its xn-- form
+                if kw in shown:
+                    hits.append(kw)
+                continue
             if kw.isdigit():
                 # digit-only keywords (the 974 dialling code) match whole tokens only,
                 # never the inside of hashes, ids and years ("9748", "amira1974")
@@ -129,9 +136,10 @@ class CertStreamMonitor:
             if len(kw) < self.min_keyword_length:
                 if kw in tokens:
                     hits.append(kw)
-            elif len(kw) <= 4:
+            elif len(kw) <= 5 and kw != COUNTRY:
                 # short keywords must sit at a token edge ("qatarbank", "e-qib", "lqpay"),
-                # never buried inside a long random label ("...jskuw", "kkunalsanga")
+                # never buried inside a long random label or between two other words
+                # ("casadadonna" is not "sadad"). The name of the country counts wherever it stands
                 if kw in tokens or any(
                     (t.startswith(kw) or t.endswith(kw)) and len(t) <= len(kw) + 8 for t in tokens
                 ):

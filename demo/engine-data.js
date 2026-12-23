@@ -1584,7 +1584,13 @@
   ".amazonwebservices.com.cn",
   ".cloudflarestorage.com",
   ".cloudflaressl.com",
-  ".microsoft-int.com"
+  ".microsoft-int.com",
+  ".oc-test.com",
+  ".oraclecloud21.com",
+  ".sfdc.net",
+  ".snowflake.app",
+  ".snowflake.com",
+  ".snowflakecomputing.com"
  ],
  "combo_keywords": [
   "5g",

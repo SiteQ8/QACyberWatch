@@ -555,7 +555,7 @@
       for (const kw of this.keywords) {
         if (/^\d+$/.test(kw)) { if (tokens.has(kw)) hits.push(kw); continue; }
         if (kw.length < 3) { if (tokens.has(kw)) hits.push(kw); }
-        else if (kw.length <= 4 && /^[a-z0-9-]+$/.test(kw)) { if (edge(kw)) hits.push(kw); }
+        else if (kw.length <= 5 && kw !== "qatar" && /^[a-z0-9-]+$/.test(kw)) { if (edge(kw)) hits.push(kw); } // "casadadonna" is not "sadad"
         else if (lower.includes(kw) || (uni !== lower && uni.includes(kw))) hits.push(kw);
       }
       if (/\.qa$/.test(lower)) hits.push(".qa");

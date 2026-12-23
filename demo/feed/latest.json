@@ -581,57 +581,6 @@
 "entries": 584223,
 "matches": [
 {
-"domain": "bp2c.me-dcc-doha-1.ov.test.certificates.oci.oc-test.com",
-"ts": "2026-12-23T16:12:13.945855+00:00",
-"keywords": [
-"doha"
-],
-"issuer": "DigiCert, Inc.",
-"score": 18.0,
-"level": "clean",
-"brands": [],
-"categories": [
-"structural_anomaly"
-],
-"log": "Let's Encrypt Willow2027h1",
-"not_before": "2026-12-23T00:00:00+00:00",
-"wildcard": true
-},
-{
-"domain": "wqyc.me-dcc-doha-1.ov.test.certificates.oci.oc-test.com",
-"ts": "2026-12-23T16:12:13.946073+00:00",
-"keywords": [
-"doha"
-],
-"issuer": "DigiCert, Inc.",
-"score": 18.0,
-"level": "clean",
-"brands": [],
-"categories": [
-"structural_anomaly"
-],
-"log": "Let's Encrypt Willow2027h1",
-"not_before": "2026-12-23T00:00:00+00:00",
-"wildcard": false
-},
-{
-"domain": "3882.me-dcc-doha-1.ov.test.certificates.oci.oc-test.com",
-"ts": "2026-12-23T16:12:13.946176+00:00",
-"keywords": [
-"doha"
-],
-"issuer": "DigiCert, Inc.",
-"score": 18.0,
-"level": "clean",
-"brands": [],
-"categories": [
-"structural_anomaly"
-],
-"log": "Let's Encrypt Willow2027h1",
-"not_before": "2026-12-23T00:00:00+00:00",
-"wildcard": false
-},
-{
 "domain": "cite.merchantscommercialbank.com",
 "ts": "2026-12-23T16:13:06.728903+00:00",
 "keywords": [
@@ -733,23 +682,6 @@
 ],
 "log": "TrustAsia Luoshu2027",
 "not_before": "2026-12-09T16:13:21+00:00",
-"wildcard": false
-},
-{
-"domain": "x5xt.me-dcc-doha-1.ov.test.certificates.oci.oc-test.com",
-"ts": "2026-12-23T16:16:33.015129+00:00",
-"keywords": [
-"doha"
-],
-"issuer": "DigiCert, Inc.",
-"score": 18.0,
-"level": "clean",
-"brands": [],
-"categories": [
-"structural_anomaly"
-],
-"log": "GoDaddy Aquamarine2026h2",
-"not_before": "2026-12-23T00:00:00+00:00",
 "wildcard": false
 },
 {
@@ -1189,27 +1121,6 @@
 "wildcard": false
 },
 {
-"domain": "visitaguiada.casadadonanna.com.br",
-"ts": "2026-12-23T16:24:37.881686+00:00",
-"keywords": [
-"sadad"
-],
-"issuer": "Let's Encrypt",
-"score": 37.0,
-"level": "low",
-"brands": [
-"Sadad"
-],
-"categories": [
-"brand_impersonation",
-"certificate_context",
-"structural_anomaly"
-],
-"log": "Google ParcelYard2027h1",
-"not_before": "2026-12-23T15:26:02+00:00",
-"wildcard": false
-},
-{
 "domain": "qatar-airways-cup20250707.pages.dev",
 "ts": "2026-12-23T16:24:47.014085+00:00",
 "keywords": [
@@ -1535,62 +1446,6 @@
 "wildcard": false
 },
 {
-"domain": "qfcgz.carrs.canary.test.sfdc.net",
-"ts": "2026-12-23T16:33:36.227870+00:00",
-"keywords": [
-"qfc"
-],
-"issuer": "DigiCert Inc",
-"score": 53.0,
-"level": "medium",
-"brands": [
-"QFC"
-],
-"categories": [
-"brand_impersonation",
-"structural_anomaly"
-],
-"log": "GoDaddy Aquamarine2026h2",
-"not_before": "2026-12-23T00:00:00+00:00",
-"wildcard": false
-},
-{
-"domain": "qnbtncb-af64968.centralindia.azure.privatelink.snowflake.app",
-"ts": "2026-12-23T16:34:14.342807+00:00",
-"keywords": [
-"qnb"
-],
-"issuer": "Let's Encrypt",
-"score": 28.0,
-"level": "low",
-"brands": [],
-"categories": [
-"structural_anomaly",
-"suspicious_tld"
-],
-"log": "IPng Networks Halloumi2027h1",
-"not_before": "2026-12-23T15:35:01+00:00",
-"wildcard": true
-},
-{
-"domain": "qnbtncb-af64968.centralindia.azure.snowflake.app",
-"ts": "2026-12-23T16:34:14.342916+00:00",
-"keywords": [
-"qnb"
-],
-"issuer": "Let's Encrypt",
-"score": 22.0,
-"level": "low",
-"brands": [],
-"categories": [
-"structural_anomaly",
-"suspicious_tld"
-],
-"log": "IPng Networks Halloumi2027h1",
-"not_before": "2026-12-23T15:35:01+00:00",
-"wildcard": true
-},
-{
 "domain": "qcbyjxqg.workers.dev",
 "ts": "2026-12-23T16:35:00.160945+00:00",
 "keywords": [
@@ -1658,7 +1513,7 @@
 "wildcard": false
 }
 ],
-"alert_candidates": 18,
+"alert_candidates": 17,
 "engine": "python",
 "kind": "observations",
 "notice": "Observations of public Certificate Transparency data: a hostname in a publicly logged certificate matched a watch keyword. Scores are automated heuristics, not accusations; verify independently before acting. See DISCLAIMER.md."
