@@ -188,7 +188,7 @@ class EmailNotifier:
 
             html = f"""
             <html><body style="margin:0;padding:24px;background:#f2f1ee;color:#15110f;font:16px/1.6 Arial,sans-serif;">
-            <div style="max-width:600px;margin:0 auto;padding:28px;background:#ffffff;border:1px solid #d6d1ca;border-top:6px solid #8a1538;">
+            <div style="max-width:600px;margin:0 auto;padding:28px;background:#ffffff;border:1px solid #d6d1ca;border-top:6px solid #6a1228;">
             <h2 style="margin:0 0 16px;font-size:20px;">{alert.title}</h2>
             <p><strong>Severity:</strong> <span style="color:{'#b3261e' if alert.severity == 'critical' else '#8a4a00'};">{alert.severity}</span></p>
             <p><strong>Domain:</strong> <code style="padding:2px 6px;background:#f2f1ee;border-radius:3px;">{alert.domain}</code></p>

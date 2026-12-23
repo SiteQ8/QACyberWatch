@@ -1,25 +1,20 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="about/logo-dark.svg">
-    <img src="about/logo.svg" height="84" alt="QACyberWatch">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="about/mark.svg" width="36" height="36" alt="" align="center"> QACyberWatch
 
-# QACyberWatch
+<!-- film -->
+![Ten seconds of QACyberWatch: a name that imitates an invented bank appears in a certificate log, its alert opens with the difference letter by letter, then its address, the day it was registered and the abuse mailbox](about/flow.gif)
 
-Look-alike domains aimed at Qatar, seen early. QACyberWatch reads the public Certificate Transparency logs, compares the new names with Qatar's banks, payment services, telecoms and government services, and shows the ones that imitate them with the reason for every point. It opens in the browser with nothing to install, or runs as a Python service on your own server.
+New domains that imitate Qatar’s banks and government services.
 
-[Website](https://qacyberwatch.3li.info/) and [console](https://qacyberwatch.3li.info/demo/)
+**[Open it](https://qacyberwatch.3li.info/)** | [How it works](https://qacyberwatch.3li.info/about/en/) | [بالعربية](#بالعربية)
+<!-- /film -->
+
+QACyberWatch reads the public Certificate Transparency logs, compares the new names with Qatar's banks, payment services, telecoms and government services, and shows the ones that imitate them with the reason for every point. It opens in the browser with nothing to install, or runs as a Python service on your own server.
 
 [![CI](https://github.com/SiteQ8/QACyberWatch/actions/workflows/ci.yml/badge.svg)](https://github.com/SiteQ8/QACyberWatch/actions/workflows/ci.yml)
-![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-8a1538)
-[![MIT licence](https://img.shields.io/badge/licence-MIT-8a1538)](LICENSE)
+![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-6a1228)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-6a1228)](LICENSE)
 
-![The dashboard of the console with sample data](docs/screenshots/02-dashboard.png)
-
-The example names in the console, the website, the screenshots and this README, such as `qnb-secure-login.xyz`, are made up to show how the tool works. None of them is a report about a real site.
+The example names in the console, the website and this README, such as `qnb-secure-login.xyz`, are made up to show how the tool works. None of them is a report about a real site.
 
 ## How it works
 
@@ -27,7 +22,7 @@ Browsers only trust a certificate that has been written in a public log, so a si
 
 1. **Read.** The tool follows every log that can still receive new certificates, both RFC 6962 logs and Static CT API logs, with its own certificate parser. It depends on no paid feed.
 2. **Score.** It works out the domain that was registered, turns look-alike letters back into the ones they imitate, and compares the name with 34 Qatari profiles and 94 watch words in Latin and Arabic letters. Every certificate issued under `.qa` is looked at too.
-3. **Review.** Alerts for one domain are kept together with its DNS records and the age of its registration. You investigate, resolve or dismiss each one, and hand it over as STIX 2.1, CSV or a report.
+3. **Review.** Alerts for one domain are kept together with its DNS records, the age of its registration and the abuse mailbox of its registrar. You investigate, resolve or dismiss each one, and hand it over as STIX 2.1, CSV or a report.
 
 Scores run from 0 to 100: critical from 80, high from 60, medium from 40, low from 20, and clean below that. The distance the engine allows depends on the length of the name, so QNB, CBQ, QIB and QCB are not taken for one another.
 
@@ -43,8 +38,6 @@ Open <https://qacyberwatch.3li.info/demo/>. It reads the logs from your browser,
 | Domain intel, CT log explorer, DNS, RDAP | Look one domain up in public sources |
 | Alerts, sightings | Work through what was found, and let the Watchtower sweep check your names on a schedule |
 | Analytics, settings | See the week, set watch words, names and detection rules, and back up the workspace |
-
-![A scan of a made-up name, with what it was scored for](docs/screenshots/04-scanner.png)
 
 ## The register
 
@@ -89,7 +82,7 @@ The 34 profiles cover banks, payments and finance, telecoms, government, health,
 ```yaml
 brands:
   - name: My Bank
-    domains: [mybank.com.qa]
+    domains: [mybank.example]
     keywords: [mybank, my bank qatar]
     arabic_keywords: [بنكي]
     priority: critical
@@ -122,6 +115,12 @@ The full terms are in [DISCLAIMER.md](DISCLAIMER.md).
 
 ## بالعربية
 
+<!-- film-ar -->
+النطاقات الجديدة التي تقلد بنوك قطر وجهاتها الحكومية.
+
+**[افتحها](https://qacyberwatch.3li.info/)** | [شرحها](https://qacyberwatch.3li.info/about/)
+<!-- /film-ar -->
+
 ترصد QACyberWatch النطاقات التي تقلد الجهات القطرية في وقت مبكر، فهي تقرأ سجلات شفافية الشهادات مباشرة، وتقارن الأسماء الجديدة بأسماء المصارف وخدمات الدفع وشركات الاتصالات والجهات الحكومية بالحروف اللاتينية والعربية، ثم تعرض ما يقلدها مع سبب كل نقطة في درجته.
 
 تعمل الأداة من المتصفح بلا تثبيت، أو على خادمك مع واجهة برمجة وتنبيهات تصل بالبريد وغيره، ونتائجها تقدير آلي يحتاج إلى تحقق وليس اتهاما لأحد، والأسماء المقلدة في الأمثلة مختلقة.
@@ -129,41 +128,25 @@ The full terms are in [DISCLAIMER.md](DISCLAIMER.md).
 </div>
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-QACyberWatch is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+Exercise 19.2 of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), asks you to watch the logs for a day, verify each hit and choose the channel for its takedown. You can do it with this tool.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The register is refreshed several times a day, so each revision of the chapter on monitoring takes its latest figures from it, with their date. It adds:
-
-- Where watching for look-alike domains fits in Qatar’s information assurance standard (chapter 4, Laws, Regulations, and Standards)
-- Worked examples of a name imitated with one foreign letter or an Arabic word (chapter 7, Cryptography and Trust Infrastructure)
-- A daily count of what watching a whole country finds, and how little of it needs action (chapter 19, Security Operations, Threat Intelligence and Incident Response)
-
-The [About page](https://qacyberwatch.3li.info/about/en/) shows where each of these lands in the book.
+QACyberWatch is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## في كتابي
 
-<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تعرض QACyberWatch لفرق الأمن في قطر ما يظهر في سجلات الشهادات العامة من نطاقات تقلد المصارف والخدمات الحكومية.
+في فصل أمن الشبكات من كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) أن النطاق المقلد يظهر في السجلات ساعة حصوله على شهادته وقبل أن تصل رسائله إلى الناس، وبهذه الأداة ترى ذلك بنفسك.
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
-
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
-
-تتجدد حصيلة السجل عدة مرات في اليوم، فكلما روجع فصل المراقبة أخذ منها آخر الأرقام مع تاريخها.
-
-- أمثلة على تقليد الاسم بحرف من أبجدية أخرى أو بكلمة عربية (الفصل 2، التهديدات والمهاجمون)
-- موضع مراقبة النطاقات المقلدة من معيار تأمين المعلومات الوطنية في قطر (الفصل 4، الحوكمة والسياسات والأطر والامتثال)
-- حصيلة يومية تبين كم اسما ترصده مراقبة بلد كامل وكم منها يستحق المتابعة (الفصل 14، مراقبة الأمن والعمليات الأمنية)
-
-في [صفحة عن الأداة](https://qacyberwatch.3li.info/about/) موضع كل إضافة من فصول الكتاب.
+&rlm;QACyberWatch من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 

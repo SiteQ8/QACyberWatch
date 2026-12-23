@@ -6,7 +6,7 @@
 <title>QACyberWatch, look-alike domains aimed at Qatar, seen early</title>
 <meta name="description" content="QACyberWatch reads the public certificate logs, compares the new names with Qatar’s banks, telecoms and government services, and shows the ones that imitate them with the reason for every point.">
 <meta name="author" content="Ali AlEnezi">
-<meta name="theme-color" content="#4a0a1e">
+<meta name="theme-color" content="#3b0f19">
 <link rel="canonical" href="https://qacyberwatch.3li.info/">
 <meta property="og:title" content="QACyberWatch, look-alike domains aimed at Qatar, seen early">
 <meta property="og:description" content="Reads the public certificate logs and shows the names that imitate Qatar’s banks, telecoms and government services.">
@@ -22,33 +22,30 @@
   })();
 </script>
 <style>
-.field { background: var(--maroon); color: var(--on-maroon); }
-.hero { padding-block: clamp(36px, 4.6vw, 68px) clamp(40px, 5vw, 72px); }
-.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: 40px 80px; align-items: center; }
-.hero h1 { font-size: clamp(2.125rem, 1.3rem + 2.9vw, 3.5rem); line-height: 1.16; letter-spacing: -.015em; overflow-wrap: break-word; }
-html[lang='ar'] .hero h1 { line-height: 1.4; letter-spacing: 0; }
-.lead { max-width: 34em; margin-block: 24px 32px; color: var(--rose); font-size: clamp(1.0625rem, 1rem + .3vw, 1.1875rem); line-height: 1.7; }
-html[lang='ar'] .lead { line-height: 1.95; }
+/* the head of the page stands on deep garnet, and the sheet with the check lies half on it */
+.hero { background: linear-gradient(var(--garnet), var(--garnet)) top / 100% calc(100% - 150px) no-repeat; color: var(--on-dark); padding-block: clamp(24px, 3.6vw, 54px) 0; }
+.hero .wrap { display: grid; gap: clamp(22px, 2.6vw, 38px); }
+.hero h1 { font-size: clamp(1.875rem, 1rem + 3vw, 3.5rem); line-height: 1.14; letter-spacing: -.015em; max-width: 21em; }
+html[lang='ar'] .hero h1 { line-height: 1.45; letter-spacing: 0; }
+.hero h1 + p { max-width: 44rem; margin-top: 12px; color: var(--dim-dark); font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); }
 
-/* the sheet of the logo: paper with the serrated side of the flag */
-.sheet { position: relative; margin-inline-end: 14px; padding: clamp(20px, 2.4vw, 32px); background: var(--raised); color: var(--ink); }
-.sheet::after { content: ''; position: absolute; inset-block: 0; inset-inline-end: -14px; width: 15px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 30' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1L15 15L1 30H0Z' fill='%23fff'/%3E%3C/svg%3E") left top / 15px 30px no-repeat round; }
-[dir='rtl'] .sheet::after { transform: scaleX(-1); }
-.sheet h2 { font-size: 1.25rem; }
-.sheet :focus-visible { outline-color: var(--maroon); }
-.bar { display: flex; margin-top: 16px; border: 2px solid var(--ink); }
-.bar:focus-within { outline: 3px solid var(--maroon); outline-offset: 2px; }
+.sheet { padding: clamp(20px, 2.8vw, 40px); border: 1px solid var(--line); background: var(--raised); color: var(--ink); }
+@media (min-width: 961px) { .sheet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 0 64px; } .sheet .found { grid-area: 1 / 2 / 5 / 3; margin-top: 0; } .sheet .small { align-self: end; } }
+.sheet h2, html[lang='ar'] .sheet h2 { font-size: 1.375rem; line-height: 1.5; }
+.sheet :focus-visible { outline-color: var(--accent); }
+.bar { display: flex; margin-top: 14px; border: 1px solid var(--edge); }
+.bar:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bar input { flex: 1; min-width: 0; min-height: 52px; padding: 8px 16px; border: 0; border-radius: 0; background: none; color: var(--ink); font: 400 1.125rem/1.85 var(--mono); direction: ltr; text-align: left; }
 .bar input:focus { outline: 0; }
-.sheet .bar button { padding: 8px 22px; border: 0; background: var(--maroon); color: var(--on-maroon); font: 600 1rem/1.3 var(--sans); cursor: pointer; }
+.sheet .bar button { padding: 8px 22px; border: 0; background: var(--accent); color: var(--on-dark); font: 600 1rem/1.3 var(--sans); cursor: pointer; }
 .try { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 8px; }
 .try button { min-height: 40px; padding: 0; border: 0; background: none; color: var(--soft); font: 400 .9375rem/1.3 var(--sans); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; cursor: pointer; }
 .found { margin-top: 12px; }
-.found .name { font-size: 1.25rem; line-height: 1.5; }
-.found .name mark { background: none; color: var(--maroon); font-weight: 700; }
+.found .name { font-size: clamp(1.25rem, 1.9vw, 1.625rem); line-height: 1.5; }
+.found .name mark { background: none; color: var(--accent); font-weight: 700; }
 .score { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
 .score b { font-weight: 600; }
-.score .n { font-size: 1.75rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.score .n { font-size: clamp(2.75rem, 4vw, 3.75rem); line-height: 1.15; letter-spacing: -.02em; }
 .lv-critical b, .lv-high b { color: var(--red); } .lv-medium b { color: var(--amber); } .lv-low b, .lv-clean b { color: var(--green); }
 .why { margin-top: 12px; border-top: 1px solid var(--line); }
 .why li { display: flex; justify-content: space-between; gap: 16px; padding-block: 7px; border-bottom: 1px solid var(--line); font-size: .9375rem; line-height: 1.6; }
@@ -62,13 +59,13 @@ html[lang='ar'] .lead { line-height: 1.95; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 32px 72px; align-items: start; }
 
 /* the register */
-.days { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; align-items: end; height: 150px; border-bottom: 2px solid var(--ink); }
-.days i { display: block; min-height: 2px; background: var(--maroon); }
+.days { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; align-items: end; height: 150px; border-bottom: 1px solid var(--ink); }
+.days i { display: block; min-height: 2px; background: var(--accent); }
 .ends-of { display: flex; justify-content: space-between; margin-top: 8px; color: var(--soft); font-size: .875rem; }
 figcaption { margin-bottom: 20px; font-weight: 600; }
 .log { width: 100%; margin-top: 40px; border-collapse: collapse; font-size: .9375rem; line-height: 1.55; }
 .log caption { margin-bottom: 12px; font-weight: 600; font-size: 1.0625rem; text-align: start; }
-.log th { padding: 8px 16px 8px 0; border-bottom: 2px solid var(--ink); font-weight: 400; color: var(--soft); text-align: start; white-space: nowrap; }
+.log th { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--ink); font-weight: 400; color: var(--soft); text-align: start; white-space: nowrap; }
 .log td { padding: 11px 16px 11px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
 [dir='rtl'] .log th, [dir='rtl'] .log td { padding-inline: 0 16px; }
 .log td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -78,11 +75,11 @@ figcaption { margin-bottom: 20px; font-weight: 600; }
 .log b { font-weight: 600; }
 
 /* what gives a name away */
-.signs { margin-top: 32px; border-top: 2px solid var(--ink); }
+.signs { margin-top: 32px; border-top: 1px solid var(--ink); }
 .signs li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) 5.5rem; gap: 4px 40px; align-items: baseline; padding-block: 20px; border-bottom: 1px solid var(--line); }
 .signs .host { font-size: clamp(1.0625rem, .95rem + .5vw, 1.375rem); line-height: 1.5; }
 [dir='rtl'] .signs .host { text-align: right; }
-.signs mark { background: none; color: var(--maroon); font-weight: 700; }
+.signs mark { background: none; color: var(--accent); font-weight: 700; }
 .signs p { color: var(--soft); }
 .signs p b { display: block; color: var(--ink); font-weight: 600; }
 .signs .pts { text-align: end; font-variant-numeric: tabular-nums; }
@@ -99,16 +96,16 @@ figcaption { margin-bottom: 20px; font-weight: 600; }
 .names { margin-top: 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 40px 72px; align-items: start; }
 
 /* the console */
-.field .band h2 + p, .field.band h2 + p { color: var(--rose); }
-.screen { display: block; margin-top: 40px; border: 1px solid var(--rose-line); }
+.screen { display: block; margin-top: 34px; border: 1px solid var(--line); }
 .screen img { width: 100%; }
 .points { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 40px; margin-top: 32px; }
 .points dt { font-weight: 600; }
-.points dd { margin-top: 4px; color: var(--rose); font-size: .9375rem; }
+.points dd { margin-top: 4px; color: var(--soft); font-size: 1rem; }
+.points > div { padding-top: 14px; border-top: 1px solid var(--line); }
 
 .run { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px 72px; align-items: start; }
-pre { padding: 24px; background: var(--maroon-ink); color: var(--on-maroon); font-size: .875rem; line-height: 1.75; direction: ltr; text-align: left; overflow-x: auto; }
-pre i { color: var(--rose-soft); font-style: normal; }
+pre { padding: 24px; background: #1d1719; color: var(--on-dark); font-size: .875rem; line-height: 1.75; direction: ltr; text-align: left; overflow-x: auto; }
+pre i { color: #b0a59f; font-style: normal; }
 .run .btn { margin-top: 24px; }
 
 @media (max-width: 960px) {
@@ -118,7 +115,7 @@ pre i { color: var(--rose-soft); font-style: normal; }
 @media (max-width: 640px) {
   .log .x, .log thead { display: none; }
   .log tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding-block: 12px; border-bottom: 1px solid var(--line); }
-  .log tbody { display: block; border-top: 2px solid var(--ink); }
+  .log tbody { display: block; border-top: 1px solid var(--ink); }
   .log td, [dir='rtl'] .log td { padding: 0; border: 0; }
   .log td:first-child { order: 2; color: var(--soft); font-size: .875rem; }
   .log td:nth-child(2) { grid-column: 1 / -1; }
@@ -132,7 +129,7 @@ pre i { color: var(--rose-soft); font-style: normal; }
   pre { padding: 16px; font-size: .8125rem; }
 }
 </style>
-<meta property="og:image" content="https://qacyberwatch.3li.info/about/share.jpg">
+<meta property="og:image" content="https://qacyberwatch.3li.info/about/share-en.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="about/guide.css">
 </head>
@@ -146,7 +143,7 @@ pre i { color: var(--rose-soft); font-style: normal; }
       <a class="sec" href="#signs"><span data-l="en">The signs</span><span data-l="ar">الدلائل</span></a>
       <a class="sec" href="#names"><span data-l="en">Protected names</span><span data-l="ar">الأسماء المحمية</span></a>
       <a class="sec" href="#run"><span data-l="en">Run it yourself</span><span data-l="ar">على خادمك</span></a>
-      <a class="sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
+      <a class="sq-l" href="about/"><span data-l="ar" lang="ar">كيف يعمل</span><span data-l="en" lang="en">How it works</span></a>
       <button type="button" class="sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
       <a href="https://github.com/SiteQ8/QACyberWatch">GitHub</a>
       <button type="button" class="lang" id="lang"><span data-l="en" lang="ar">العربية</span><span data-l="ar" lang="en">English</span></button>
@@ -156,15 +153,11 @@ pre i { color: var(--rose-soft); font-style: normal; }
 </header>
 
 <main id="main">
-  <section class="hero field">
+  <section class="hero">
     <div class="wrap">
       <div>
         <h1><span data-l="en">Look-alike domains aimed at Qatar, seen early</span><span data-l="ar">رصد مبكر للنطاقات التي تقلد الجهات القطرية</span></h1>
-        <p class="lead"><span data-l="en">A phishing site usually gets its certificate before the first message goes out, and every certificate is written in a public log. QACyberWatch reads those logs and compares the new names with Qatar’s banks, telecoms and government services.</span><span data-l="ar">يستخرج المحتال شهادة لموقعه في الغالب قبل أن يرسل أول رسالة، وكل شهادة تدون في سجل عام، فتقرأ الأداة هذه السجلات وتقارن الأسماء الجديدة بأسماء المصارف وشركات الاتصالات والجهات الحكومية في قطر.</span></p>
-        <div class="actions">
-          <a class="btn" href="demo/"><span data-l="en">Open the console</span><span data-l="ar">افتح الأداة</span></a>
-          <a class="btn line" href="https://github.com/SiteQ8/QACyberWatch"><span data-l="en">Code on GitHub</span><span data-l="ar">الشيفرة على GitHub</span></a>
-        </div>
+        <p><span data-l="en">QACyberWatch reads the public certificate logs, scores every new name that resembles a bank, a ministry or a service in Qatar, and keeps the evidence a takedown needs.</span><span data-l="ar">يقرأ QACyberWatch سجلات الشهادات العامة، ويقيم كل اسم جديد يشبه مصرفا أو وزارة أو خدمة في قطر، ويحفظ لك الأدلة التي يحتاج إليها طلب الإغلاق.</span></p>
       </div>
 
       <div class="sheet" id="check">
@@ -193,7 +186,6 @@ pre i { color: var(--rose-soft); font-style: normal; }
       </div>
     </div>
   </section>
-  <div class="saw" aria-hidden="true"></div>
 
   <section class="band" id="register">
     <div class="wrap">
@@ -259,12 +251,11 @@ pre i { color: var(--rose-soft); font-style: normal; }
     </div>
   </section>
 
-  <div class="saw down" aria-hidden="true"></div>
-  <section class="band field" id="console">
+  <section class="band white" id="console">
     <div class="wrap">
       <h2><span data-l="en">The console</span><span data-l="ar">شاشة المحلل</span></h2>
       <p><span data-l="en">It opens in your browser with no account. It reads the same logs from there, scores the names on your device, and keeps each alert until you close it.</span><span data-l="ar">صفحة واحدة بالإنجليزية تفتح في متصفحك بلا حساب، فتقرأ السجلات نفسها منه وتقيم الأسماء على جهازك، ويبقى كل تنبيه حتى تغلقه.</span></p>
-      <a class="screen" href="demo/"><img src="docs/screenshots/02-dashboard.png" width="1400" height="900" alt="The dashboard of the console with sample data | شاشة المحلل وفيها بيانات تجريبية" loading="lazy"></a>
+      <a class="screen" href="demo/"><img src="about/flow.jpg" width="1440" height="1056" alt="An alert in the console about a made-up name that imitates an invented bank | تنبيه في الأداة عن اسم مختلق يقلد مصرفا مختلقا" loading="lazy"></a>
       <dl class="points">
         <div><dt><span data-l="en">Live feed</span><span data-l="ar">البث الحي</span></dt><dd><span data-l="en">New certificates for Qatari names, and everything issued under .qa.</span><span data-l="ar">الشهادات الجديدة لأسماء قطرية، وكل ما يصدر تحت <bdi dir="ltr">.qa</bdi> من شهادات.</span></dd></div>
         <div><dt><span data-l="en">Typosquat hunter</span><span data-l="ar">صائد الأسماء المشابهة</span></dt><dd><span data-l="en">The likely imitations of a name, and which of them are in use.</span><span data-l="ar">ما يحتمل من صور تقليد الاسم، وأيها مستخدم فعلا.</span></dd></div>
@@ -273,7 +264,6 @@ pre i { color: var(--rose-soft); font-style: normal; }
       </dl>
     </div>
   </section>
-  <div class="saw" aria-hidden="true"></div>
 
   <section class="band" id="who">
     <div class="wrap split">

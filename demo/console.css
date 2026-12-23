@@ -1,41 +1,45 @@
 /* The console: one page with a side menu. The colours are at the top, for the dark and the light theme. */
-@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('fonts/alexandria-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
-@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('fonts/alexandria-arabic-600.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
-@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('fonts/alexandria-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
-@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('fonts/alexandria-latin-600.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: 'Fira Sans'; font-weight: 400; font-display: swap; src: url('fonts/fira-sans-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Fira Sans'; font-weight: 600; font-display: swap; src: url('fonts/fira-sans-latin-600.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Noto Sans Arabic'; font-weight: 400; font-display: swap; src: url('fonts/noto-sans-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF, U+200C-200F; }
+@font-face { font-family: 'Noto Sans Arabic'; font-weight: 600; font-display: swap; src: url('fonts/noto-sans-arabic-600.woff2') format('woff2'); unicode-range: U+0600-06FF, U+200C-200F; }
+@font-face { font-family: 'Fira Mono'; font-weight: 400; font-display: swap; src: url('fonts/fira-mono-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Fira Mono'; font-weight: 700; font-display: swap; src: url('fonts/fira-mono-latin-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Fira Mono'; font-weight: 400; font-display: swap; src: url('fonts/fira-mono-cyrillic-400.woff2') format('woff2'); unicode-range: U+0400-045F, U+0490-0491; }
+@font-face { font-family: 'Fira Mono'; font-weight: 700; font-display: swap; src: url('fonts/fira-mono-cyrillic-700.woff2') format('woff2'); unicode-range: U+0400-045F, U+0490-0491; }
 /* Arabic letters among monospaced ones, as in البنك-التجريبي.com */
-@font-face { font-family: 'Arabic in mono'; font-weight: 400; font-display: swap; src: url('fonts/alexandria-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: 'Arabic in mono'; font-weight: 400; font-display: swap; src: url('fonts/noto-sans-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
 :root {
   color-scheme: dark;
-  --bg-deepest: #1b0d13; --bg-deep: #28131b; --bg-card: #28131b; --bg-card-hover: #3a1d28; --bg-input: #1b0d13;
-  --border: #4d2a36; --edge: #86606c;
-  --text: #f6eff1; --text-dim: #cfbcc2; --text-muted: #b09aa1;
-  --cyan: #f0a3b6; --cyan-dim: #8a4f60; --cyan-glow: #4a1c2b; --on-accent: #2a0612;
-  --red: #ff8f85; --red-dim: #8c4a4b; --red-soft: #451f22;
-  --orange: #ffbd73; --orange-dim: #86663f; --orange-soft: #3e2a17;
-  --yellow: #f3d774; --yellow-dim: #7d7040; --yellow-soft: #383018;
-  --green: #74d8a6; --green-dim: #3d7a63; --green-soft: #1a362b;
-  --purple: #e0ccd2; --purple-dim: #86606c;
-  --veil: rgba(16, 5, 9, .74); --lift: 0 18px 48px rgba(16, 5, 9, .5);
-  --font-display: 'Alexandria', system-ui, sans-serif;
-  --font-mono: 'Arabic in mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --bg-deepest: #151113; --bg-deep: #1f191b; --bg-card: #1f191b; --bg-card-hover: #2c2426; --bg-input: #151113;
+  --border: #3d3436; --edge: #7d7270;
+  --text: #f4f0ee; --text-dim: #c9bfba; --text-muted: #a89d98;
+  --cyan: #d9c29a; --cyan-dim: #7b6b4d; --cyan-glow: #342b20; --on-accent: #1c1410;
+  --red: #f07a4a; --red-dim: #8a4b2c; --red-soft: #33241d;
+  --orange: #e8a54b; --orange-dim: #7f6234; --orange-soft: #30271a;
+  --yellow: #d9cb6a; --yellow-dim: #6f6a3c; --yellow-soft: #2c2a1a;
+  --green: #74d8a6; --green-dim: #3d7a63; --green-soft: #1b2c24;
+  --purple: #cfc6bd; --purple-dim: #7d7270;
+  --veil: rgba(10, 6, 7, .74); --lift: 0 18px 48px rgba(10, 6, 7, .5);
+  --font-display: 'Fira Sans', 'Noto Sans Arabic', system-ui, sans-serif;
+  --font-mono: 'Arabic in mono', 'Fira Mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
   --radius: 4px; --radius-sm: 3px;
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg-deepest: #f2f1ee; --bg-deep: #ffffff; --bg-card: #ffffff; --bg-card-hover: #f5f0ef; --bg-input: #ffffff;
-  --border: #dcd6d1; --edge: #978b85;
-  --text: #15110f; --text-dim: #4b413c; --text-muted: #675b55;
-  --cyan: #8a1538; --cyan-dim: #d3a3b1; --cyan-glow: #f7e6ea; --on-accent: #ffffff;
-  --red: #b3261e; --red-dim: #dda49e; --red-soft: #fbe9e7;
-  --orange: #8a4a00; --orange-dim: #dcb98d; --orange-soft: #fbf0e1;
-  --yellow: #6d5600; --yellow-dim: #d3c283; --yellow-soft: #f8f3da;
-  --green: #17663f; --green-dim: #98c8b0; --green-soft: #e4f4ec;
-  --purple: #4b413c; --purple-dim: #978b85;
-  --veil: rgba(42, 6, 18, .55); --lift: 0 18px 48px rgba(42, 6, 18, .2);
+  --bg-deepest: #f6f5f3; --bg-deep: #ffffff; --bg-card: #ffffff; --bg-card-hover: #f3f0ed; --bg-input: #ffffff;
+  --border: #dcd7d1; --edge: #968c85;
+  --text: #161211; --text-dim: #4a423e; --text-muted: #665c56;
+  --cyan: #6a1228; --cyan-dim: #b9aea6; --cyan-glow: #efebe7; --on-accent: #ffffff;
+  --red: #a8241b; --red-dim: #b9aea6; --red-soft: #f3efec;
+  --orange: #8a4a00; --orange-dim: #cbb697; --orange-soft: #f5f1ea;
+  --yellow: #6d5600; --yellow-dim: #c9bd8d; --yellow-soft: #f5f2e6;
+  --green: #17663f; --green-dim: #98c8b0; --green-soft: #e9f1ec;
+  --purple: #4a423e; --purple-dim: #968c85;
+  --veil: rgba(30, 8, 14, .55); --lift: 0 18px 48px rgba(30, 8, 14, .2);
 }
-/* the bar at the top stays maroon in both themes */
-.topbar { --bg-deep: #8a1538; --bg-deepest: #6b0f2b; --bg-card-hover: #6b0f2b; --border: #a94a66; --edge: #cf93a4; --text: #ffffff; --text-dim: #f7e6ea; --text-muted: #eccdd6; --cyan: #ffffff; --on-accent: #8a1538; --red: #ffb3ab; --orange: #ffcf99; --yellow: #f3d774; --green: #9fe3c0; }
+/* the bar at the top is deep garnet in both themes */
+.topbar { --bg-deep: #3b0f19; --bg-deepest: #2b0a12; --bg-card-hover: #4d1a26; --border: #62303a; --edge: #8a7672; --text: #ffffff; --text-dim: #e4ded8; --text-muted: #c9bfb8; --cyan: #ffffff; --on-accent: #3b0f19; --red: #f07a4a; --orange: #e8a54b; --yellow: #d9cb6a; --green: #9fe3c0; }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { overflow-x: clip; }
 body { min-height: 100vh; background: var(--bg-deepest); color: var(--text); font: 400 .9375rem/1.55 var(--font-display); }
