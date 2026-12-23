@@ -22,7 +22,7 @@ All notable changes to QACyberWatch are documented in this file. The format foll
 - A watch word of five letters counts only at the start or the end of a word, as shorter ones did, so `casadadonna` is no longer taken for `sadad`.
 - The addresses that the large clouds give to their own machines are left out of the feed and of the register.
 - An address under gov.qa, edu.qa or mil.qa is no longer taken for an imitation of another official body.
-- The feed no longer shows a name of three letters as an imitation of another because one letter differs.
+- The feed no longer shows a name of three or four letters as an imitation of another because one letter differs, as in `qnc` and `qnb`, unless a word such as login stands beside it.
 - The index of the feed archive listed itself as a day.
 - Arabic typed into the fields of the console lost the dots and tails of its letters.
 - The typosquat hunter counted no name as "not known" when DNS was switched off, although every row said so.
