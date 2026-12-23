@@ -142,7 +142,7 @@
       <!-- live feed -->
       <div id="page-certstream" class="page">
         <h2 class="page-title">Live feed</h2>
-        <p class="page-desc">This browser reads the public Certificate Transparency logs itself (<code>get-sth</code> and <code>get-entries</code>) and opens every certificate. Each name in it is compared with your watch words and scored by the engine.</p>
+        <p class="page-desc">This browser reads the names of new certificates from three public Certificate Transparency logs itself. Each name is compared with your watch words and scored by the engine.</p>
         <div class="stats-grid">
           <div class="stat-card"><div class="stat-label">State</div><div class="stat-value word" id="csStatus">connecting</div><div class="stat-sub" id="csStatusSub"></div></div>
           <div class="stat-card"><div class="stat-label">Certificates a second</div><div class="stat-value" id="certsPerSec">0</div><div class="stat-sub" id="csTotalSub">0 seen</div><svg class="spark" id="spark-rate" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"></svg></div>
@@ -174,7 +174,7 @@
             </div>
           </div>
           <div class="table-wrap"><table><thead><tr><th>Log</th><th>State</th><th>Tree size</th><th>Read</th><th>Rate</th><th>Skipped</th></tr></thead><tbody id="ctLogTable"><tr><td colspan="6" class="hint">Not started</td></tr></tbody></table></div>
-          <p class="hint" style="margin-top:12px">The logs come from Google's public list, or from a built-in list when that cannot be read. A log that refuses requests from a browser is skipped. The <strong>relay feed</strong> carries what the project's own tailer found on GitHub Actions, so matches for Qatar keep arriving even then.</p>
+          <p class="hint" style="margin-top:12px">Three logs are read at a time. They let a page in a browser in, and hold close to nine of every ten new certificates. When one does not answer, another takes its place. The console reads their files of names, about 60 MB an hour, and opens a certificate only for a name that imitates a brand. Pause the feed to stop the download. The <strong>relay feed</strong> carries what the project's own tailer found in more logs on GitHub Actions, so matches for Qatar arrive even when no log can be read from here.</p>
         </div>
       </div>
 
@@ -468,15 +468,15 @@
           <div>
             <div class="card">
               <div class="card-header"><span class="card-title">Engine and feed</span></div>
-              <div class="notif-field"><label for="setFeedSource">Where the feed comes from</label><select class="api-select" id="setFeedSource" onchange="saveSetting('feedSource',this.value);reconnectFeed()"><option value="ctlogs">The CT logs themselves (recommended)</option><option value="certstream">A CertStream server (older way)</option></select></div>
+              <div class="notif-field"><label for="setFeedSource">Where the feed comes from</label><select class="api-select" id="setFeedSource" onchange="saveSetting('feedSource',this.value);reconnectFeed()"><option value="ctlogs">The CT logs themselves (recommended)</option><option value="certstream">A CertStream server of your own</option></select></div>
               <div class="notif-field"><label for="setFeedMinScore">Keep a match when it scores at least</label><input id="setFeedMinScore" type="number" min="0" max="100" value="0" onchange="saveSetting('feedMinScore',Number(this.value))"></div>
               <div class="notif-field"><label for="setFeedAlertSeverity">Raise an alert from the feed at</label><select class="api-select" id="setFeedAlertSeverity" onchange="saveSetting('feedAlertSeverity',this.value)"><option value="critical">critical</option><option value="high" selected>high and above</option><option value="medium">medium and above</option><option value="low">low and above</option></select></div>
               <div class="notif-field switch"><label class="toggle"><input type="checkbox" id="setDeepMatch" aria-label="Deep match" onchange="saveSetting('feedDeepMatch',this.checked)"><span class="toggle-slider"></span></label><span>Deep match: compare every certificate with your brands, not only those with a watch word. It catches misspellings and look-alike letters such as <code>qnь.com</code></span></div>
               <div class="notif-field switch"><label class="toggle"><input type="checkbox" id="setAutoEnrich" aria-label="Enrich new alerts" onchange="saveSetting('autoEnrich',this.checked)"><span class="toggle-slider"></span></label><span>Add DNS and registration age to new alerts from the feed</span></div>
               <div class="notif-field switch"><label class="toggle"><input type="checkbox" id="setWatchtower" aria-label="Watchtower" onchange="setWatchtower(this.checked)"><span class="toggle-slider"></span></label><span>Watchtower: sweep the look-alikes of your brands every <input class="api-select" id="setWatchtowerMinutes" aria-label="Minutes" type="number" min="5" max="720" value="20" style="width:72px" onchange="saveSetting('watchtowerMinutes',Number(this.value)||20)"> minutes</span></div>
               <div class="notif-field"><label for="setRelayUrl">Relay feed address, empty for this site's own</label><input id="setRelayUrl" placeholder="https://qacyberwatch.3li.info/demo/feed/latest.json" onchange="saveSetting('relayUrl',this.value.trim());reconnectFeed()"></div>
-              <div class="notif-field"><label for="setCtLogs">More CT logs, one on each line, with <code>static</code> after a Static CT API log</label><textarea class="bulk-textarea" id="setCtLogs" style="min-height:64px" placeholder="https://ct.googleapis.com/logs/us1/argon2026h2/" onchange="saveSetting('ctLogs',this.value.split(/\n/).map(s=>s.trim()).filter(Boolean));reconnectFeed()"></textarea></div>
-              <div class="notif-field"><label for="setCertstreamUrl">CertStream address, for the older way only</label><input id="setCertstreamUrl" value="wss://certstream.calidog.io/" onchange="saveSetting('certstreamUrl',this.value.trim())"></div>
+              <div class="notif-field"><label for="setCtLogs">Your own choice of CT logs instead of those three, one on each line, with <code>static</code> after a Static CT API log</label><textarea class="bulk-textarea" id="setCtLogs" style="min-height:64px" placeholder="https://trastevere2027h1.skylight.geomys.org/ static" onchange="saveSetting('ctLogs',this.value.split(/\n/).map(s=>s.trim()).filter(Boolean));reconnectFeed()"></textarea></div>
+              <div class="notif-field"><label for="setCertstreamUrl">Address of your CertStream server, such as the one that <a href="https://github.com/SiteQ8/Tayyar">Tayyar</a> runs on your computer</label><input id="setCertstreamUrl" value="ws://127.0.0.1:4000/" onchange="saveSetting('certstreamUrl',this.value.trim())"></div>
               <div class="notif-field"><label for="setApiUrl">Address of your backend, if you run one</label><input id="setApiUrl" placeholder="http://localhost:5000" onchange="saveSetting('apiUrl',this.value.trim());checkApi()"></div>
               <p id="apiStatus" class="hint"></p>
             </div>

@@ -167,7 +167,7 @@ class CertStreamConfig:
     source: str = (
         "ctlogs"  # "ctlogs" = read CT logs directly (no third party), "certstream" = WebSocket
     )
-    url: str = "wss://certstream.calidog.io/"  # only used when source == "certstream"
+    url: str = "ws://127.0.0.1:4000/"  # your CertStream server, when source == "certstream"
     keywords: List[str] = field(default_factory=lambda: list(DEFAULT_CERTSTREAM_KEYWORDS))
     ct_logs: List[str] = field(
         default_factory=list

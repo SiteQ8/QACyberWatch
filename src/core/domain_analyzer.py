@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
-from src.core.constants import COMBO_KEYWORDS, CONTEXT_TOKENS, tld_risk
+from src.core.constants import COMBO_KEYWORDS, CONTEXT_TOKENS, ORDINARY_WORDS, tld_risk
 from src.utils.domain import (
     CONFUSABLES,
     ParsedDomain,
@@ -400,12 +400,16 @@ def detect_techniques(
 
     # 3. Typosquatting (edit distance, scaled to the brand's length)
     if not techniques and allow_typo and len(skeleton) >= 3:
-        if skeleton in brand and len(skeleton) < len(brand):
+        # the digits of the label were read as letters, so read those of the brand the same way
+        plain_brand = brand_skeleton(brand)
+        if skeleton in plain_brand and len(skeleton) < len(plain_brand):
             return _empty(False)  # generic word contained in a longer brand
         threshold = typo_threshold(len(brand))
         if max_distance is not None:
             threshold = min(threshold, max_distance)
-        typo = None if skeleton in excluded else _typo_of(skeleton, brand, threshold)
+        # a word people use every day is a word, and not a slip of the brand
+        plain_word = skeleton in vocabulary or skeleton in ORDINARY_WORDS
+        typo = None if plain_word else _typo_of(skeleton, plain_brand, threshold)
         if typo:
             distance, subtype = typo
             techniques.extend(["typosquat", subtype])
@@ -414,9 +418,9 @@ def detect_techniques(
             # token-level typo: "qnbb-login", "alrayn-online"
             tokens = [t for t in tokens_of(hyphenated) if len(t) >= 3]
             for tok in tokens:
-                if tok == skeleton or tok in excluded:
+                if tok == skeleton or tok in vocabulary or tok in ORDINARY_WORDS:
                     continue
-                typo = _typo_of(tok, brand, threshold)
+                typo = _typo_of(tok, plain_brand, threshold)
                 if not typo:
                     continue
                 others = [t for t in tokens if t != tok]

@@ -7,8 +7,9 @@
 
 certstream:
   source: ctlogs               # ctlogs = read Certificate Transparency logs directly (no third-party
-                               # service); certstream = legacy CertStream WebSocket (url below)
-  url: "wss://certstream.calidog.io/"
+                               # service); certstream = a CertStream server of your own (url below), such as
+                               # the one that Tayyar runs: https://github.com/SiteQ8/Tayyar
+  url: "ws://127.0.0.1:4000/"
   ct_logs: []                  # explicit RFC 6962 log URLs; empty = Google log list + built-in shards
   ct_batch_size: 256
   ct_poll_interval: 2.0

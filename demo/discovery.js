@@ -1,11 +1,12 @@
 /*
  * QACyberWatch discovery: no third-party feed required.
  *
- *  1. Direct Certificate Transparency tailing: the browser polls public CT logs
- *     itself (RFC 6962 get-sth / get-entries), parses every DER certificate with
- *     the built-in ASN.1 reader below and hands the hostnames to the feed
- *     pipeline (keyword match → engine score → alerts). Logs are discovered from
- *     Google's public log list when reachable and fall back to known shards.
+ *  1. Direct Certificate Transparency tailing: the browser reads three public CT
+ *     logs itself, from the files in which they publish the names of the
+ *     certificates, and hands the names to the feed pipeline (keyword match →
+ *     engine score → alerts). A certificate is opened, with the ASN.1 reader
+ *     below, only for a name that imitates a brand. The logs are found in
+ *     Google's public list, or at their known addresses when it cannot be read.
  *
  *  2. Watchtower: a scheduled brand sweep that generates look-alike domains for
  *     the protected brands and resolves them over DNS-over-HTTPS, recording live
@@ -155,6 +156,12 @@
     return groups.slice(0, -1).map((g) => "x" + g).concat([groups[groups.length - 1]]).join("/");
   }
   function parseCheckpoint(text) { const lines = text.trim().split("\n"); if (lines.length < 3) throw new Error("malformed checkpoint"); const n = parseInt(lines[1].trim(), 10); if (!Number.isFinite(n)) throw new Error("bad checkpoint size"); return n; }
+  // One line of a file of names: {"Timestamp":1798040219293,"Subject":{"CommonName":"a.example"},"DNS":["a.example"]}
+  function parseNamesLine(line) {
+    const { Timestamp: timestamp, Subject: { CommonName: cn = "" } = {}, DNS: dns = [] } = JSON.parse(line);
+    const names = [cn, ...dns].map((n) => n.trim().toLowerCase()).filter(Boolean);
+    return { subject: { CN: cn }, issuer: {}, all_domains: [...new Set(names)], not_before: null, not_after: null, serial_number: "", entry_type: "names", timestamp };
+  }
   const TILE_WIDTH = 256;
   const toMessage = (p, logName, index) => ({
     message_type: "certificate_update",
@@ -165,18 +172,16 @@
   // Direct CT log tailer
   // ------------------------------------------------------------------ //
   const LOG_LIST_URL = "https://www.gstatic.com/ct/log_list/v3/log_list.json";
-  const FALLBACK_LOGS = [
-    ["Google Argon 2026h2", "https://ct.googleapis.com/logs/us1/argon2026h2/"], ["Google Argon 2027h1", "https://ct.googleapis.com/logs/us1/argon2027h1/"],
-    ["Google Xenon 2026h2", "https://ct.googleapis.com/logs/eu1/xenon2026h2/"], ["Google Xenon 2027h1", "https://ct.googleapis.com/logs/eu1/xenon2027h1/"],
-    ["Cloudflare Nimbus 2026", "https://ct.cloudflare.com/logs/nimbus2026/"], ["Cloudflare Nimbus 2027", "https://ct.cloudflare.com/logs/nimbus2027/"],
-    ["Let's Encrypt Oak 2026h2", "https://oak.ct.letsencrypt.org/2026h2/"], ["Let's Encrypt Oak 2027h1", "https://oak.ct.letsencrypt.org/2027h1/"],
-    ["DigiCert Wyvern 2026h2", "https://wyvern.ct.digicert.com/2026h2/"], ["DigiCert Sphinx 2026h2", "https://sphinx.ct.digicert.com/2026h2/"],
-    ["Sectigo Sabre 2026h2", "https://sabre2026h2.ct.sectigo.com/"], ["Sectigo Mammoth 2026h2", "https://mammoth2026h2.ct.sectigo.com/"],
-  ].map(([name, url]) => ({ name, url, kind: "rfc6962" }));
-  const FALLBACK_STATIC_LOGS = [
-    ["Geomys Tuscolo 2026h2", "https://tuscolo2026h2.sunlight.geomys.org/"], ["Geomys Tuscolo 2027h1", "https://tuscolo2027h1.sunlight.geomys.org/"],
-    ["Let's Encrypt Sycamore 2026h2", "https://sycamore.ct.letsencrypt.org/2026h2/"], ["Let's Encrypt Willow 2026h2", "https://willow.ct.letsencrypt.org/2026h2/"],
-  ].map(([name, url]) => ({ name, url, kind: "static" }));
+  // The logs read here, three at a time. They let a page in a browser in, and any three of them hold close to nine of
+  // every ten new certificates. They also publish the names alone, 256 certificates to a file of about 6 KB, where the file with
+  // the certificates has about 160 KB: https://github.com/FiloSottile/sunlight/blob/main/names-tiles.md
+  const NAMES_LOGS = [
+    ["Geomys Tuscolo", "https://tuscolo{half}.skylight.geomys.org/"],
+    ["IPng Networks Gouda", "https://gouda{half}.mon.ct.ipng.ch/"],
+    ["Microsec Eszigno", "https://eszigno{half}.mon.ct.e-szigno.hu/"],
+    ["Geomys Trastevere", "https://trastevere{half}.skylight.geomys.org/"],
+  ];
+  const LOGS_READ = 3;
 
   async function getRaw(url, timeout, asText) {
     const ctrl = new AbortController();
@@ -220,46 +225,90 @@
     return out;
   }
 
+  // The same logs without the list. Each part of a log takes the certificates that end in one half of a year
+  function knownLogs(now) {
+    const half = (days) => { const d = new Date(now + days * 864e5); return `${d.getUTCFullYear()}h${d.getUTCMonth() < 6 ? 1 : 2}`; };
+    const halves = [...new Set([0, 100, 200].map(half))];
+    return NAMES_LOGS.flatMap(([name, url]) => halves.map((h) => ({ name: name + h, url: url.replace("{half}", h), kind: "static" })));
+  }
+  // The parts of one log together, the logs above first. When one does not answer, the next takes its place
+  function byLog(logs) {
+    const all = new Map(NAMES_LOGS.map(([name]) => [name, []]));
+    for (const log of logs) {
+      if (log.kind !== "static") continue;
+      const name = log.name.replace(/20\d\d\w*$/, "").trim();
+      all.set(name, [...(all.get(name) || []), log]);
+    }
+    return [...all.values()].filter((parts) => parts.length);
+  }
+
   const CT = {
-    running: false, feed: null, logs: [], candidates: [], renderTimer: null, generation: 0,
+    running: false, feed: null, logs: [], candidates: [], renderTimer: null, generation: 0, seen: new Set(), before: new Set(),
     stats: { entries: 0, skipped: 0, parseErrors: 0, requests: 0, errors: 0, startedAt: null },
     batch: 256, pollMs: 2000, maxLag: 4000,
+    // Files of names: a busy log is asked every ten seconds and a quiet one every thirty. A page behind other tabs wakes
+    // once a minute, and reads what it missed unless it slept for hours
+    namesPollMs: 10000, namesMaxLag: 1000 * TILE_WIDTH,
     async start(feed) {
       this.stop();
       const gen = ++this.generation;
       this.feed = feed; this.running = true; this.stats = { entries: 0, skipped: 0, parseErrors: 0, requests: 0, errors: 0, startedAt: Date.now() };
+      this.seen = new Set(); this.before = new Set();
       feed.setState("connecting", "probing CT logs");
-      await this.discover();
+      this.renderTimer = setInterval(() => this.render(), 1000);
+      let open = 0;
+      await this.discover((logs) => { // a log is read as soon as it opens, before the next is tried
+        open += S.ctLogs && S.ctLogs.length ? logs.length : 1;
+        logs.forEach((log) => this.tail(log, gen));
+        feed.retry = 0;
+        feed.setState("live", `${many(open, "log", "logs")}, ${many(feed.keywords.length, "watch word", "watch words")}`);
+        if (this.logs.length === logs.length) feed.startRate();
+      });
       if (gen !== this.generation) return;
       this.render();
-      if (!this.logs.length) { feed.setState("offline", "no CT log can be reached"); return; }
-      feed.retry = 0;
-      feed.setState("live", `${this.logs.length} logs, ${feed.keywords.length} watch words`);
-      feed.startRate();
-      this.logs.forEach((log) => this.tail(log, gen));
-      this.renderTimer = setInterval(() => this.render(), 1000);
+      if (!this.logs.length) feed.setState("offline", "no CT log can be reached");
     },
     stop() { this.running = false; this.generation++; clearInterval(this.renderTimer); this.logs.forEach((l) => (l.active = false)); },
-    async discover() {
+    async discover(found) {
       const gen = this.generation;
-      let cands = (S.ctLogs || []).map((u) => { const [url, kind] = String(u).split(/\s+/); return { name: url.replace(/^https?:\/\//, "").replace(/\/$/, ""), url: url.replace(/\/+$/, "") + "/", kind: kind === "static" ? "static" : "rfc6962" }; });
-      if (!cands.length) {
-        try { cands = selectLogs(await getJSON(LOG_LIST_URL, 8000), Date.now()); } catch (e) { cands = []; }
-        if (!cands.length) cands = FALLBACK_LOGS.concat(FALLBACK_STATIC_LOGS);
+      const own = (S.ctLogs || []).map((u) => { const [url, kind] = String(u).split(/\s+/); return { name: url.replace(/^https?:\/\//, "").replace(/\/$/, ""), url: url.replace(/\/+$/, "") + "/", kind: kind === "static" ? "static" : "rfc6962" }; });
+      let listed = [];
+      if (!own.length) {
+        try { listed = selectLogs(await getJSON(LOG_LIST_URL, 8000), Date.now()); } catch (e) { /* the known addresses are used */ }
+        if (!listed.length) listed = knownLogs(Date.now());
       }
-      if (gen !== this.generation) return [];
-      const candidates = cands.map((c) => Object.assign({ status: "probing", tree_size: 0, cursor: null, entries: 0, skipped: 0, errors: 0, backoff: 0, active: false, rate: 0, lastCount: 0 }, c));
-      this.candidates = candidates;
-      await Promise.allSettled(candidates.map(async (log) => {
-        try {
-          log.tree_size = await this.treeSize(log);
-          log.cursor = Math.max(0, log.tree_size - this.batch);
-          log.status = "live"; log.active = true;
-        } catch (e) { log.status = "unreachable"; log.error = e.name === "AbortError" ? "timeout" : e.message; }
-      }));
-      if (gen !== this.generation) { candidates.forEach((l) => (l.active = false)); return []; }
-      this.logs = candidates.filter((l) => l.active);
-      return this.logs;
+      if (gen !== this.generation) return;
+      this.candidates = []; this.logs = [];
+      let open = 0;
+      for (const group of own.length ? [own] : byLog(listed)) {
+        const parts = group.map((c) => Object.assign({ status: "probing", tree_size: 0, cursor: null, entries: 0, skipped: 0, errors: 0, backoff: 0, active: false, readAt: Date.now() }, c));
+        this.candidates = this.candidates.concat(parts);
+        await Promise.all(parts.map((log) => this.probe(log, own.length > 0)));
+        if (gen !== this.generation) return;
+        const alive = parts.filter((l) => l.active);
+        if (!alive.length) continue;
+        // a part that did not answer now is asked again later, for its log does let the page in
+        if (!own.length) for (const log of parts) { log.active = true; log.names = true; }
+        this.logs = this.candidates.filter((l) => l.active);
+        found(own.length ? alive : parts);
+        if (++open === LOGS_READ) break;
+      }
+    },
+    // A log is read by its files of names. One that the analyst added is read in full when it has none
+    async probe(log, own) {
+      try {
+        log.tree_size = await this.treeSize(log);
+        if (log.kind === "static") {
+          try { await getRaw(this.fileUrl(log, "names", this.lastFull(log)), 8000, true); log.names = true; } catch (e) { if (!own) throw e; }
+        }
+        log.status = "live"; log.active = true;
+      } catch (e) { log.status = e.status === 429 ? "rate-limited" : "unreachable"; log.error = e.name === "AbortError" ? "timeout" : e.message; }
+    },
+    lastFull(log) { return Math.max(0, Math.floor(log.tree_size / TILE_WIDTH) - 1); },
+    // A file that is not full yet carries its count at the end of its address
+    fileUrl(log, kind, tile) {
+      const width = Math.min(TILE_WIDTH, log.tree_size - tile * TILE_WIDTH);
+      return `${log.url}tile/${kind}/${tilePath(tile)}${width === TILE_WIDTH ? "" : ".p/" + width}`;
     },
     async treeSize(log) {
       this.stats.requests++;
@@ -273,12 +322,11 @@
       this.stats.requests++;
       if (log.kind === "static") {
         const tile = Math.floor(log.cursor / TILE_WIDTH), start = tile * TILE_WIDTH;
-        const width = Math.min(TILE_WIDTH, log.tree_size - start);
-        const data = await getRaw(`${log.url}tile/data/${tilePath(tile)}${width === TILE_WIDTH ? "" : ".p/" + width}`, 15000, false);
+        const file = await getRaw(this.fileUrl(log, log.names ? "names" : "data", tile), 15000, log.names);
         let leaves = [];
-        try { leaves = parseDataTile(data); } catch (e) { this.stats.parseErrors++; }
+        try { leaves = log.names ? file.trim().split("\n").map(parseNamesLine) : parseDataTile(file); } catch (e) { this.stats.parseErrors++; }
         leaves.forEach((parsed, i) => { if (start + i >= log.cursor) out.push({ index: start + i, parsed }); });
-        if (!leaves.length) out.push({ index: start + width - 1, parsed: null });
+        if (!out.length) out.push({ index: Math.min(start + TILE_WIDTH, log.tree_size) - 1, parsed: null }); // step past a file that cannot be read
         return out;
       }
       const end = Math.min(log.cursor + this.batch, log.tree_size) - 1;
@@ -286,22 +334,46 @@
       (payload.entries || []).forEach((e, i) => { let parsed = null; try { parsed = parseLeafInput(e.leaf_input); } catch (err) { this.stats.parseErrors++; } out.push({ index: log.cursor + i, parsed }); });
       return out;
     },
+    // Full files are read as they come. A file that is still filling is read once a minute, which is for the quiet logs
+    readable(log) {
+      return log.names && Date.now() - log.readAt < 60000 ? log.tree_size - (log.tree_size % TILE_WIDTH) : log.tree_size;
+    },
+    // The same certificate is in several logs, and often twice in each: before it is issued and after
+    isNew(names) {
+      const key = names.join(" ");
+      if (this.seen.has(key) || this.before.has(key)) return false;
+      this.seen.add(key);
+      if (this.seen.size > 40000) { this.before = this.seen; this.seen = new Set(); }
+      return true;
+    },
+    // Who issued a certificate stands only in the file with the certificates
+    async certificate(log, index) {
+      this.stats.requests++;
+      return parseDataTile(await getRaw(this.fileUrl(log, "data", Math.floor(index / TILE_WIDTH)), 15000))[index % TILE_WIDTH];
+    },
     async tail(log, gen) {
-      while (this.running && log.active && gen === this.generation) {
+      const on = () => this.running && log.active && gen === this.generation;
+      while (on()) {
+        if (!this.feed.running) { await sleep(1000); continue; } // a paused feed downloads nothing
         let processed = 0;
         try {
           log.tree_size = await this.treeSize(log);
-          if (log.tree_size - log.cursor > this.maxLag) { const skip = log.tree_size - this.batch - log.cursor; log.skipped += skip; this.stats.skipped += skip; log.cursor = log.tree_size - this.batch; }
-          if (log.cursor < log.tree_size) {
+          if (log.cursor === null) log.cursor = log.names ? this.lastFull(log) * TILE_WIDTH : Math.max(0, log.tree_size - this.batch);
+          if (log.tree_size - log.cursor > (log.names ? this.namesMaxLag : this.maxLag)) { const skip = log.tree_size - this.batch - log.cursor; log.skipped += skip; this.stats.skipped += skip; log.cursor = log.tree_size - this.batch; }
+          while (on() && this.feed.running && log.cursor < this.readable(log)) {
             const entries = await this.fetchEntries(log);
+            if (!entries.length) break;
             for (const e of entries) {
-              if (!e.parsed) continue;
-              if (!this.running || gen !== this.generation) return;
-              try { await this.feed.handle(toMessage(e.parsed, log.name, e.index)); } catch (err) { /* pipeline error */ }
+              if (!on()) return;
+              if (!e.parsed || !this.isNew(e.parsed.all_domains)) continue;
+              const message = toMessage(e.parsed, log.name, e.index);
+              if (log.names) message.certificate = () => this.certificate(log, e.index);
+              try { await this.feed.handle(message); } catch (err) { /* pipeline error */ }
             }
-            processed = entries.length;
-            if (entries.length) log.cursor = entries[entries.length - 1].index + 1;
-            log.entries += processed; this.stats.entries += processed;
+            log.cursor = entries[entries.length - 1].index + 1;
+            log.readAt = Date.now();
+            processed += entries.length; log.entries += entries.length; this.stats.entries += entries.length;
+            await sleep(150);
           }
           log.backoff = 0; log.status = "live";
         } catch (e) {
@@ -310,24 +382,22 @@
           log.status = e.status === 429 ? "rate-limited" : "error";
           log.error = e.name === "AbortError" ? "timeout" : e.message;
         }
-        const wait = log.backoff || (processed >= this.batch ? 150 : this.pollMs);
-        await sleep(wait);
+        await sleep(log.backoff || (!log.names ? this.pollMs : processed ? this.namesPollMs : 3 * this.namesPollMs));
       }
     },
     coverage() { const seen = this.stats.entries + this.stats.skipped; return seen ? Math.round((1000 * this.stats.entries) / seen) / 10 : 100; },
     render() {
       const tb = $("ctLogTable");
       if (tb) {
-        const now = Date.now();
+        const seconds = Math.max(1, (Date.now() - this.stats.startedAt) / 1000);
         tb.innerHTML = this.candidates.length ? this.candidates.map((l) => {
-          const rate = l._t ? Math.round(((l.entries - l.lastCount) * 1000) / Math.max(1, now - l._t)) : 0;
-          l.lastCount = l.entries; l._t = now;
+          const rate = Math.round(l.entries / seconds);
           const cls = l.status === "live" ? "low" : l.status === "unreachable" ? "clean" : l.status === "rate-limited" ? "medium" : "high";
-          return `<tr><td><strong>${esc(l.name)}</strong> <span class="card-sub">${l.kind === "static" ? "Static CT API" : "RFC 6962"}</span><div class="host card-sub">${esc(l.url)}</div></td><td><span class="badge ${cls}">${esc(l.status)}</span>${l.error && l.status !== "live" ? `<div class="card-sub">${esc(l.error)}</div>` : ""}</td><td class="num">${l.tree_size ? l.tree_size.toLocaleString() : ""}</td><td class="num">${l.entries.toLocaleString()}</td><td class="num">${l.active ? rate + "/s" : ""}</td><td class="num">${l.skipped ? l.skipped.toLocaleString() : "0"}</td></tr>`;
+          return `<tr><td><strong>${esc(l.name)}</strong> <span class="card-sub">${l.names ? "files of names" : l.kind === "static" ? "Static CT API" : "RFC 6962"}</span><div class="host card-sub">${esc(l.url)}</div></td><td><span class="badge ${cls}">${esc(l.status)}</span>${l.error && l.status !== "live" ? `<div class="card-sub">${esc(l.error)}</div>` : ""}</td><td class="num">${l.tree_size ? l.tree_size.toLocaleString() : ""}</td><td class="num">${l.entries.toLocaleString()}</td><td class="num">${l.active ? rate + "/s" : ""}</td><td class="num">${l.skipped ? l.skipped.toLocaleString() : "0"}</td></tr>`;
         }).join("") : '<tr><td colspan="6" class="hint">Not started</td></tr>';
       }
       setText("ctCoverage", this.logs.length ? this.coverage() + "%" : "none");
-      setText("ctLogsLive", `${this.logs.length} of ${this.candidates.length}`);
+      setText("ctLogsLive", `${this.candidates.filter((l) => l.status === "live").length} of ${this.candidates.length}`);
       setText("ctEntries", this.stats.entries.toLocaleString());
       setText("ctErrors", `${this.stats.errors} errors, ${this.stats.parseErrors} unreadable`);
     },
@@ -468,6 +538,6 @@
 
   window.QCW_CT = CT;
   window.QCW_WT = WT;
-  window.QCW_X509 = { parseCertificate, parseLeafInput, parseTBS, parseTileLeaf, parseDataTile, tilePath, parseCheckpoint, readTLV, selectLogs, FALLBACK_LOGS, FALLBACK_STATIC_LOGS };
+  window.QCW_X509 = { parseCertificate, parseLeafInput, parseTBS, parseTileLeaf, parseDataTile, tilePath, parseCheckpoint, readTLV, selectLogs, parseNamesLine, knownLogs, byLog };
   Object.assign(window, { setWatchtower, runWatchtowerNow });
 })();

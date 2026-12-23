@@ -105,7 +105,7 @@
     feedAlertSeverity: "high",
     notifMinSeverity: "high",
     notifEnabled: false,
-    certstreamUrl: "wss://certstream.calidog.io/",
+    certstreamUrl: "ws://127.0.0.1:4000/",
     apiUrl: "",
     analyst: "",
   };
@@ -568,11 +568,11 @@
       const leaf = (msg.data && msg.data.leaf_cert) || {};
       const domains = leaf.all_domains || [];
       const issuer = leaf.issuer || {};
-      const issuerName = issuer.O || issuer.CN || "";
+      let issuerName = issuer.O || issuer.CN || "";
       const seen = new Set();
       for (const raw of domains) {
         const host = QCW.normalizeDomain(raw);
-        if (!host || seen.has(host)) continue;
+        if (!host || seen.has(host) || QCW.data.cloud_suffixes.some((end) => host.endsWith(end))) continue;
         const hits = this.matchKeywords(host);
         const ruleHits = this.rules && this.rules.length ? this.rules.filter((r) => r.re.test(host)) : [];
         ruleHits.forEach((r) => hits.push("rule:" + r.name));
@@ -586,6 +586,14 @@
         hits.forEach((k) => { this.stats.keywordHits[k] = (this.stats.keywordHits[k] || 0) + 1; });
         let verdict;
         try { verdict = engine.detector.analyze(host, { issuer: issuerName, is_wildcard: raw.startsWith("*."), source: "certstream" }); } catch (e) { continue; }
+        if (!issuerName && verdict.matched_brands.length && msg.certificate) {
+          // The feed knows the names only. Who issued the certificate is asked when a name imitates a brand, for it counts in the score
+          try {
+            const by = (await msg.certificate()).issuer;
+            issuerName = by.O || by.CN || "";
+            verdict = engine.detector.analyze(host, { issuer: issuerName, is_wildcard: raw.startsWith("*."), source: "certstream" });
+          } catch (e) { /* the name stays with the score it has */ }
+        }
         const score = verdict.risk_score;
         if (score >= 60) this.stats.high += 1;
         const feedSrc = (S.feedSource || "ctlogs") === "ctlogs" ? "ctlogs" : "certstream";
@@ -596,6 +604,7 @@
         const keep = alerts.filter((a) => (SEV_RANK[a.severity] || 0) >= (SEV_RANK[S.feedAlertSeverity] || 3));
         if (keep.length) await persistBrandAlerts(keep, synthetic ? "replay" : feedSrc, { issuer: issuerName, risk_score: score, ct_log: (msg.data.source && msg.data.source.name) || "" });
       }
+      if (!seen.size) return;
       setText("matchedToday", (await dbCount("certs")).toLocaleString());
       setText("csHighRisk", this.stats.high);
       setText("feedCount", this.stats.matched);
@@ -609,7 +618,8 @@
       let candidate = false;
       for (const b of this.deepIndex) {
         if (b.bl.length >= 4 && (skel.includes(b.skel) || label.includes(b.bl))) { candidate = true; break; }
-        if (Math.abs(skel.length - b.skel.length) <= 1 && QCW.levenshtein(skel, b.skel, 1) <= 1) { candidate = true; break; }
+        // One letter apart says something about a name of four letters or more. A name of three is somebody's own
+        if (b.skel.length > 3 ? Math.abs(skel.length - b.skel.length) <= 1 && QCW.levenshtein(skel, b.skel, 1) <= 1 : skel === b.skel) { candidate = true; break; }
       }
       if (!candidate) return [];
       try { return engine.monitor.checkDomain(host, "deep", false).map((a) => a.brand_short || a.brand_name); } catch (e) { return []; }

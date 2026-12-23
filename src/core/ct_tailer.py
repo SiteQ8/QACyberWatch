@@ -18,7 +18,7 @@ import json
 import logging
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Any, Callable, Dict, Iterable, List, Optional
+from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 from src.utils.x509 import (
     DERError,
@@ -37,34 +37,25 @@ LOG_LIST_URL = "https://www.gstatic.com/ct/log_list/v3/log_list.json"
 # to one lifetime ahead and the tailer must read every shard that starts within that window.
 MAX_CERT_LIFETIME_DAYS = 200
 
-# Fallback shards (checked 2026-09). Logs that do not answer are skipped automatically.
-FALLBACK_LOGS: List[Dict[str, str]] = [
-    {"name": "Google Argon 2026h2", "url": "https://ct.googleapis.com/logs/us1/argon2026h2/"},
-    {"name": "Google Argon 2027h1", "url": "https://ct.googleapis.com/logs/us1/argon2027h1/"},
-    {"name": "Google Xenon 2026h2", "url": "https://ct.googleapis.com/logs/eu1/xenon2026h2/"},
-    {"name": "Google Xenon 2027h1", "url": "https://ct.googleapis.com/logs/eu1/xenon2027h1/"},
-    {"name": "Cloudflare Nimbus 2026", "url": "https://ct.cloudflare.com/logs/nimbus2026/"},
-    {"name": "Cloudflare Nimbus 2027", "url": "https://ct.cloudflare.com/logs/nimbus2027/"},
-    {"name": "Let's Encrypt Oak 2026h2", "url": "https://oak.ct.letsencrypt.org/2026h2/"},
-    {"name": "Let's Encrypt Oak 2027h1", "url": "https://oak.ct.letsencrypt.org/2027h1/"},
-    {"name": "DigiCert Wyvern 2026h2", "url": "https://wyvern.ct.digicert.com/2026h2/"},
-    {"name": "DigiCert Sphinx 2026h2", "url": "https://sphinx.ct.digicert.com/2026h2/"},
-    {"name": "Sectigo Sabre 2026h2", "url": "https://sabre2026h2.ct.sectigo.com/"},
-    {"name": "Sectigo Mammoth 2026h2", "url": "https://mammoth2026h2.ct.sectigo.com/"},
-]
+# Read when the public list cannot be reached (addresses of December 2026). A log is kept in parts, one for
+# each half of a year in which its certificates end, so ``{half}`` is worked out from the date, as in 2027h1.
+# A log that does not answer is skipped.
+FALLBACK_LOGS: Tuple[Tuple[str, str, str], ...] = (
+    ("DigiCert Wyvern", "https://wyvern.ct.digicert.com/{half}/", "rfc6962"),
+    ("DigiCert Sphinx", "https://sphinx.ct.digicert.com/{half}/", "rfc6962"),
+    ("Sectigo Elephant", "https://elephant{half}.ct.sectigo.com/", "rfc6962"),
+    ("Sectigo Tiger", "https://tiger{half}.ct.sectigo.com/", "rfc6962"),
+    ("Let's Encrypt Sycamore", "https://mon.sycamore.ct.letsencrypt.org/{half}/", "static"),
+    ("Let's Encrypt Willow", "https://mon.willow.ct.letsencrypt.org/{half}/", "static"),
+    ("Geomys Tuscolo", "https://tuscolo{half}.skylight.geomys.org/", "static"),
+    ("IPng Networks Gouda", "https://gouda{half}.mon.ct.ipng.ch/", "static"),
+    ("Microsec Eszigno", "https://eszigno{half}.mon.ct.e-szigno.hu/", "static"),
+)
 
 Fetcher = Callable[[str, float], Any]
 BytesFetcher = Callable[[str, float], bytes]
 
 TILE_WIDTH = 256
-
-# Static CT API (tiled) logs: monitoring prefixes. Probed like the others; unreachable ones are skipped.
-FALLBACK_STATIC_LOGS: List[Dict[str, str]] = [
-    {"name": "Geomys Tuscolo 2026h2", "url": "https://tuscolo2026h2.sunlight.geomys.org/"},
-    {"name": "Geomys Tuscolo 2027h1", "url": "https://tuscolo2027h1.sunlight.geomys.org/"},
-    {"name": "Let's Encrypt Sycamore 2026h2", "url": "https://sycamore.ct.letsencrypt.org/2026h2/"},
-    {"name": "Let's Encrypt Willow 2026h2", "url": "https://willow.ct.letsencrypt.org/2026h2/"},
-]
 
 
 def _default_fetcher(url: str, timeout: float) -> Any:
@@ -149,6 +140,21 @@ def select_logs_from_list(
     return chosen
 
 
+def fallback_logs(now: datetime) -> List[Dict[str, str]]:
+    """The parts of the built-in logs that a certificate issued ``now`` can land in."""
+    halves: List[str] = []
+    for days in (0, MAX_CERT_LIFETIME_DAYS // 2, MAX_CERT_LIFETIME_DAYS):
+        end = now + timedelta(days=days)
+        half = f"{end.year}h{1 if end.month < 7 else 2}"
+        if half not in halves:
+            halves.append(half)
+    return [
+        {"name": f"{name} {half}", "url": url.format(half=half), "kind": kind}
+        for name, url, kind in FALLBACK_LOGS
+        for half in halves
+    ]
+
+
 class CTLogTailer:
     """Poll a set of CT logs and hand every certificate to a message handler."""
 
@@ -199,9 +205,7 @@ class CTLogTailer:
             except Exception as exc:  # offline or blocked: fall back
                 logger.warning("CT log list unavailable (%s); using built-in shards", exc)
         if not candidates:
-            candidates = [dict(item) for item in FALLBACK_LOGS] + [
-                dict(item, kind="static") for item in FALLBACK_STATIC_LOGS
-            ]
+            candidates = fallback_logs(datetime.fromtimestamp(self._now(), timezone.utc))
         self.logs = []
         for cand in candidates:
             state = {
@@ -368,8 +372,8 @@ class CTLogTailer:
 __all__ = [
     "CTLogTailer",
     "FALLBACK_LOGS",
-    "FALLBACK_STATIC_LOGS",
     "LOG_LIST_URL",
+    "fallback_logs",
     "parse_checkpoint",
     "select_logs_from_list",
 ]

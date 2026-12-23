@@ -5,6 +5,9 @@ All notable changes to QACyberWatch are documented in this file. The format foll
 ## [Unreleased]
 
 ### Changed
+- The console reads the names of new certificates from three logs (Tuscolo, Gouda and Eszigno, with Trastevere in reserve), in the light files that these logs publish for the purpose, and opens a certificate only for a name that imitates a brand. It used to download the certificates of every log that lets a page in, about 100 MB a minute. It now takes about 1 MB a minute, counts a certificate once when several logs hold it, and downloads nothing while the feed is paused.
+- The CertStream address in the settings and in `config.yaml` is now that of a server on your own computer, such as [Tayyar](https://github.com/SiteQ8/Tayyar). The public server that stood there sends nothing any more.
+- The built-in addresses of the logs, for the time when Google's list cannot be read, follow the date and need no renewal at each half of a year.
 - The website is laid out again around the register, with a check that runs the engine in the page, in Arabic and English. The check stands first, under one line of text. There is a notice on the first visit and a tour, and the tool has a new mark.
 - A page follows one alert from the certificate log to the takedown request, on an invented bank, with a ten second film of the console. The film opens the README as well.
 - The website and the console are set in Fira Sans, Noto Sans Arabic and Fira Mono, served from the site itself.
@@ -14,6 +17,10 @@ All notable changes to QACyberWatch are documented in this file. The format foll
 - The website says how much of the logs the last reading covered.
 
 ### Fixed
+- An everyday word was taken for a slip of a world brand, "finance" for Binance and "apply" for Apple. World brands are now matched closely and everyday words are left alone.
+- The addresses that the large clouds give to their own machines are left out of the feed and of the register.
+- An address under gov.qa, edu.qa or mil.qa is no longer taken for an imitation of another official body.
+- The feed no longer shows a name of three letters as an imitation of another because one letter differs.
 - The index of the feed archive listed itself as a day.
 - Arabic typed into the fields of the console lost the dots and tails of its letters.
 - The typosquat hunter counted no name as "not known" when DNS was switched off, although every row said so.

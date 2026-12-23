@@ -6,6 +6,7 @@ import json
 import pytest
 
 from src.config.settings import Settings
+from src.core.brand_monitor import BrandMonitor
 from src.core.phishing_detector import PhishingDetector
 
 
@@ -43,6 +44,16 @@ class TestCleanAndLegit:
         d = PhishingDetector(settings, allowlist=["qib-login.com"])
         assert "allowlisted" in types(d.analyze("www.qnb-login.com"))
         assert "allowlisted" in types(d.analyze("qib-login.com"))
+
+    def test_official_address_imitates_nobody(self, detector):
+        for name in ("moph.hukoomi.gov.qa", "qcb.mcit.gov.qa", "ashghal.other.gov.qa"):
+            assert detector.analyze(name).matched_brands == []
+            assert BrandMonitor().check_domain(name) == []
+        assert detector.analyze("moph.gov.qa.verify.xyz").matched_brands
+
+    @pytest.mark.parametrize("domain", ["qatar-finance.com", "apply-now.com", "live-stream.com"])
+    def test_everyday_word_is_not_a_slip(self, detector, domain):
+        assert detector.analyze(domain).matched_brands == []
 
     def test_false_positive_override(self, detector):
         assert detector.analyze("qnb-login.com").is_phishing

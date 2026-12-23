@@ -10,9 +10,8 @@ import pytest
 from src.config.settings import CertStreamConfig
 from src.core.certstream_monitor import CertStreamMonitor
 from src.core.ct_tailer import (
-    FALLBACK_LOGS,
-    FALLBACK_STATIC_LOGS,
     CTLogTailer,
+    fallback_logs,
     parse_checkpoint,
     select_logs_from_list,
 )
@@ -338,8 +337,19 @@ class TestCTLogTailer:
         tailer = CTLogTailer(lambda m: None, fetcher=fetch, bytes_fetcher=fetch)
         assert tailer.discover() == []  # nothing reachable, but every fallback shard was probed
         assert fetched[0].endswith("log_list.json")
-        assert len(fetched) == 1 + len(FALLBACK_LOGS) + len(FALLBACK_STATIC_LOGS)
+        assert len(fetched) == 1 + len(fallback_logs(datetime.now(timezone.utc)))
         assert any(u.endswith("/checkpoint") for u in fetched)
+
+    def test_built_in_logs_follow_the_date(self):
+        def halves(*day):
+            logs = fallback_logs(datetime(*day, tzinfo=timezone.utc))
+            return [c["name"].split()[-1] for c in logs if "Tuscolo" in c["name"]]
+
+        assert halves(2026, 12, 23) == ["2026h2", "2027h1", "2027h2"]
+        assert halves(2027, 1, 2) == ["2027h1", "2027h2"]
+        urls = [c["url"] for c in fallback_logs(datetime(2027, 1, 2, tzinfo=timezone.utc))]
+        assert "https://tuscolo2027h1.skylight.geomys.org/" in urls
+        assert not [u for u in urls if "{" in u]
 
     def test_log_list_includes_tiled_logs(self):
         now = datetime(2026, 9, 24, tzinfo=timezone.utc)

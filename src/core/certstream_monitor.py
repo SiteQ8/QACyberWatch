@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional
 
-from src.core.constants import tld_risk
+from src.core.constants import CLOUD_SUFFIXES, tld_risk
 from src.utils.domain import parse_domain, shannon_entropy
 
 try:  # pragma: no cover - optional runtime dependency
@@ -199,7 +199,7 @@ class CertStreamMonitor:
             if is_wildcard and self.ignore_wildcards:
                 continue
             hostname = parse_domain(raw).hostname
-            if not hostname or hostname in seen_hosts:
+            if not hostname or hostname in seen_hosts or hostname.endswith(CLOUD_SUFFIXES):
                 continue
             hits = self.match_keywords(hostname)
             if not hits:

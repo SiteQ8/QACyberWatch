@@ -31,7 +31,12 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
-from src.core.constants import PHISHING_KEYWORDS, bump_level, tld_risk
+from src.core.constants import (
+    PHISHING_KEYWORDS,
+    QATAR_OFFICIAL_SUFFIXES,
+    bump_level,
+    tld_risk,
+)
 from src.core.domain_analyzer import context_signals, detect_techniques
 from src.utils.domain import (
     ParsedDomain,
@@ -646,6 +651,8 @@ class BrandMonitor:
             self.stats["allowlisted"] += 1
             return []
         if any(b.is_legitimate(parsed.hostname) for b in self.brands):
+            return []
+        if parsed.suffix in QATAR_OFFICIAL_SUFFIXES:  # given to official bodies only
             return []
 
         known_labels: Set[str] = set()
