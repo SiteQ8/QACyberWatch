@@ -20,6 +20,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
+from src import __version__
 from src.utils.x509 import (
     DERError,
     parse_data_tile,
@@ -31,6 +32,10 @@ from src.utils.x509 import (
 logger = logging.getLogger("qacyberwatch.ctlogs")
 
 LOG_LIST_URL = "https://www.gstatic.com/ct/log_list/v3/log_list.json"
+
+# Those who run the logs ask a reader to say who it is and where it can be reached. Some of them refuse
+# most of what a reader without an address asks for.
+USER_AGENT = f"QACyberWatch/{__version__} (+https://qacyberwatch.3li.info)"
 
 # Longest lifetime a newly issued certificate may have (the CA/Browser Forum cap during 2026).
 # Shards are keyed by certificate expiry date, so a certificate issued today lands in a shard up
@@ -61,7 +66,7 @@ TILE_WIDTH = 256
 def _default_fetcher(url: str, timeout: float) -> Any:
     import requests
 
-    resp = requests.get(url, timeout=timeout, headers={"User-Agent": "QACyberWatch CT tailer"})
+    resp = requests.get(url, timeout=timeout, headers={"User-Agent": USER_AGENT})
     if resp.status_code != 200:
         raise RuntimeError(f"HTTP {resp.status_code}")
     return resp.json()
@@ -70,7 +75,7 @@ def _default_fetcher(url: str, timeout: float) -> Any:
 def _default_bytes_fetcher(url: str, timeout: float) -> bytes:
     import requests
 
-    resp = requests.get(url, timeout=timeout, headers={"User-Agent": "QACyberWatch CT tailer"})
+    resp = requests.get(url, timeout=timeout, headers={"User-Agent": USER_AGENT})
     if resp.status_code != 200:
         raise RuntimeError(f"HTTP {resp.status_code}")
     return resp.content

@@ -340,6 +340,26 @@ class TestCTLogTailer:
         assert len(fetched) == 1 + len(fallback_logs(datetime.now(timezone.utc)))
         assert any(u.endswith("/checkpoint") for u in fetched)
 
+    def test_tells_the_logs_who_is_asking(self, monkeypatch):
+        import requests
+
+        from src.core import ct_tailer
+
+        class Reply:
+            status_code, content = 200, b"origin"
+
+            def json(self):
+                return {}
+
+        sent = []
+        monkeypatch.setattr(
+            requests, "get", lambda url, timeout, headers: sent.append(headers) or Reply()
+        )
+        ct_tailer._default_fetcher("https://log.example/ct/v1/get-sth", 1)
+        ct_tailer._default_bytes_fetcher("https://log.example/checkpoint", 1)
+        assert [h["User-Agent"] for h in sent] == [ct_tailer.USER_AGENT] * 2
+        assert "(+https://qacyberwatch.3li.info)" in ct_tailer.USER_AGENT
+
     def test_built_in_logs_follow_the_date(self):
         def halves(*day):
             logs = fallback_logs(datetime(*day, tzinfo=timezone.utc))
