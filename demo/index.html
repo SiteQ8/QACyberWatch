@@ -142,7 +142,7 @@
       <!-- live feed -->
       <div id="page-certstream" class="page">
         <h2 class="page-title">Live feed</h2>
-        <p class="page-desc">This browser reads the names of new certificates from three public Certificate Transparency logs itself. Each name is compared with your watch words and scored by the engine.</p>
+        <p class="page-desc">This browser reads the names of new certificates from two public Certificate Transparency logs itself. Each name is compared with your watch words and scored by the engine.</p>
         <div class="stats-grid">
           <div class="stat-card"><div class="stat-label">State</div><div class="stat-value word" id="csStatus">connecting</div><div class="stat-sub" id="csStatusSub"></div></div>
           <div class="stat-card"><div class="stat-label">Certificates a second</div><div class="stat-value" id="certsPerSec">0</div><div class="stat-sub" id="csTotalSub">0 seen</div><svg class="spark" id="spark-rate" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"></svg></div>
@@ -168,13 +168,13 @@
             <div class="tools card-sub">
               <span>live <strong id="ctLogsLive"></strong></span>
               <span>entries read <strong id="ctEntries">0</strong></span>
-              <span title="Share of the new entries of this session that were read. The rest were skipped to keep up">coverage <strong id="ctCoverage"></strong></span>
+              <span title="Share of the new entries of this session that were read. The rest were skipped to keep up, or wait in a log that refuses">coverage <strong id="ctCoverage"></strong></span>
               <span id="ctErrors">0 errors</span>
               <span id="relayStatus" title="Matches the project's own tailer publishes several times a day">Relay feed</span>
             </div>
           </div>
           <div class="table-wrap"><table><thead><tr><th>Log</th><th>State</th><th>Tree size</th><th>Read</th><th>Rate</th><th>Skipped</th></tr></thead><tbody id="ctLogTable"><tr><td colspan="6" class="hint">Not started</td></tr></tbody></table></div>
-          <p class="hint" style="margin-top:12px">Three logs are read at a time. They let a page in a browser in, and hold close to nine of every ten new certificates. When one does not answer, another takes its place. The console reads their files of names, about 60 MB an hour, and opens a certificate only for a name that imitates a brand. Pause the feed to stop the download. The <strong>relay feed</strong> carries what the project's own tailer found in more logs on GitHub Actions, so matches for Qatar arrive even when no log can be read from here.</p>
+          <p class="hint" style="margin-top:12px">Two logs are read at a time. Both let a page in a browser keep up with them, and together they held 84 of every hundred new certificates on 24 December 2026. When one does not answer, another takes its place. The console reads their files of names, about 50 MB an hour, and opens a certificate only for a name that imitates a brand. Pause the feed to stop the download. The <strong>relay feed</strong> carries what the project's own tailer found in more logs on GitHub Actions, so matches for Qatar arrive even when no log can be read from here.</p>
         </div>
       </div>
 
@@ -475,7 +475,7 @@
               <div class="notif-field switch"><label class="toggle"><input type="checkbox" id="setAutoEnrich" aria-label="Enrich new alerts" onchange="saveSetting('autoEnrich',this.checked)"><span class="toggle-slider"></span></label><span>Add DNS and registration age to new alerts from the feed</span></div>
               <div class="notif-field switch"><label class="toggle"><input type="checkbox" id="setWatchtower" aria-label="Watchtower" onchange="setWatchtower(this.checked)"><span class="toggle-slider"></span></label><span>Watchtower: sweep the look-alikes of your brands every <input class="api-select" id="setWatchtowerMinutes" aria-label="Minutes" type="number" min="5" max="720" value="20" style="width:72px" onchange="saveSetting('watchtowerMinutes',Number(this.value)||20)"> minutes</span></div>
               <div class="notif-field"><label for="setRelayUrl">Relay feed address, empty for this site's own</label><input id="setRelayUrl" placeholder="https://qacyberwatch.3li.info/demo/feed/latest.json" onchange="saveSetting('relayUrl',this.value.trim());reconnectFeed()"></div>
-              <div class="notif-field"><label for="setCtLogs">Your own choice of CT logs instead of those three, one on each line, with <code>static</code> after a Static CT API log</label><textarea class="bulk-textarea" id="setCtLogs" style="min-height:64px" placeholder="https://trastevere2027h1.skylight.geomys.org/ static" onchange="saveSetting('ctLogs',this.value.split(/\n/).map(s=>s.trim()).filter(Boolean));reconnectFeed()"></textarea></div>
+              <div class="notif-field"><label for="setCtLogs">Your own choice of CT logs instead of those two, one on each line, with <code>static</code> after a Static CT API log</label><textarea class="bulk-textarea" id="setCtLogs" style="min-height:64px" placeholder="https://trastevere2027h1.skylight.geomys.org/ static" onchange="saveSetting('ctLogs',this.value.split(/\n/).map(s=>s.trim()).filter(Boolean));reconnectFeed()"></textarea></div>
               <div class="notif-field"><label for="setCertstreamUrl">Address of your CertStream server, such as the one that <a href="https://github.com/SiteQ8/Tayyar">Tayyar</a> runs on your computer</label><input id="setCertstreamUrl" value="ws://127.0.0.1:4000/" onchange="saveSetting('certstreamUrl',this.value.trim())"></div>
               <div class="notif-field"><label for="setApiUrl">Address of your backend, if you run one</label><input id="setApiUrl" placeholder="http://localhost:5000" onchange="saveSetting('apiUrl',this.value.trim());checkApi()"></div>
               <p id="apiStatus" class="hint"></p>

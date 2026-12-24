@@ -28,7 +28,7 @@ Scores run from 0 to 100: critical from 80, high from 60, medium from 40, low fr
 
 ## The console
 
-Open <https://qacyberwatch.3li.info/demo/>. It reads the logs from your browser, scores the names on your device and keeps its data there. It reads the names of new certificates from three logs, which hold close to nine of every ten, and downloads about 60 MB an hour while the feed is on.
+Open <https://qacyberwatch.3li.info/demo/>. It reads the logs from your browser, scores the names on your device and keeps its data there. It reads the names of new certificates from two logs, which hold 84 of every hundred, and downloads about 50 MB an hour while the feed is on.
 
 | Page | What you do there |
 |---|---|

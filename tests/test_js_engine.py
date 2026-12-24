@@ -365,7 +365,10 @@ const feed = { running: true, keywords: [], setState() {}, startRate() {}, async
   await window.QCW_CT.start(feed);
   await new Promise((r) => setTimeout(r, 500));
   const before = asked.slice(), issuer = (await given[7].certificate()).issuer;
-  const out = { before, last: asked[asked.length - 1], issuer, given: given.map((m) => m.data.leaf_cert.all_domains), logs: window.QCW_CT.logs.map((l) => l.name), known: window.QCW_X509.knownLogs(Date.UTC(2026, 11, 23)).map((l) => l.url) };
+  const last = asked[asked.length - 1], ct = window.QCW_CT, coverage = [ct.coverage()];
+  Object.assign(ct.logs[0], { status: "rate-limited", tree_size: ct.logs[0].cursor + ct.stats.entries }); // it refuses, with as much waiting as was read
+  coverage.push(ct.coverage());
+  const out = { before, last, coverage, issuer, given: given.map((m) => m.data.leaf_cert.all_domains), logs: window.QCW_CT.logs.map((l) => l.name), known: window.QCW_X509.knownLogs(Date.UTC(2026, 11, 23)).map((l) => l.url) };
   process.stdout.write(JSON.stringify(out), () => process.exit(0));
 })();
 """
@@ -425,11 +428,11 @@ def test_console_reads_the_files_of_names():
     assert out["logs"] == [
         "IPng Networks Gouda2030h1",
         "Geomys Trastevere2030h1",
-        "Somebody Another2030h1",
-    ]
+    ]  # two are enough, so the last in the list is not asked
     assert out["given"] == [
         [h, "www." + h] for h in hosts
-    ]  # three logs hold them, and each comes once
+    ]  # both logs hold them, and each comes once
+    assert out["coverage"] == [100, 50]
     assert not [u for u in out["before"] if "/tile/data/" in u]
     assert out["last"].endswith("/tile/data/001") and out["issuer"]["O"] == "Let's Encrypt"
     assert "https://tuscolo2026h2.skylight.geomys.org/" in out["known"] and len(out["known"]) == 12

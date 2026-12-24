@@ -1,7 +1,7 @@
 /*
  * QACyberWatch discovery: no third-party feed required.
  *
- *  1. Direct Certificate Transparency tailing: the browser reads three public CT
+ *  1. Direct Certificate Transparency tailing: the browser reads two public CT
  *     logs itself, from the files in which they publish the names of the
  *     certificates, and hands the names to the feed pipeline (keyword match →
  *     engine score → alerts). A certificate is opened, with the ASN.1 reader
@@ -172,16 +172,17 @@
   // Direct CT log tailer
   // ------------------------------------------------------------------ //
   const LOG_LIST_URL = "https://www.gstatic.com/ct/log_list/v3/log_list.json";
-  // The logs read here, three at a time. They let a page in a browser in, and any three of them hold close to nine of
-  // every ten new certificates. They also publish the names alone, 256 certificates to a file of about 6 KB, where the file with
-  // the certificates has about 160 KB: https://github.com/FiloSottile/sunlight/blob/main/names-tiles.md
+  // The logs read here, two at a time. The first two let a page in a browser keep up with them, and together they held 84 of
+  // every hundred new certificates on 24 December 2026. The two in reserve want an address in the User-Agent, which a page
+  // cannot give, and refuse two requests of three. All four publish the names alone, 256 certificates to a file of about 6 KB,
+  // where the file with the certificates has about 160 KB: https://github.com/FiloSottile/sunlight/blob/main/names-tiles.md
   const NAMES_LOGS = [
-    ["Geomys Tuscolo", "https://tuscolo{half}.skylight.geomys.org/"],
     ["IPng Networks Gouda", "https://gouda{half}.mon.ct.ipng.ch/"],
     ["Microsec Eszigno", "https://eszigno{half}.mon.ct.e-szigno.hu/"],
+    ["Geomys Tuscolo", "https://tuscolo{half}.skylight.geomys.org/"],
     ["Geomys Trastevere", "https://trastevere{half}.skylight.geomys.org/"],
   ];
-  const LOGS_READ = 3;
+  const LOGS_READ = 2;
 
   async function getRaw(url, timeout, asText) {
     const ctrl = new AbortController();
@@ -385,7 +386,12 @@
         await sleep(log.backoff || (!log.names ? this.pollMs : processed ? this.namesPollMs : 3 * this.namesPollMs));
       }
     },
-    coverage() { const seen = this.stats.entries + this.stats.skipped; return seen ? Math.round((1000 * this.stats.entries) / seen) / 10 : 100; },
+    // The share of the new entries that was read. What a refusing log still holds back is missed, as what was skipped is
+    coverage() {
+      const waiting = this.logs.reduce((n, l) => n + (l.status === "live" || l.cursor === null ? 0 : Math.max(0, l.tree_size - l.cursor)), 0);
+      const all = this.stats.entries + this.stats.skipped + waiting;
+      return all ? Math.round((1000 * this.stats.entries) / all) / 10 : 100;
+    },
     render() {
       const tb = $("ctLogTable");
       if (tb) {
